@@ -1,6 +1,17 @@
-# Promo Optimizer | 0.8.0
+# Promo Optimizer | 0.13.0
 
-A Python library for validating promotion data, simulating demand and comparing manufacturer contribution. Start with one retailer and one product category. All sample names, prices, currencies and units are synthetic.
+Choose a promotion by comparing incremental sales, expected spend and manufacturer contribution against running no promotion. Sample prices, currencies and units are synthetic.
+
+## Launch the planner
+
+From the project root in a Python 3.11+ virtual environment, run
+
+```sh
+python -m pip install -e . -c constraints-dev.txt
+python planner.py
+```
+
+Open [the local planner](http://127.0.0.1:8765/) and choose a retailer, product and timing. Test a budget change or the impact of lost sales. See the [business guide](docs/BUSINESS_PLANNER.md) for a worked decision and prepared inputs. For a standalone example run `python planner.py --save-html offers.html` and open the saved file in a browser. Optional analyst tools run separately with `python planner.py --workbench`.
 
 ## Resume the project
 
@@ -185,4 +196,4 @@ See docs/DATA_CONTRACT.md for units and field rules. Start work integration with
 
 Validation keeps distinct daily keys in memory. Profiling also retains and sorts the full batch. Use dbt for warehouse-wide uniqueness and reconciliation. Run this package on bounded extracts before commissioning a bulk adapter. Run one complete scenario per plan batch. Imported files have no built-in source authentication or point-in-time guarantees.
 
-Next, connect the Python APIs to a local planning interface. Verify source timing and retailer comparison support before interpreting modeled differences. Keep model scoring, simulation and financial logic callable independently of any UI or LLM. Budget policy is open. Market-share optimization is deferred. This version includes baseline benchmarks. Causal uplift modeling, generation of new joint calendars and a warehouse connector remain future work.
+Verify source timing and retailer comparison support before interpreting modeled differences. Keep model scoring, simulation and financial logic callable independently of any UI or LLM. Budget policy is open. Market-share optimization is deferred. This version includes baseline benchmarks. Causal uplift modeling, generation of new joint calendars and a warehouse connector remain future work.

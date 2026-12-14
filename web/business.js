@@ -1,0 +1,246 @@
+"use strict";
+const $=id=>document.getElementById(id);
+const workspace=JSON.parse($("prepared").textContent);
+const el=(tag,cls,...children)=>{const x=document.createElement(tag);x.className=cls;x.append(...children);return x};
+const div=(cls,...children)=>el("div",cls,...children);
+const p=t=>el("p","",t), b=t=>el("b","",t), small=t=>el("small","",t);
+const unique=items=>[...new Set(items)];
+const date=s=>new Date(s+"T12:00:00Z");
+const fmtDate=(s,weekday=false)=>date(s).toLocaleDateString("en-GB",{timeZone:"UTC",weekday:weekday?"short":undefined,day:"numeric",month:"short"});
+const span=o=>fmtDate(o.start,true)+(o.start===o.end?"":" – "+fmtDate(o.end,true));
+const units=()=>data.unit==="piece"?"pieces":data.unit;
+let data,selected,page,onlyEligible,displayed,best,budget,limit;
+const format=(v,money=false,signed=false)=>v==null?"—":Number(v).toLocaleString("en-US",{
+  style:money?"currency":"decimal",currency:data.currency,maximumFractionDigits:2,minimumFractionDigits:money?2:0,
+  signDisplay:signed?"exceptZero":"auto"});
+const cash=(v,signed=false)=>format(v,true,signed);
+const color=v=>Number(v)<0?"minus":Number(v)>0?"plus":"";
+const titleOf=r=>!r.offers.length?"No promotion":workspace.synthetic?format(r.offers[0].discount)+"% off · "+r.offers[0].duration+" days":r.name;
+const subtitle=r=>!r.offers.length?"Sell at regular terms":r.offers.length>1?r.offers.length+" offers · "+r.days+" active days":
+  r.offers[0].retailer+" / "+r.offers[0].sku+" · "+span(r.offers[0]);
+function choices(id,items,label,initial,pretty=x=>x){
+  const target=$(id);
+  target.replaceChildren(new Option(label,""));
+  items.forEach(v=>target.add(new Option(pretty(v),v)));
+  target.value=workspace.synthetic?initial:"";
+}
+function reset(){
+  $("impact").value="0";data=workspace.views[0];
+  const windows=data.options.flatMap(r=>r.offers);
+  choices("retailer",unique(windows.map(o=>o.retailer)).sort(),"All retailers","R1");
+  choices("product",unique(windows.map(o=>o.sku)).sort(),"All products","D1",sku=>{
+    const sizes=unique(data.members.filter(m=>m.sku===sku).map(m=>m.pack));
+    return sizes.length===1&&sizes[0]!=null&&data.price_unit==="pack"?sku+" · "+sizes[0]+" "+units():sku;
+  });
+  choices("start",unique(windows.map(o=>o.start)).sort(),"Any date","2026-04-17",v=>fmtDate(v,true));
+  choices("duration",unique(windows.map(o=>o.duration)).sort((a,b)=>a-b),"Any duration","3",v=>v+(v===1?" day":" days"));
+  $("budget").value=data.budget??"";$("limit").value=data.day_limit??"";
+  $("budgetTitle").textContent="Budget ("+data.currency+")";
+  $("budgetLabel").hidden=$("limitLabel").hidden=$("switch").hidden=!data.selection;
+  $("source").textContent=workspace.synthetic?"Synthetic example":"Prepared plans";
+  $("impactBox").hidden=!workspace.synthetic;
+  $("scope").textContent=data.category[0].toUpperCase()+data.category.slice(1)+"  ·  "+fmtDate(data.start)+" – "+fmtDate(data.end)+", "+data.end.slice(0,4)+"  ·  "+data.currency;
+  $("date").textContent="Planned as of "+data.as_of;
+  onlyEligible=false;refresh();
+}
+function inScope(r){
+  return !r.offers.length||r.offers.some(o=>(!$("retailer").value||o.retailer===$("retailer").value)&&
+    (!$("product").value||o.sku===$("product").value)&&(!$("start").value||o.start===$("start").value)&&
+    (!$("duration").value||String(o.duration)===$("duration").value));
+}
+function status(r){
+  if(!r.candidate)return "Compare only";
+  if(limit!=null&&r.days>limit)return "Day limit";
+  if(r.contribution==null)return "Unknown";
+  if(budget==null)return "No budget";
+  return Number(r.minimum_budget)>budget?"Over budget":"Eligible";
+}
+function rank(r){
+  if(best.includes(r))return best.length>1?"Tied best":"Best fit";
+  return status(r);
+}
+function badge(r){
+  const t=rank(r);
+  return el("span","pill "+(best.includes(r)?"win":t==="Eligible"?"ok":t==="Compare only"?"":"warn"),t);
+}
+function kpi(name,value,caption){return div("stat",small(name),b(value),div("",caption))}
+function headline(reason){
+  const hero=$("summary");hero.classList.toggle("empty",!best.length);
+  if(!best.length){
+    hero.replaceChildren(div("",div("label","Comparison"),el("h2","",reason[0]),p(reason[1])));
+    return;
+  }
+  const win=best[0];
+  hero.replaceChildren(div("",div("label",best.length>1?best.length+" options tied · first shown":"Highest contribution within limits"),
+    el("h2","",titleOf(win)),small(subtitle(win))),
+    kpi("Extra contribution",cash(win.contribution,true),"vs. no promotion"),
+    kpi("Extra volume",format(win.lift,false,true),units()),
+    kpi("Promotion spend",cash(win.spend),"of "+cash(budget)));
+}
+function refresh(){
+  data=workspace.views[Number($("impact").value)];
+  const invalid=!$("limit").validity.valid||!$("budget").validity.valid;
+  limit=$("limit").value===""?null:Number($("limit").value);
+  budget=$("budget").value===""?null:Number($("budget").value);
+  page=0;best=[];
+  $("live").textContent=invalid?"Enter a nonnegative budget with up to two decimals and a whole number of promotion days.":"";
+  const matched=invalid?[]:data.options.filter(inScope);
+  const eligible=matched.filter(r=>status(r)==="Eligible");
+  const incomplete=matched.some(r=>status(r)==="Unknown");
+  let reason;
+  if(invalid)reason=["Check planning limits","Re-enter the limits to compare plans."];
+  else if(!matched.length)reason=["No matching offers","Try a different product, date or duration."];
+  else if(!data.selection)reason=["Compare the available plans",data.financial?"No selection objective is active.":"Volume forecasts only. No commercial terms were supplied."];
+  else if(budget==null)reason=["Set a budget to choose a plan","You can compare spend and contribution before setting a limit."];
+  else if(incomplete)reason=["No recommendation yet","A candidate needs a complete forecast or commercial terms. Select it under All to see why."];
+  else if(!eligible.length)reason=["No eligible plan","Check the budget, active days and available offers."];
+  else best=eligible.filter(r=>r.rank===eligible[0].rank);
+  if(matched.length&&matched.every(r=>!r.offers.length))$("live").textContent="Only the no-promotion alternative matches those filters.";
+  displayed=onlyEligible?eligible:[...eligible,...matched.filter(r=>status(r)!=="Eligible")];
+  selected=best[0]||displayed[0]||null;
+  $("export").disabled=$("print").disabled=!displayed.length;
+  $("all").setAttribute("aria-pressed",String(!onlyEligible));
+  $("feasible").setAttribute("aria-pressed",String(onlyEligible));
+  headline(reason);
+  $("count").textContent=data.selection?eligible.length+" within limits · "+matched.length+" options":"Showing "+displayed.length+" alternatives";
+  $("comparisonNote").textContent="Changes are relative to no promotion. Select an offer for details."+
+   (data.options.some(r=>r.offers.length>1)?" Filters find plans containing the selected offer. Totals include the whole plan.":"");
+  const higher=best.length&&matched.find(r=>status(r)==="Over budget"&&r.rank<best[0].rank);
+  const trial=$("trial");trial.replaceChildren();
+  if(higher){
+    const button=el("button","","Try "+cash(higher.minimum_budget)+" budget");
+    button.onclick=()=>{$("budget").value=higher.minimum_budget;refresh()};
+    trial.append(div("",b("With a higher budget"),p(titleOf(higher)+" · "+subtitle(higher)),
+      p(cash(higher.contribution,true)+" extra contribution vs. no promotion")),button);
+  }
+  paint();
+  const notes=[];
+  if(workspace.synthetic)notes.push(Number($("impact").value)?
+    "Lost sales scenario. The other product at the same retailer loses 40 pieces per offer day. The promoted product loses 30 pieces on each of the next two days. Other effects are zero.":
+    "The example assumes no impact on other products, retailers or later sales. Switch Other sales to test possible losses.");
+  if(data.selection)notes.push("Each retailer and product on offer uses one day of the cap per active date. Spending includes funding on all promoted units and one fee per offer.");
+  if(workspace.synthetic)notes.push("Synthetic forecasts and terms only. Changing funding or demand may change the preferred offer.");
+  if(data.unchecked)notes.push("Store reporting coverage is unverified.");
+  $("assumptions").replaceChildren(...notes.map(p));
+}
+function paint(){
+  const columns=["Offer","Extra "+units(),...(data.financial?["Spend","Extra contribution"]:["Direct lift","Total volume"]),"Status"];
+  const table=el("table","",el("thead","",el("tr","",...columns.map(t=>el("th","",t)))));
+  const body=el("tbody","");
+  for(const r of displayed.slice(page*6,page*6+6)){
+    const link=el("button","",titleOf(r));
+    link.setAttribute("aria-label","Inspect "+titleOf(r)+" "+subtitle(r));
+    link.setAttribute("aria-pressed",String(selected===r));
+    const tr=el("tr",selected===r?"focus":"");
+    const cells=[div("",link,small(subtitle(r))),format(r.lift,false,true),
+      data.financial?cash(r.spend):format(r.direct,false,true),
+      data.financial?cash(r.contribution,true):format(r.volume),badge(r)];
+    cells.forEach((value,i)=>{
+      const td=el("td",i===3&&data.financial?color(r.contribution):"",value);
+      td.dataset.label=i===3&&data.financial?"Contribution":columns[i];tr.append(td);
+    });
+    tr.onclick=()=>{
+      selected=r;
+      Array.from(body.rows).forEach(row=>{
+        row.classList.toggle("focus",row===tr);
+        row.querySelector("button").setAttribute("aria-pressed",String(row===tr));
+      });
+      detail();
+      if(innerWidth<=1100)$("detail").scrollIntoView({block:"start"});
+    };
+    body.append(tr);
+  }
+  table.append(body);
+  $("rows").replaceChildren(displayed.length?table:div("inside","No options in this view."));
+  $("pages").hidden=displayed.length<=6;$("pages").replaceChildren();
+  if(displayed.length>6){
+    const prev=el("button","","Previous"),next=el("button","","Next");
+    prev.disabled=page===0;next.disabled=(page+1)*6>=displayed.length;
+    const turn=n=>{page+=n;selected=displayed[page*6];paint()};
+    prev.onclick=()=>turn(-1);next.onclick=()=>turn(1);
+    $("pages").append(prev,small("Page "+(page+1)+" of "+Math.ceil(displayed.length/6)),next);
+  }
+  detail();
+}
+function line(name,value,total=false,negative=false){
+  return div("line"+(total?" total":""),el("span","",name),el("b",negative?"minus":"",value));
+}
+function detail(){
+  const panel=$("detail"),r=selected;
+  panel.replaceChildren();
+  if(!r){panel.append(el("h2","","Offer details"),p("Choose a comparison to review sales and costs."));return}
+  panel.append(div("flex",el("h2","","Offer details"),badge(r)));
+  if(!r.offers.length)panel.append(div("offer",el("h3","","No promotion"),p("No additional funding or promotional fees.")));
+  if(!workspace.synthetic&&r.offers.length)panel.append(p(r.name));
+  for(const o of r.offers){
+    const price=div("price");
+    if(o.listing!=null)price.append(el("del","",cash(o.listing)));
+    price.append(o.price==null?"Price unavailable":cash(o.price));
+    const discount=o.discount==null?"":format(o.discount)+"% off";
+    const offer=div("offer",el("h3","",o.retailer+" / "+o.sku+" · "+span(o)),
+      div("flex",price,el("span","plus",discount)),p("Price per "+data.price_unit));
+    if(o.funding!=null&&o.fee!=null)offer.append(p(cash(o.funding)+" funding per "+data.unit+" · "+cash(o.fee)+" fee"));
+    panel.append(offer);
+  }
+  if(r.offers.length){
+    const start=date(data.start),last=date(data.end);
+    const days=div("days");
+    const first=r.offers.map(o=>o.start).sort()[0];
+    start.setTime(Math.max(+start,Math.min(+last-14*86400000,+date(first)-4*86400000)));
+    for(let i=0;i<15&&start<=last;i++,start.setUTCDate(start.getUTCDate()+1)){
+      const key=start.toISOString().slice(0,10),active=r.offers.some(o=>o.start<=key&&key<=o.end);
+      const slot=el("span",active?"on":"",small("SMTWTFS"[start.getUTCDay()]),String(start.getUTCDate()));
+      slot.title=key+(active?" · Active":"");days.append(slot);
+    }
+    panel.append(days);
+  }
+  panel.append(div("lines",el("h3","","Volume · "+units()),line("Direct lift",format(r.direct,false,true)),
+    line("Other sales",format(r.other,false,true)),line("Extra volume",format(r.lift,false,true)),line("Portfolio forecast",format(r.volume))));
+  if(r.bridge){
+    const t=r.bridge;
+    panel.append(div("lines",el("h3","","Contribution vs. no promotion"),
+      line("Extra receipts",cash(t.receipts,true)),line("Variable cost change",cash(t.costs,true)),
+      line("Unit funding",cash(t.funding,true)),line("Offer fees",cash(t.fees,true)),
+      line("Extra contribution",cash(r.contribution,true),true,Number(r.contribution)<0)));
+  }
+  if(r.funding_ceiling!=null)panel.append(div("tip",b("Break-even funding"),p(Number(r.funding_ceiling)<0?
+    "Even zero funding would leave a loss.":"Up to "+cash(r.funding_ceiling)+" per "+data.unit+" if sales and fees hold. Budget limits still apply.")));
+  if(status(r)==="Over budget")panel.append(div("hint","Minimum budget for this plan is "+cash(r.minimum_budget)+"."));
+  if(r.limits.length)panel.append(div("hint",r.limits.join(" ")));
+  if(!workspace.synthetic&&(r.assumed_zero||r.adjustments)){
+    panel.append(div("hint",[r.assumed_zero?"Unspecified effects on other sales are assumed to be zero.":"",
+      r.adjustments?"This plan includes assumed changes to other sales.":""].join(" ").trim()));
+  }
+  if(Number(r.contribution)<0)panel.append(div("hint","This option earns less contribution than running no promotion."));
+}
+function exportCsv(){
+  const fields=["Plan","Status","Inspected","Retailer","Product","Start","End","List price","Offer price",
+    "Discount %","Price unit","Funding per volume unit","Offer fee","Maximum break-even funding per unit",
+    "Extra volume","Total volume","Spend","Extra contribution","Currency","Volume unit",
+    "Minimum budget","Budget","Active day cap","Other sales assumptions","Limitations","As of","Source"];
+  const clean=v=>{
+    const s=String(v??"");
+    const safe=/^\s*[=+@-]/.test(s)&&!/^[-+]?[0-9]+(\.[0-9]+)?$/.test(s)?"'"+s:s;
+    return '"'+safe.replaceAll('"','""')+'"';
+  };
+  const rows=[fields];
+  const decimal=v=>v==null?"":Number(v).toFixed(2);
+  for(const r of displayed){
+    const join=(k,fmt=v=>v??"")=>r.offers.map(o=>fmt(o[k])).join(" | ");
+    rows.push([r.name,rank(r),r===selected?"Yes":"",join("retailer"),join("sku"),join("start"),join("end"),join("listing"),join("price"),
+      join("discount",decimal),data.price_unit,join("funding"),join("fee"),Number(r.funding_ceiling)<0?"Loss at zero":r.funding_ceiling,
+      decimal(r.lift),decimal(r.volume),decimal(r.spend),decimal(r.contribution),data.currency,data.unit,r.minimum_budget,budget,limit,
+      workspace.synthetic?$("impact").selectedOptions[0].textContent:[r.adjustments?"Supplied changes":"",r.assumed_zero?"Other effects set to zero":""].filter(Boolean).join(" / "),
+      r.limits.join(" "),data.as_of,$("source").textContent]);
+  }
+  const blob=new Blob(["\ufeff"+rows.map(row=>row.map(clean).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+  const a=el("a",""),url=URL.createObjectURL(blob);
+  a.href=url;a.download="promotion-options-"+data.as_of+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+for(const key of ["retailer","product","start","duration","impact","budget","limit"])$(key).oninput=refresh;
+$("reset").onclick=reset;
+$("all").onclick=()=>{onlyEligible=false;refresh()};
+$("feasible").onclick=()=>{onlyEligible=true;refresh()};
+$("print").onclick=()=>window.print();
+$("export").onclick=exportCsv;
+reset();

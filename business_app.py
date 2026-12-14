@@ -1,0 +1,71 @@
+"""Business-only page served locally or saved for offline use."""
+import base64
+import hashlib
+import json
+from pathlib import Path
+
+from promo_optimizer import EconomicsCase, evaluate_economics, simulate_calendars
+from promo_optimizer.business import business_options, demo_choices
+
+WEB = Path(__file__).resolve().parent / "web"
+
+
+def prepared(folder, input_type):
+    def read(name):
+        return (folder / name).read_bytes().decode("utf-8-sig")
+
+    settings = json.loads(read("manifest.json"))
+    if not isinstance(settings, dict):
+        raise ValueError("Expected a manifest object.")
+    with_plan = (folder / "plans.csv").is_file()
+    if with_plan != (folder / "plan.yaml").is_file():
+        raise ValueError("Supply plans.csv with plan.yaml, or omit both.")
+    return input_type(sales=read("sales.csv"), sales_mapping=read("sellout.yaml"),
+                      plans=read("plans.csv") if with_plan else None,
+                      plan_mapping=read("plan.yaml") if with_plan else None,
+                      simulation=read("simulation.json"),
+                      economics=read("economics.json") if (folder / "economics.json").is_file() else None,
+                      approve_list=settings.get("approve_list", False),
+                      unchecked_coverage=settings.get("unchecked_coverage", False))
+
+
+def build_workspace(data, prepare, synthetic=False):
+    sales, cfg, case, options, _, _ = prepare(data)
+    terms = EconomicsCase.model_validate_json(data.economics) if data.economics is not None else None
+    views = []
+    for losses in ([False, True] if synthetic else [False]):
+        proposed, rates = demo_choices(case, terms, losses) if synthetic else (case, terms)
+        sim = simulate_calendars(sales, cfg, proposed, **options)
+        finance = evaluate_economics(sim, rates) if rates else None
+        views.append(business_options(sim, finance))
+    return dict(synthetic=synthetic, views=views)
+
+
+def html_bytes(workspace):
+    def text(name):
+        return (WEB / name).read_text(encoding="utf-8")
+    payload = json.dumps(workspace, default=str, ensure_ascii=True, separators=(",", ":"))
+    payload = payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    return (text("business.html").replace("/*STYLES*/", text("business.css"))
+            .replace("/*CODE*/", text("business.js")).replace("/*DATA*/", payload)).encode()
+
+
+def business_handler(base, page):
+    script = page.split(b'<script id="planner-code">', 1)[1].split(b'</script>', 1)[0]
+    digest = base64.b64encode(hashlib.sha256(script).digest()).decode()
+
+    class BusinessHandler(base):
+        page_policy = (f"default-src 'none'; img-src data:; script-src 'sha256-{digest}'; "
+                       "style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+
+        def do_GET(self):
+            if not self.trusted():
+                return self.reply({"error": "Use the local planner address."}, code=403)
+            if self.path != "/":
+                return self.reply({"error": "Unknown resource."}, code=404)
+            self.reply(page, "text/html; charset=utf-8")
+
+        def do_POST(self):
+            self.reply({"error": "Prepared plan only."}, code=405)
+
+    return BusinessHandler

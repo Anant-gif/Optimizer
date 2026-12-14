@@ -13,6 +13,7 @@ The reusable library accepts one country, category, currency and dataset per bat
 | Library today | [Manufacturer economics](ECONOMICS.md) and enumeration of supplied calendars | Contribution, spend, eligibility and tied choices under an explicit policy |
 | Research | Shared feature logic, demand models, evaluation | Versioned predictions, baselines, uncertainty and limitations |
 | Planning | Scenario generation, approved financial integrations, larger constrained search | Comparable campaign plans and outcomes |
+| Local planner | [Business view](BUSINESS_PLANNER.md) and separate analyst workbench | Precomputed decisions, printable brief, CSV and local run bundles |
 | Application | API, batch jobs, frontend, optional LLM | Consistent results for the same inputs and versions |
 
 ## Data flow

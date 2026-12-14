@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Promo Optimizer · Planning workspace</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap flex">
+  <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Promo Optimizer</div>
+  <div class="flex actions">
+    <span id="source" class="tag">Local workspace</span>
+    <button id="import">Import data</button>
+    <button id="export" disabled>Export run ↓</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <section class="flex title">
+    <div><h1>Promotion planner</h1><p id="scope">Loading the synthetic example…</p></div>
+    <div class="flex limits">
+      <label id="capLabel"><span id="capTitle">Budget</span><input id="budget" type="number" min="0" step="any" placeholder="Unknown"></label>
+      <label id="limitLabel">Active day limit<input id="limit" type="number" min="0" step="1" placeholder="No limit"></label>
+      <button class="primary" id="run" disabled>Run comparison</button>
+    </div>
+  </section>
+  <nav id="nav" aria-label="Workspace">
+    <button data-view="comparison" aria-current="page">Comparison</button>
+    <button data-view="calendars">Calendars</button>
+    <button data-view="terms">Economics</button>
+    <button data-view="daily">Daily forecasts</button>
+    <button data-view="data">Data checks</button>
+  </nav>
+  <div id="message" role="status" hidden></div>
+  <div id="content"></div>
+  <footer class="flex"><span id="version">Promo Optimizer</span><span>Local session · Export before refreshing</span></footer>
+</main>
+<dialog id="upload" aria-labelledby="uploadTitle">
+  <form id="files">
+    <div class="flex"><h2 id="uploadTitle">Import planning data</h2><button type="button" id="close">Cancel</button></div>
+    <p>Choose UTF-8 files from one planning case. Imported files replace the current session after validation. <a href="/sample.zip" download="sample.zip">Download sample files</a></p>
+    <div class="grid2">
+      <label>Sellout CSV<input name="sales" type="file" accept=".csv" required></label>
+      <label>Sellout mapping YAML<input name="sales_mapping" type="file" accept=".yaml,.yml" required></label>
+      <label>Archived plan CSV · optional<input name="plans" type="file" accept=".csv"></label>
+      <label>Plan mapping YAML · optional<input name="plan_mapping" type="file" accept=".yaml,.yml"></label>
+      <label>Simulation case JSON<input name="simulation" type="file" accept=".json" required></label>
+      <label>Economics JSON · optional<input name="economics" type="file" accept=".json"></label>
+    </div>
+    <p>Without archived plans and comparable list prices, the model cannot estimate a promotion response. Leave economics empty to work with volume only.</p>
+    <label class="check"><input type="checkbox" name="approve_list">I verified that list and company offer prices are comparable.</label>
+    <label class="check"><input type="checkbox" name="unchecked_coverage">Allow missing reporting-store counts. Billed stores only count stores that sold.</label>
+    <div role="alert" id="fileError" hidden></div>
+    <div class="flex"><button type="button" id="restoreDemo">Restore demo</button><button class="primary">Import and run</button></div>
+  </form>
+</dialog>
+</body>
+</html>

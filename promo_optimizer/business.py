@@ -1,0 +1,120 @@
+"""Project complete optimizer results into a commercial offer comparison."""
+from datetime import timedelta
+from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, localcontext
+from itertools import product
+
+from .economics import EconomicsCase
+from .simulation import SimulationCase
+
+CENT = Decimal("0.01")
+
+
+def demo_choices(case, terms, losses=False):
+    """Illustrative alternatives only. Never infer funding on an imported case."""
+    calendars = [dict(name="No promotion", offers=[])]
+    offers = []
+    reference = None
+    rates = [(10, "0.60"), (15, "0.90"), (20, "1.40")]
+    for member, offset, duration, (discount, rate) in product(case.members, range(5), (2, 3, 4), rates):
+        retailer, sku = member.key
+        start = case.start + timedelta(days=offset)
+        end = start + timedelta(days=duration - 1)
+        listing = {"D1": 500, "D2": 700}[sku]
+        name = f"{retailer} · {sku} · {discount}% · {start} · {duration} days"
+        if (retailer, sku, offset, duration, discount) == ("R1", "D1", 4, 3, 15):
+            reference = name
+        key = dict(retailer_id=retailer, sku_id=sku, campaign_id="Offer")
+        window = dict(**key, country=case.country, currency=case.currency, category=case.category,
+                      day=start, end=end, decision_date=case.as_of, company_price_promo=True,
+                      bonus_pack_flag=False, list_price=listing, company_promo_price=listing*(100-discount)//100)
+        changes = []
+        if losses:
+            other = "D2" if sku == "D1" else "D1"
+            for i in range(duration + 2):
+                changes.append(dict(retailer_id=retailer, sku_id=other if i < duration else sku,
+                                    day=start + timedelta(days=i), change=-40 if i < duration else -30))
+        calendars.append(dict(name=name, offers=[window], adjustments=changes, assume_zero_remaining=True))
+        offers.append(dict(**key, calendar=name, funding_per_unit=rate, fixed_fee=200))
+    policy = dict(objective="maximize_contribution", candidates=[c["name"] for c in calendars],
+                  budget=3000, max_active_member_days=3)
+    return (SimulationCase.model_validate(case.model_dump() | dict(calendars=calendars, reference=reference)),
+            EconomicsCase.model_validate(terms.model_dump() | dict(offers=offers, policy=policy)))
+
+
+def _limits(result, value):
+    descriptions = {
+        "unknown_spillover": "The impact on other sales is unknown.",
+        "unsupported_depth": "The discount is outside the range of earlier offers.",
+        "unsupported_mechanic": "There is no estimate for this type of offer.",
+    }
+    reasons = [text for key, text in descriptions.items() if key in result.issues]
+    if result.forecast is None and not reasons:
+        reasons.append("A complete sales forecast is unavailable for these dates.")
+    if value and value.totals is None and not reasons:
+        reasons.append("Commercial terms are incomplete.")
+    if "unseen_start_or_duration" in result.warnings:
+        reasons.append("This start day or duration was absent from past offers. Treat the forecast with caution.")
+    return reasons
+
+
+def _option(calendar, result, value, ordinary, terms):
+    depths = {(d.key, d.campaign_id): d.depth for d in result.days if d.campaign_id}
+    windows = []
+    for o in calendar.offers:
+        key = ((o.retailer_id, o.sku_id), o.campaign_id)
+        term = terms.get((calendar.name, *key))
+        depth = depths.get(key)
+        windows.append(dict(retailer=o.retailer_id, sku=o.sku_id, start=o.day, end=o.end,
+                            duration=(o.end-o.day).days+1, listing=o.list_price, price=o.company_promo_price,
+                            discount=depth*100 if depth is not None else None,
+                            funding=term.funding_per_unit if term else None, fee=term.fixed_fee if term else None))
+    totals = value.totals if value else None
+    minimum = totals.spend.quantize(CENT, rounding=ROUND_CEILING) if totals else None
+    bridge = ceiling = None
+    if totals and ordinary:
+        bridge = dict(receipts=totals.receipts_before_funding - ordinary.receipts_before_funding,
+                      costs=ordinary.variable_cost - totals.variable_cost,
+                      funding=-totals.funding, fees=-totals.fixed_fees)
+        # A single funding rate is meaningful only for one campaign with positive funded volume.
+        if len(windows) == len(value.campaigns) == 1 and value.campaigns[0].funded_volume:
+            available = value.vs_no_offers + totals.funding
+            ceiling = (available / value.campaigns[0].funded_volume).quantize(CENT, rounding=ROUND_FLOOR)
+    return dict(name=calendar.name, offers=windows, days=result.active_days,
+                direct=result.direct_change, other=result.adjustment, volume=result.forecast,
+                lift=result.vs_no_offers, contribution=value.vs_no_offers if value else None,
+                spend=totals.spend if totals else None, minimum_budget=minimum, bridge=bridge,
+                funding_ceiling=ceiling, limits=_limits(result, value),
+                assumed_zero="zero_spillover_assumption" in result.warnings,
+                adjustments="supplied_adjustments" in result.warnings)
+
+
+def business_options(sim, finance=None):
+    """Keep exact contribution ranks and minimum spend for filtering prepared choices."""
+    case = sim.case
+    policy = finance.case.policy if finance else None
+    values = {v.name: v for v in finance.results} if finance else {}
+    terms = {(o.calendar, o.key, o.campaign_id): o for o in finance.case.offers} if finance else {}
+    results = {r.name: r for r in sim.results}
+    if finance and (values.keys() != results.keys() or finance.reference != case.reference):
+        raise ValueError("Use economics from this simulation.")
+    candidates = set(policy.candidates) if policy else set()
+    options = []
+    with localcontext() as ctx:
+        ctx.prec = 60
+        for calendar in case.calendars:
+            row = _option(calendar, results[calendar.name], values.get(calendar.name),
+                          finance.no_offers if finance else None, terms)
+            row["candidate"] = calendar.name in candidates
+            options.append(row)
+    if policy:
+        options.sort(key=lambda r: (r["contribution"] is not None, r["contribution"] or 0), reverse=True)
+    ranks = {}
+    for row in options:
+        value = row["contribution"]
+        row["rank"] = ranks.setdefault(value, len(ranks)+1) if policy and value is not None else None
+    return dict(start=case.start, end=case.end, as_of=case.as_of, category=case.category,
+                currency=case.currency, unit=case.volume_unit, price_unit=case.price_unit,
+                members=[dict(retailer=m.retailer_id, sku=m.sku_id, pack=m.pack_content) for m in case.members],
+                financial=finance is not None, selection=bool(policy), budget=policy.budget if policy else None,
+                day_limit=policy.max_active_member_days if policy else None,
+                unchecked=sim.settings.min_reporting_stores is None, options=options)

@@ -36,8 +36,10 @@ Version 0.7.0 adds [calendar replay](SIMULATION.md) from a shared cutoff. The [e
 
 Version 0.8.0 adds [manufacturer economics](ECONOMICS.md) for complete M5 calendars. The [example](../examples/economics.summary.txt) compares explicit costs, fees and funding. Tests reconcile a three-day offer by hand and cover missing inputs, ties, overlaps and exact policy limits. Selection requires a stated objective, candidates and forecast budget. Production use still needs finance confirmation of cost basis, sellout conversion, eligible volume, settlement and budget rules. Calendar generation and larger constrained searches remain open.
 
-## M7 · Next development task
+## M7 · Commercial planning interface
 
-Build a local planning interface over the existing simulation and economics APIs. Start with the reproducible synthetic case. Let a planner edit offers and terms, inspect daily changes, compare eligibility reasons and export the inputs and results. Keep calculations in Python and preserve unknowns, assumptions and source warnings. Leave deployment, warehouse integration and optional LLM orchestration separate.
+Version 0.13.0 makes the [business planner](BUSINESS_PLANNER.md) the default. Compare timing, spend, volume and incremental contribution under a budget and active day cap. The demo includes no promotion, two assumptions about lost sales and a single-offer break-even funding rate. The analyst workbench runs separately.
 
-Market-share optimization stays in the backlog. Update this document when a milestone changes.
+Next review a set of candidate calendars with approved commercial terms and budget rules. Confirm unit funding, fees and discount bases against an authorized example before relying on financial recommendations. Keep forecast evaluation in the analytical workflow.
+
+Market-share optimization stays in the backlog.

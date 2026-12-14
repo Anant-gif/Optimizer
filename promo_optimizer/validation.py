@@ -93,19 +93,24 @@ def validate_csv(path: str | Path, cfg: Config) -> Report:
 
 def _csv_records(path: str | Path, cfg: Config):
     with Path(path).open(encoding="utf-8-sig", newline="") as stream:
-        reader = csv.DictReader(stream, strict=True)
-        names = reader.fieldnames or []
-        if len(names) != len(set(names)):
-            raise ValueError("duplicate CSV headers")
-        missing = set(cfg.columns.values()) - set(names)
-        if missing:
-            raise ValueError(f"missing CSV headers {sorted(missing)}")
-        if cfg.dataset == "plan" and set(names) != set(cfg.columns.values()):
-            raise ValueError("plan CSV must contain only mapped plan fields")
-        for record in reader:
-            if None in record.values():
-                raise ValueError(f"truncated CSV record ending at line {reader.line_num}")
-            yield record
+        yield from csv_records(stream, cfg)
+
+
+def csv_records(stream, cfg: Config):
+    """Read a text stream with the same header and shape checks as validate_csv."""
+    reader = csv.DictReader(stream, strict=True)
+    names = reader.fieldnames or []
+    if len(names) != len(set(names)):
+        raise ValueError("duplicate CSV headers")
+    missing = set(cfg.columns.values()) - set(names)
+    if missing:
+        raise ValueError(f"missing CSV headers {sorted(missing)}")
+    if cfg.dataset == "plan" and set(names) != set(cfg.columns.values()):
+        raise ValueError("plan CSV must contain only mapped plan fields")
+    for record in reader:
+        if None in record.values():
+            raise ValueError(f"truncated CSV record ending at line {reader.line_num}")
+        yield record
 
 
 class InvalidBatch(ValueError):

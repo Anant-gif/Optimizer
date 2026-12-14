@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Promotion planner · Promo Optimizer</title>
+<link rel="icon" href="data:,">
+<style>/*STYLES*/</style>
+</head>
+<body>
+<header><div class="wrap flex">
+  <div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#173D39"/><path d="M7 26l5-11h5l-5 11zM15 26l8-17h5l-8 17z" fill="#B5EFCB"/><path d="M23 26l4-8h5l-4 8Z" fill="white"/></svg>Promo Optimizer</div>
+  <div class="flex tools"><span id="source" class="pill"></span><button id="print">Print brief</button><button id="export" class="accent">↓ &nbsp; Export CSV</button></div>
+</div></header>
+<main class="wrap">
+  <div class="flex title"><div><h1>Promotion planner</h1><p id="scope"></p></div>
+    <div class="flex" id="impactBox"><label for="impact">Other sales</label><select id="impact"><option value="0">Assume no change</option><option value="1">Assume lost sales</option></select></div>
+  </div>
+  <section class="filters card" aria-label="Planning options">
+    <label>Retailer<select id="retailer"></select></label>
+    <label>Product<select id="product"></select></label>
+    <label>Start date<select id="start"></select></label>
+    <label>Duration<select id="duration"></select></label>
+    <label id="budgetLabel"><span id="budgetTitle">Budget</span><input id="budget" type="number" step="0.01" min="0" placeholder="Unknown"></label>
+    <label id="limitLabel">Promo day cap<input id="limit" type="number" step="1" min="0" placeholder="No limit"></label>
+    <button id="reset">Reset</button>
+  </section>
+  <div id="live" aria-live="polite"></div>
+  <section id="summary" aria-live="polite" aria-label="Plan recommendation"></section>
+  <div class="columns">
+    <section class="card comparison">
+      <div class="flex inside"><div><h2>Compare offers</h2><p id="count"></p></div>
+        <div class="switch" id="switch"><button id="all">All</button><button id="feasible">Within limits</button></div>
+      </div>
+      <div id="rows"></div>
+      <div id="pages" class="inside flex"></div>
+      <div id="trial" class="flex"></div>
+      <div id="comparisonNote"></div>
+    </section>
+    <aside id="detail" class="card" aria-label="Offer details"></aside>
+  </div>
+  <section id="assumptions"></section>
+  <footer class="flex"><span>Promo Optimizer · Business planner</span><span id="date"></span></footer>
+</main>
+<noscript>Enable JavaScript to compare offers.</noscript>
+<script id="prepared" type="application/json">/*DATA*/</script>
+<script id="planner-code">/*CODE*/</script>
+</body></html>
