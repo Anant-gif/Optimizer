@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "promo-optimizer"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2.10,<3", "PyYAML>=6,<7"]
+description = "Data contracts for manufacturer promotion analysis"
+readme = "README.md"
+
+[project.scripts]
+promo-check = "promo_optimizer.cli:main"
+
+[tool.setuptools]
+packages = ["promo_optimizer"]

@@ -1,0 +1,6 @@
+market,ccy,family,date,chain,item,price_cut,bonus,ticket,offer,event,label,segment,packs,amount,pieces,usual,contents,stores
+DEMO,INR,diapers,2026-09-01,R1,D1,0,0,500,,,Pine,small,10,4800,400,480,40,5
+DEMO,INR,diapers,2026-09-02,R1,D1,1,0,500,400,C1,Pine,small,15,5850,600,480,40,5
+DEMO,INR,diapers,2026-09-03,R1,D2,0,1,500,,,Pine,small,10,4800,480,,48,5
+DEMO,INR,diapers,2026-09-04,R1,D2,1,1,500,400,C2,Pine,small,11,4400,528,,48,5
+DEMO,INR,diapers,2026-09-05,R1,D1,,0,500,,,Pine,small,0,0,0,480,40,5

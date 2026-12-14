@@ -1,0 +1,3 @@
+market,ccy,family,date,chain,item,price_cut,bonus,ticket,offer,event,label,segment,packs,amount,total_kg,usual,contents,stores
+DEMO,INR,tissues,2026-09-01,R2,T1,0,0,100,,,Elm,facial,10,950,5,95,0.5,3
+DEMO,INR,tissues,2026-09-02,R2,T1,1,0,100,80,C3,Elm,facial,15,1200,7.5,95,0.5,3

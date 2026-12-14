@@ -1,0 +1,22 @@
+contract_version: "1"
+dataset: plan
+country: DEMO
+currency: INR
+category: diapers
+volume_unit: piece
+quantity_unit: pack
+price_unit: pack
+company_price_basis: consumer
+columns:
+  country: market
+  currency: ccy
+  category: family
+  day: date
+  retailer_id: chain
+  sku_id: item
+  company_price_promo: price_cut
+  bonus_pack_flag: bonus
+  list_price: ticket
+  company_promo_price: offer
+  campaign_id: event
+  decision_date: planned_on

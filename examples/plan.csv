@@ -1,0 +1,3 @@
+market,ccy,family,date,chain,item,price_cut,bonus,ticket,offer,event,planned_on
+DEMO,INR,diapers,2027-01-01,R1,D1,1,0,500,400,C5,2026-12-01
+DEMO,INR,diapers,2027-01-02,R1,D1,1,0,500,400,C5,2026-12-01

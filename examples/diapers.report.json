@@ -1,0 +1,24 @@
+{
+  "contract_version": "1",
+  "dataset": "sellout",
+  "currency": "INR",
+  "category": "diapers",
+  "country": "DEMO",
+  "volume_unit": "piece",
+  "rows": 5,
+  "accepted": 5,
+  "rejected": 0,
+  "mechanics": {
+    "no_company_offer": 1,
+    "price_cut": 1,
+    "bonus": 1,
+    "combined": 1,
+    "unknown": 1
+  },
+  "warnings": {
+    "unknown_offer_status": 1,
+    "undefined_asp": 1
+  },
+  "errors": {},
+  "examples": []
+}

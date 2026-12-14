@@ -1,0 +1,18 @@
+{
+  "contract_version": "1",
+  "dataset": "sellout",
+  "currency": "INR",
+  "category": "tissues",
+  "country": "DEMO",
+  "volume_unit": "kg",
+  "rows": 2,
+  "accepted": 2,
+  "rejected": 0,
+  "mechanics": {
+    "no_company_offer": 1,
+    "price_cut": 1
+  },
+  "warnings": {},
+  "errors": {},
+  "examples": []
+}

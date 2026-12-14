@@ -1,0 +1,103 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": {
+      "const": "1",
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "dataset": {
+      "enum": [
+        "sellout",
+        "plan"
+      ],
+      "title": "Dataset",
+      "type": "string"
+    },
+    "currency": {
+      "pattern": "^[A-Z]{3}$",
+      "title": "Currency",
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "diapers",
+        "tissues"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "country": {
+      "minLength": 1,
+      "title": "Country",
+      "type": "string"
+    },
+    "volume_unit": {
+      "enum": [
+        "piece",
+        "pack",
+        "kg",
+        "g"
+      ],
+      "title": "Volume Unit",
+      "type": "string"
+    },
+    "rows": {
+      "title": "Rows",
+      "type": "integer"
+    },
+    "accepted": {
+      "title": "Accepted",
+      "type": "integer"
+    },
+    "rejected": {
+      "title": "Rejected",
+      "type": "integer"
+    },
+    "mechanics": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Mechanics",
+      "type": "object"
+    },
+    "warnings": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Warnings",
+      "type": "object"
+    },
+    "errors": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Errors",
+      "type": "object"
+    },
+    "examples": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Examples",
+      "type": "array"
+    }
+  },
+  "required": [
+    "contract_version",
+    "dataset",
+    "currency",
+    "category",
+    "country",
+    "volume_unit",
+    "rows",
+    "accepted",
+    "rejected",
+    "mechanics",
+    "warnings",
+    "errors",
+    "examples"
+  ],
+  "title": "Report",
+  "type": "object"
+}

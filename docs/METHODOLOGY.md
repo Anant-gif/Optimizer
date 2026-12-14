@@ -1,0 +1,34 @@
+# Measurement and modeling plan
+
+These are research proposals. The current release checks inputs.
+
+## First question
+
+How much additional volume did the manufacturer's planned promotion generate compared with removing that plan and allowing retailers to respond naturally? Keep the same eligible products and evaluation dates in both scenarios. A zero company discount can coexist with retailer discounts.
+
+For a campaign, sum predicted units under the plan and under the counterfactual separately. Subtract baseline from plan and divide the difference by total baseline for relative uplift. Leave percentages undefined when baseline is zero. Report observed minus baseline separately because it includes prediction error.
+
+Example in diaper pieces. Actual sales are 1,800, fitted plan sales 1,750 and predicted baseline 1,200. Modeled uplift is 550 pieces, observed excess is 600, and the prediction residual is 50. If another pack loses 100 pieces and the following week loses another 80, net modeled gain is 370 across that window, assuming those losses are estimated relative to the same counterfactual and counted once.
+
+## Prices and treatment
+
+- Preserve list, approved promo price, existing regular price and sellout ASP. Compare only matching currency, unit, tax and price bases. ASP equals summed amount divided by summed selling quantity. Shifting store mix can move ASP without any shelf-price change.
+- If list is the approved reference, planned depth is 1 − promo / list. Consumer discount relative to ordinary selling price is 1 − ASP / regular. A gap between planned and realized prices does not identify party funding. Never infer company treatment from realized ASP.
+- A 50-piece pack upgraded to 60 at the same price lowers price per piece by 16.67%. Keep bonus mechanics separate. Exclude mixed and ambiguous days from clean comparisons.
+- Follow the regular price experiment in BUSINESS_CONTEXT.md. Use only historical data available at each cutoff. Flag persistent shifts and sparse support. The 56-day window and 14 eligible days are test settings.
+
+## Modeling sequence
+
+1. Establish simple weekday and historical non-offer demand benchmarks. A baseline trained only on ordinary days can fail when all festivals are promoted.
+2. Compare a pooled category model such as CatBoost on all eligible days. Include product, brand, segment, pack size, retailer, planned depth, calendar, seasonality, prior campaign history, available distribution and dated macro or competitor signals. Capture the planning team's pre-decision forecast when available. Never feed same-day actual ASP or realized volume into the company plan model.
+3. Score the same dates with and without the company offer. Recompute dependent prices, displays if applicable, promo streaks, lagged discounts and related product exposures. For multiperiod sales lags, freeze history at the cutoff or simulate each scenario recursively. Never carry actual promoted sales into a no-offer baseline.
+4. Compare SKU–retailer and SKU–date fixed effects when cross-retailer timing varies. For difference-in-differences, inspect pre-trends and spillovers. If campaigns are synchronized, report what can be identified at brand level. Double machine learning, causal forests and hierarchical pooling are later candidates. None resolves unmeasured selection or missing discount variation by itself.
+5. Consider a separate retailer response model only if data quality warrants it. Propagate execution uncertainty when simulating demand. Measure standalone retailer effects only with credible independent variation.
+
+## Evaluation and planning
+
+Use rolling cutoffs matching next-quarter planning. Keep whole campaigns together and protect the post-event window. Report MAE, signed bias and WAPE where observed totals are positive by retailer, offer type and event. Check pseudo-events in ordinary periods, sensitivity to the baseline, and held-out controls or randomized tests where feasible. Forecast scores alone cannot verify incremental impact.
+
+Evaluate substitution across sizes and brands, retailer switching, complementary products, purchase deferral and post-event dips. Aggregate only compatible units. Show historical campaign support alongside any weekday response curve. Compare start dates on the same full calendar horizon.
+
+Later, calculate the difference in manufacturer contribution under each plan after unit costs, net receipts, funding and campaign fees. Deduct each cost once. Compare independent choices by enumeration first. Consider constrained search over feasible calendar options when budgets or interactions bind. Model joint effects explicitly before summing option profits. No budget or profit formula has been approved.

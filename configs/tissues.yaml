@@ -1,0 +1,29 @@
+contract_version: "1"
+dataset: sellout
+country: DEMO
+currency: INR
+category: tissues
+volume_unit: kg
+quantity_unit: pack
+price_unit: pack
+company_price_basis: consumer
+columns:
+  country: market
+  currency: ccy
+  category: family
+  day: date
+  retailer_id: chain
+  sku_id: item
+  company_price_promo: price_cut
+  bonus_pack_flag: bonus
+  list_price: ticket
+  company_promo_price: offer
+  campaign_id: event
+  brand: label
+  segment: segment
+  sold_quantity: packs
+  sales_amount: amount
+  volume: total_kg
+  regular_price: usual
+  pack_content: contents
+  reporting_stores: stores

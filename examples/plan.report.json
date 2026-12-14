@@ -1,0 +1,17 @@
+{
+  "contract_version": "1",
+  "dataset": "plan",
+  "currency": "INR",
+  "category": "diapers",
+  "country": "DEMO",
+  "volume_unit": "piece",
+  "rows": 2,
+  "accepted": 2,
+  "rejected": 0,
+  "mechanics": {
+    "price_cut": 2
+  },
+  "warnings": {},
+  "errors": {},
+  "examples": []
+}
