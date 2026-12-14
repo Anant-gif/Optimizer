@@ -128,7 +128,7 @@ def _fit(rows, calendar, config, settings, reference, cutoff):
         packs[key] = next((d.pack_content for d in reversed(days)
                            if d.mechanic in ("no_company_offer", "price_cut")
                            and "volume_mismatch" not in d.issues), None)
-    return fit_weeks(training, cutoff, settings), fit_response(samples), packs, timings
+    return fit_weeks(training, cutoff, settings), fit_response(samples), packs, timings, Counter(s[0] for s in samples)
 
 
 def _expand(scenario, case, members, post_days, timings):
@@ -266,6 +266,12 @@ def simulate_calendars(records, config: Config, case: SimulationCase, *, plans=N
                        plan_config: Config | None = None, approved_reference: Reference | None = None,
                        settings: DemandSettings | None = None) -> SimulationReport:
     """Simulate all alternatives from the same information through the end of as_of."""
+    return _simulate(records, config, case, plans=plans, plan_config=plan_config,
+                     approved_reference=approved_reference, settings=settings)[0]
+
+
+def _simulate(records, config, case, *, plans=None, plan_config=None, approved_reference=None, settings=None):
+    """Also retain training evidence for the optional analyst report."""
     settings = settings or DemandSettings()
     if settings.history_before is not None or not case.as_of < case.start <= case.end:
         raise ValueError("use a single as_of date before the replay horizon")
@@ -287,7 +293,7 @@ def simulate_calendars(records, config: Config, case: SimulationCase, *, plans=N
     _, archive = _plans(plans, plan_config, config)
     archive = {k: {d: p for d, p in dates.items() if d <= case.as_of}
                for k, dates in archive.items()}
-    weeks, model, packs, timings = _fit(rows, archive, config, settings, approved_reference, case.as_of + DAY)
+    weeks, model, packs, timings, counts = _fit(rows, archive, config, settings, approved_reference, case.as_of + DAY)
     base = {}
     for i in range((case.end - case.start).days + 1):
         day = case.start + i * DAY
@@ -310,6 +316,7 @@ def simulate_calendars(records, config: Config, case: SimulationCase, *, plans=N
         if ref is not None:
             results = [r.model_copy(update={"vs_reference": r.forecast - ref})
                        if r.forecast is not None else r for r in results]
-        return SimulationReport(case=case, settings=settings, approved_reference=approved_reference,
+        report = SimulationReport(case=case, settings=settings, approved_reference=approved_reference,
                                 history_through=max(r.day for r in rows), training_rows=len(rows),
                                 response=model, baseline=_complete_sum(v for v, _ in base.values()), results=results)
+        return report, weeks, counts, base

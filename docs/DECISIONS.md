@@ -17,6 +17,7 @@
 | M5 pilot | Freeze one demand fit across complete calendars | Compare identical dates and members. Withhold totals for unknown secondary effects unless the scenario supplies an explicit assumption. |
 | M6 pilot | Compare complete synthetic calendars with explicit unit rates, funding and fixed fees | Select only under an explicit contribution objective and forecast budget. Real margin definitions and budget policy remain open. |
 | Business planner | Precompute financial comparisons in Python and serve the business view by default | Keep preparation separate. Show a maximum funding rate only when a single offer has known positive funded volume. |
+| Analyst tools | Preserve uncertain mappings in drafts and preview historical support separately | Never infer treatment from a calculated discount or coverage from selling stores. Count local samples from the same training fit. |
 | Deferred by owner | Market-share optimization | Retain country objectives. No share denominator or market model is required for discovery. |
 
 The examples use DEMO, INR, packs, diaper pieces and tissue kilograms for illustration. No real mapping or causal estimate has been verified.

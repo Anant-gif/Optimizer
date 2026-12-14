@@ -11,7 +11,7 @@ python -m pip install -e . -c constraints-dev.txt
 python planner.py
 ```
 
-Open [the local planner](http://127.0.0.1:8765/) and choose a retailer, product and timing. Test a budget change or the impact of lost sales. See the [business guide](docs/BUSINESS_PLANNER.md) for a worked decision and prepared inputs. For a standalone example run `python planner.py --save-html offers.html` and open the saved file in a browser. Optional analyst tools run separately with `python planner.py --workbench`.
+Open [the local planner](http://127.0.0.1:8765/) and choose a retailer, product and timing. Test a budget change or the impact of lost sales. See the [business guide](docs/BUSINESS_PLANNER.md) for a worked decision and prepared inputs. For a standalone example run `python planner.py --save-html offers.html` and open the saved file in a browser. Optional [analyst tools](docs/PREPARATION.md) run separately with `python planner.py --workbench`.
 
 ## Resume the project
 

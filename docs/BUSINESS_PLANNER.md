@@ -18,7 +18,7 @@ For one offer with positive funded volume, the maximum break-even rate equals (i
 
 ## Use prepared inputs
 
-Run `python planner.py --inputs FOLDER` or add `--save-html offers.html`. Keep private files in an authorized environment. The folder uses the sample filenames in the optional analyst workbench (`python planner.py --workbench`). Choose **Import data** there to download sample inputs, run new scenarios, edit terms or inspect daily forecasts.
+Run `python planner.py --inputs FOLDER` or add `--save-html offers.html`. Keep private files in an authorized environment. The folder uses the sample filenames in the optional [analyst workbench](PREPARATION.md) (`python planner.py --workbench`). Choose **Import data** there to download sample inputs, run new scenarios, edit terms or inspect daily forecasts.
 
 - Include sales.csv, sellout.yaml, simulation.json and manifest.json. Use JSON booleans for approve_list and unchecked_coverage. Both default to false.
 - Include plans.csv with plan.yaml when using archived decisions. A run export omits source histories. Supply the corresponding histories separately.

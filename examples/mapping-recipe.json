@@ -1,0 +1,18 @@
+{
+  "dataset": "sellout",
+  "columns": {
+    "category": "category",
+    "retailer_id": "retailer",
+    "sku_id": "sku",
+    "day": "date",
+    "list_price": "list_price",
+    "company_promo_price": "company promo price",
+    "brand": "brand",
+    "segment": "segment",
+    "sales_amount": "sellout_amount",
+    "sold_quantity": "sellout_quantity",
+    "volume": "sellout_volume",
+    "regular_price": "regular_price calculated"
+  },
+  "settings": {}
+}

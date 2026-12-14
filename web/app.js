@@ -114,12 +114,12 @@ function render() {
     else el.removeAttribute("aria-current");
   });
   content.replaceChildren();
-  if (state.dirty && ["comparison","daily","data"].includes(state.view)) {
+  if (state.dirty && ["comparison","daily","data","readiness"].includes(state.view)) {
     content.append(panel(title("Recalculate this plan"),note("The last results are hidden until the new inputs pass validation."),
       flex(button("Run comparison",()=>run(),"primary"),button("Discard edits",discard))));
     return;
   }
-  ({comparison,calendars,terms:economics,daily,data:checks})[state.view]();
+  ({comparison,calendars,terms:economics,daily,data:checks,mapping,readiness})[state.view]();
 }
 function hero(best) {
   const idx=draft.calendars.findIndex(c=>c.name===best[0]);
@@ -460,3 +460,91 @@ $("files").onsubmit=async event=>{
   }catch(error){$("fileError").hidden=false;$("fileError").textContent=error.message;}
 };
 loadDemo();
+
+function saveText(name,text){
+  const link=node("a");
+  link.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));
+  link.download=name;link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+}
+function mapping(){
+  let dataset="sellout",source="",recipe;
+  const file=node("input"),load=node("input"),body=box("stack"),result=box("stack");
+  file.type=load.type="file";file.accept=".csv";load.accept=".json";
+  const kind=select("Source",[["sellout","Sellout"],["plan","Archived decisions"]],dataset,v=>{
+    dataset=v;file.value=load.value=source="";body.replaceChildren();result.replaceChildren();
+  });
+  async function inspect(saved){
+    body.replaceChildren();result.replaceChildren();
+    if(!source){result.append(note("Select a source first."));return}
+    try{
+      const info=await(await post("/mapping",{source,recipe:{dataset}})).json();
+      if(saved&&saved.dataset!==dataset)throw Error("Choose a draft for this source type.");
+      const defaults={country:"",category:"",currency:"",quantity_unit:"",volume_unit:"",price_unit:"",company_price_basis:"unknown"};
+      recipe={dataset,columns:saved?.columns??info.columns,settings:{...defaults,...saved?.settings}};
+      const scope=box("grid3"),fields=box("grid3");
+      for(const [key,value] of Object.entries(recipe.settings)){
+        const el=node("input");el.value=value;
+        el.oninput=()=>{recipe.settings[key]=el.value.trim();result.replaceChildren()};
+        scope.append(node("label","",label(key),el));
+      }
+      for(const [key,required] of Object.entries(info.fields)){
+        if(!info.headers.includes(recipe.columns[key]))delete recipe.columns[key];
+        fields.append(select(label(key)+(required?" *":""),[["","Unmapped"],...info.headers.map(h=>[h,h])],recipe.columns[key]??"",v=>{
+          if(v)recipe.columns[key]=v;else delete recipe.columns[key];
+          result.replaceChildren();
+        }));
+      }
+      body.append(title("Scope and units"),note("Use diapers or tissues, a three-letter currency, and piece, pack, kg or g. Price basis can be consumer, manufacturer or unknown."),scope,
+        title("Match source headers"),note("Check all suggested matches. Required fields have a star. Leave a calculated promo flag and billed stores outside company offer and reporting fields."),fields,
+        flex(button("Save draft",()=>saveText(dataset+"-draft.json",JSON.stringify(recipe,null,2))),button("Prepare files",async()=>{
+          result.replaceChildren();
+          try{
+            const response=await(await post("/mapping",{source,recipe,prepare:true})).json();
+            result.append(note(response.report.accepted+" rows accepted. Only mapped fields and scope constants are included."),
+              flex(button("Download YAML",()=>saveText(dataset+".yaml",response.mapping)),
+                button("Prepared CSV",()=>saveText(dataset==="sellout"?"sales.csv":"plans.csv",response.prepared))));
+            if(response.starter)result.append(button("Starter calendar",()=>saveText("simulation.json",JSON.stringify(response.starter,null,2))));
+          }catch(err){result.append(box("alert",err.message))}
+        },"primary")));
+    }catch(err){result.append(box("alert",err.message))}
+  }
+  file.onchange=async()=>{source=await file.files[0]?.text();load.value="";await inspect()};
+  load.onchange=async()=>{
+    try{await inspect(JSON.parse(await load.files[0].text()))}
+    catch(err){result.replaceChildren(box("alert","Choose a saved JSON draft."))}
+  };
+  const sample=button("Try sample CSV",async()=>{
+    const demo=await(await fetch("/demo")).json();
+    source=dataset==="sellout"?demo.sales.replace(",stores",",reporting_stores"):demo.plans;
+    file.value=load.value="";
+    await inspect({dataset,settings:{country:"DEMO",category:"diapers",currency:"INR",quantity_unit:"pack",
+      volume_unit:"piece",price_unit:"pack",company_price_basis:"consumer"}});
+  });
+  content.append(panel(title("Map columns"),note("Work locally with a CSV or just its header. Use the prepared CSV together with the matching YAML under Import data."),
+    box("grid3",kind,node("label","","Source CSV",file),node("label","","Load saved draft",load)),flex(sample),body,result));
+}
+function readiness(){
+  const date=node("input"),search=node("input"),review=node("input"),result=box("stack");
+  date.type="date";date.value=report.readiness.as_of;
+  search.type="search";search.placeholder="Retailer or SKU";review.type="checkbox";
+  let snapshot=report.readiness;
+  function paint(){
+    const r=snapshot;
+    const rows=r.series.filter(s=>(!review.checked||s.issues.length||s.response!=="local + pooled")&&
+      (s.retailer+" "+s.sku).toLowerCase().includes(search.value.toLowerCase()));
+    result.replaceChildren(note("As of "+r.as_of+" · "+r.training_events+" usable campaigns · Pooled depth range "+
+      (r.min_depth==null?"unavailable":fmt(r.min_depth*100)+"% to "+fmt(r.max_depth*100)+"%")),
+      table(["Retailer / SKU","Baseline days","Weekday counts · Mon to Sun","Local campaigns","Response evidence","Issues"],
+        rows.map(s=>[s.retailer+" / "+s.sku,s.available_days+" / "+s.total_days,s.weekday_counts.join(" · "),
+          s.campaigns,s.response,s.issues.map(label).join(", ")||"—"])));
+  }
+  search.oninput=review.onchange=paint;
+  const preview=button("Preview cutoff",async()=>{
+    try{snapshot=await(await post("/readiness",{inputs:input,as_of:date.value})).json();paint()}
+    catch(err){result.replaceChildren(box("alert",err.message))}
+  });
+  content.append(panel(title("Forecast readiness"),note("These counts describe the history available to the pooled forecast. Previewing another cutoff leaves the current plan unchanged."),
+    box("control",node("label","","Cutoff",date),preview,node("label","","Find a pair",search),node("label","check",review,"Needs review")),result));
+  paint();
+}

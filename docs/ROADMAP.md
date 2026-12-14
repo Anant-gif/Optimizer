@@ -38,7 +38,7 @@ Version 0.8.0 adds [manufacturer economics](ECONOMICS.md) for complete M5 calend
 
 ## M7 · Commercial planning interface
 
-Version 0.13.0 makes the [business planner](BUSINESS_PLANNER.md) the default. Compare timing, spend, volume and incremental contribution under a budget and active day cap. The demo includes no promotion, two assumptions about lost sales and a single-offer break-even funding rate. The analyst workbench runs separately.
+Version 0.13.0 makes the [business planner](BUSINESS_PLANNER.md) the default. Compare timing, spend, volume and incremental contribution under a budget and active day cap. The demo includes no promotion, two assumptions about lost sales and a single-offer break-even funding rate. The [analyst workbench](PREPARATION.md) runs separately and includes mapping drafts, validated projections, baseline coverage and campaign counts at a chosen cutoff.
 
 Next review a set of candidate calendars with approved commercial terms and budget rules. Confirm unit funding, fees and discount bases against an authorized example before relying on financial recommendations. Keep forecast evaluation in the analytical workflow.
 

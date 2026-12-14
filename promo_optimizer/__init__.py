@@ -1,3 +1,5 @@
+from .mapping import MappingRecipe
+from .readiness import ReadinessReport, preview_readiness
 from .backtest import BacktestReport, backtest_quarters
 from .campaigns import CampaignReport, DemandSettings, assess_campaigns
 from .config import Config, load_config
@@ -9,7 +11,8 @@ from .profiling import Profile, profile_sellout
 from .simulation import SimulationCase, SimulationReport, simulate_calendars
 from .validation import parse_row, validate_csv, validate_rows
 
-__all__ = ["EconomicsCase", "EconomicsReport", "evaluate_economics",
+__all__ = ["ReadinessReport", "MappingRecipe", "preview_readiness",
+           "EconomicsCase", "EconomicsReport", "evaluate_economics",
            "SimulationCase", "SimulationReport", "simulate_calendars",
            "BacktestReport", "backtest_quarters",
            "PortfolioCase", "PortfolioReport", "compare_portfolio",

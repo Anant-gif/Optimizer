@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 import tomllib
+from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -13,8 +14,11 @@ import yaml
 from pydantic import StrictBool, ValidationError
 
 from promo_optimizer import (Config, DemandSettings, EconomicsCase, SimulationCase,
-                             evaluate_economics, simulate_calendars, validate_rows)
+                             evaluate_economics, validate_rows)
 from promo_optimizer.config import Loader
+from promo_optimizer.mapping import MappingRecipe, describe, project
+from promo_optimizer.readiness import evidence, preview_readiness
+from promo_optimizer.simulation import _simulate
 from promo_optimizer.contracts import Contract
 from promo_optimizer.validation import InvalidBatch, csv_records
 from scripts.quarterly_example import example
@@ -36,6 +40,17 @@ class Inputs(Contract):
     economics: str | None = None
     approve_list: StrictBool = False
     unchecked_coverage: StrictBool = False
+
+
+class MappingRequest(Contract):
+    source: str
+    recipe: MappingRecipe
+    prepare: StrictBool = False
+
+
+class ReadinessRequest(Contract):
+    inputs: Inputs
+    as_of: date
 
 
 def _csv(rows):
@@ -85,12 +100,14 @@ def _prepare_run(data: Inputs):
 
 def calculate(data: Inputs):
     sales, cfg, case, options, validation, plan_validation = _prepare_run(data)
-    sim = simulate_calendars(sales, cfg, case, **options)
+    sim, weeks, counts, base = _simulate(sales, cfg, case, **options)
+    readiness = evidence(sim, weeks, counts, base)
     finance = None
     if data.economics is not None:
         terms = EconomicsCase.model_validate_json(data.economics)
         finance = evaluate_economics(sim, terms)
     return {
+        "readiness": readiness.model_dump(mode="json"),
         "version": VERSION, "simulation": sim.model_dump(mode="json"),
         "economics": finance.model_dump(mode="json") if finance else None,
         "validation": {"sales": validation.model_dump(mode="json"),
@@ -118,6 +135,13 @@ def _safe(value):
     return "'" + value if value.lstrip().startswith(("=", "+", "-", "@")) else value
 
 
+def readiness_csv(snapshot):
+    return _csv([dict(as_of=snapshot["as_of"], retailer=_safe(r["retailer"]), sku=_safe(r["sku"]),
+                      available_days=r["available_days"], total_days=r["total_days"],
+                      weekday_counts=" | ".join(map(str, r["weekday_counts"])), campaigns=r["campaigns"],
+                      response=r["response"], issues=" | ".join(r["issues"])) for r in snapshot["series"]])
+
+
 def archive(data, report):
     """A run export omits raw histories. The separate sample includes synthetic CSVs."""
     if report is None and data != demo():
@@ -130,6 +154,7 @@ def archive(data, report):
             "selection": finance["selection"] if finance else "volume_only",
             "calendars": [c for c in sim["case"]["calendars"] if c["name"] in names],
         })
+        files["readiness.csv"] = readiness_csv(report["readiness"])
         files["results.json"] = _json(report)
         files["daily.csv"] = _csv([
             dict(calendar=_safe(r["name"]), day=d["day"], retailer_id=_safe(d["retailer_id"]),
@@ -206,7 +231,7 @@ class PlannerHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.trusted():
             return self.reply({"error": "Use the local planner address."}, code=403)
-        if self.path not in ("/run", "/export"):
+        if self.path not in ("/run", "/export", "/mapping", "/readiness"):
             return self.reply({"error": "Unknown resource."}, code=404)
         if self.headers.get_content_type() != "application/json":
             return self.reply({"error": "Expected a JSON request."}, code=415)
@@ -214,7 +239,18 @@ class PlannerHandler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length", "0"))
             if not 0 < size <= MAX_BYTES:
                 return self.reply({"error": "Expected a request up to 16 MiB."}, code=413)
-            data = Inputs.model_validate_json(self.rfile.read(size))
+            raw = self.rfile.read(size)
+            if self.path == "/mapping":
+                request = MappingRequest.model_validate_json(raw)
+                if request.prepare:
+                    return self.reply(project(request.source, request.recipe))
+                return self.reply(describe(request.source, request.recipe.dataset))
+            if self.path == "/readiness":
+                request = ReadinessRequest.model_validate_json(raw)
+                sales, cfg, case, options, _, _ = _prepare_run(request.inputs)
+                preview = preview_readiness(sales, cfg, case, request.as_of, **options)
+                return self.reply(preview.model_dump(mode="json"))
+            data = Inputs.model_validate_json(raw)
             report = calculate(data)
             if self.path == "/export":
                 return self.reply(archive(data, report), "application/zip")

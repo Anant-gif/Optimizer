@@ -1,0 +1,5 @@
+as_of,retailer,sku,available_days,total_days,weekday_counts,campaigns,response,issues
+2026-03-31,R1,D1,15,15,8 | 8 | 8 | 8 | 8 | 8 | 8,1,local + pooled,
+2026-03-31,R1,D2,15,15,7 | 7 | 7 | 7 | 6 | 6 | 6,1,local + pooled,
+2026-03-31,R2,D1,15,15,7 | 7 | 7 | 7 | 6 | 6 | 6,1,local + pooled,
+2026-03-31,R2,D2,15,15,7 | 7 | 7 | 7 | 6 | 6 | 6,1,local + pooled,
