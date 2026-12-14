@@ -1,0 +1,354 @@
+{
+  "$defs": {
+    "Adjustment": {
+      "additionalProperties": false,
+      "properties": {
+        "retailer_id": {
+          "minLength": 1,
+          "title": "Retailer Id",
+          "type": "string"
+        },
+        "sku_id": {
+          "minLength": 1,
+          "title": "Sku Id",
+          "type": "string"
+        },
+        "day": {
+          "format": "date",
+          "title": "Day",
+          "type": "string"
+        },
+        "change": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Change"
+        }
+      },
+      "required": [
+        "retailer_id",
+        "sku_id",
+        "day",
+        "change"
+      ],
+      "title": "Adjustment",
+      "type": "object"
+    },
+    "Calendar": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "offers": {
+          "items": {
+            "$ref": "#/$defs/OfferWindow"
+          },
+          "title": "Offers",
+          "type": "array"
+        },
+        "adjustments": {
+          "items": {
+            "$ref": "#/$defs/Adjustment"
+          },
+          "title": "Adjustments",
+          "type": "array"
+        },
+        "assume_zero_remaining": {
+          "default": false,
+          "title": "Assume Zero Remaining",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "offers"
+      ],
+      "title": "Calendar",
+      "type": "object"
+    },
+    "OfferWindow": {
+      "additionalProperties": false,
+      "description": "The inherited day is the first active day. Prices stay fixed through end.",
+      "properties": {
+        "country": {
+          "minLength": 1,
+          "title": "Country",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "diapers",
+            "tissues"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "currency": {
+          "pattern": "^[A-Z]{3}$",
+          "title": "Currency",
+          "type": "string"
+        },
+        "retailer_id": {
+          "minLength": 1,
+          "title": "Retailer Id",
+          "type": "string"
+        },
+        "sku_id": {
+          "minLength": 1,
+          "title": "Sku Id",
+          "type": "string"
+        },
+        "day": {
+          "format": "date",
+          "title": "Day",
+          "type": "string"
+        },
+        "company_price_promo": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Company Price Promo"
+        },
+        "bonus_pack_flag": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Bonus Pack Flag"
+        },
+        "list_price": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "List Price"
+        },
+        "company_promo_price": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Company Promo Price"
+        },
+        "campaign_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Campaign Id"
+        },
+        "decision_date": {
+          "format": "date",
+          "title": "Decision Date",
+          "type": "string"
+        },
+        "end": {
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        }
+      },
+      "required": [
+        "country",
+        "category",
+        "currency",
+        "retailer_id",
+        "sku_id",
+        "day",
+        "company_price_promo",
+        "bonus_pack_flag",
+        "decision_date",
+        "end"
+      ],
+      "title": "OfferWindow",
+      "type": "object"
+    },
+    "PlannedMember": {
+      "additionalProperties": false,
+      "properties": {
+        "retailer_id": {
+          "minLength": 1,
+          "title": "Retailer Id",
+          "type": "string"
+        },
+        "sku_id": {
+          "minLength": 1,
+          "title": "Sku Id",
+          "type": "string"
+        },
+        "pack_content": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pack Content"
+        },
+        "pack_change_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pack Change On"
+        }
+      },
+      "required": [
+        "retailer_id",
+        "sku_id"
+      ],
+      "title": "PlannedMember",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "country": {
+      "minLength": 1,
+      "title": "Country",
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "diapers",
+        "tissues"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "currency": {
+      "pattern": "^[A-Z]{3}$",
+      "title": "Currency",
+      "type": "string"
+    },
+    "volume_unit": {
+      "enum": [
+        "piece",
+        "pack",
+        "kg",
+        "g"
+      ],
+      "title": "Volume Unit",
+      "type": "string"
+    },
+    "price_unit": {
+      "enum": [
+        "piece",
+        "pack",
+        "kg",
+        "g"
+      ],
+      "title": "Price Unit",
+      "type": "string"
+    },
+    "as_of": {
+      "format": "date",
+      "title": "As Of",
+      "type": "string"
+    },
+    "start": {
+      "format": "date",
+      "title": "Start",
+      "type": "string"
+    },
+    "end": {
+      "format": "date",
+      "title": "End",
+      "type": "string"
+    },
+    "reference": {
+      "minLength": 1,
+      "title": "Reference",
+      "type": "string"
+    },
+    "members": {
+      "items": {
+        "$ref": "#/$defs/PlannedMember"
+      },
+      "minItems": 1,
+      "title": "Members",
+      "type": "array"
+    },
+    "calendars": {
+      "items": {
+        "$ref": "#/$defs/Calendar"
+      },
+      "minItems": 1,
+      "title": "Calendars",
+      "type": "array"
+    }
+  },
+  "required": [
+    "country",
+    "category",
+    "currency",
+    "volume_unit",
+    "price_unit",
+    "as_of",
+    "start",
+    "end",
+    "reference",
+    "members",
+    "calendars"
+  ],
+  "title": "SimulationCase",
+  "type": "object"
+}

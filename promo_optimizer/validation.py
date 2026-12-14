@@ -39,6 +39,11 @@ def parse_row(source, cfg: Config):
 
 
 def validate_rows(rows, cfg: Config) -> Report:
+    return _validate_rows(rows, cfg)
+
+
+def _validate_rows(rows, cfg: Config, accepted=None) -> Report:
+    """Optionally retain parsed rows for analysis after the whole batch passes."""
     seen = set()
     mechanics, errors, warnings = Counter(), Counter(), Counter()
     examples = []
@@ -62,6 +67,8 @@ def validate_rows(rows, cfg: Config) -> Report:
                 examples.append(f"record {total}: {reason}")
             continue
         seen.add(row.key)
+        if accepted is not None:
+            accepted.append(row)
         mechanics[row.mechanic] += 1
         if None in (row.company_price_promo, row.bonus_pack_flag):
             warnings["unknown_offer_status"] += 1
@@ -81,6 +88,10 @@ def validate_rows(rows, cfg: Config) -> Report:
 
 
 def validate_csv(path: str | Path, cfg: Config) -> Report:
+    return validate_rows(_csv_records(path, cfg), cfg)
+
+
+def _csv_records(path: str | Path, cfg: Config):
     with Path(path).open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream, strict=True)
         names = reader.fieldnames or []
@@ -91,9 +102,30 @@ def validate_csv(path: str | Path, cfg: Config) -> Report:
             raise ValueError(f"missing CSV headers {sorted(missing)}")
         if cfg.dataset == "plan" and set(names) != set(cfg.columns.values()):
             raise ValueError("plan CSV must contain only mapped plan fields")
-        def records():
-            for record in reader:
-                if None in record.values():
-                    raise ValueError(f"truncated CSV record ending at line {reader.line_num}")
-                yield record
-        return validate_rows(records(), cfg)
+        for record in reader:
+            if None in record.values():
+                raise ValueError(f"truncated CSV record ending at line {reader.line_num}")
+            yield record
+
+
+class InvalidBatch(ValueError):
+    def __init__(self, report: Report):
+        self.report = report
+        detail = report.examples[0] if report.examples else next(iter(report.errors))
+        super().__init__(f"Invalid {report.dataset} batch ({detail})")
+
+
+def _validated_sellout(records, config: Config) -> tuple[Report, list[Sellout]]:
+    if config.dataset != "sellout":
+        raise ValueError("analysis requires a sellout config")
+    rows = []
+    report = _validate_rows(records, config, rows)
+    if report.errors:
+        raise InvalidBatch(report)
+    # Preserve identical JSON for any permutation of a valid batch.
+    report = report.model_copy(update={
+        "mechanics": dict(sorted(report.mechanics.items())),
+        "warnings": dict(sorted(report.warnings.items())),
+    })
+    rows.sort(key=lambda row: row.key)
+    return report, rows

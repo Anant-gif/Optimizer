@@ -1,0 +1,794 @@
+{
+  "$defs": {
+    "DemandSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "history_before": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "History Before"
+        },
+        "lookback_days": {
+          "default": 56,
+          "exclusiveMinimum": 0,
+          "title": "Lookback Days",
+          "type": "integer"
+        },
+        "min_ordinary_days": {
+          "default": 14,
+          "exclusiveMinimum": 0,
+          "title": "Min Ordinary Days",
+          "type": "integer"
+        },
+        "min_weekdays": {
+          "default": 4,
+          "exclusiveMinimum": 0,
+          "title": "Min Weekdays",
+          "type": "integer"
+        },
+        "post_days": {
+          "default": 7,
+          "minimum": 0,
+          "title": "Post Days",
+          "type": "integer"
+        },
+        "min_reporting_stores": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 1,
+          "title": "Min Reporting Stores"
+        }
+      },
+      "title": "DemandSettings",
+      "type": "object"
+    },
+    "Errors": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "bias": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Bias"
+        },
+        "mae": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mae"
+        },
+        "wape": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Wape"
+        }
+      },
+      "required": [
+        "count",
+        "bias",
+        "mae",
+        "wape"
+      ],
+      "title": "Errors",
+      "type": "object"
+    },
+    "EventResult": {
+      "additionalProperties": false,
+      "properties": {
+        "campaign_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Campaign Id"
+        },
+        "mechanic": {
+          "title": "Mechanic",
+          "type": "string"
+        },
+        "start": {
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "issues": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Issues",
+          "type": "array"
+        },
+        "comparison_retailers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Comparison Retailers",
+          "type": "array"
+        },
+        "depth": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Depth"
+        },
+        "actual": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Actual"
+        },
+        "baseline": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Baseline"
+        },
+        "observed_excess": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observed Excess"
+        },
+        "predicted_plan": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Predicted Plan"
+        },
+        "modeled_uplift": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Modeled Uplift"
+        },
+        "relative_uplift": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Relative Uplift"
+        },
+        "residual": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Residual"
+        },
+        "post_actual": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Post Actual"
+        },
+        "post_baseline": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Post Baseline"
+        }
+      },
+      "required": [
+        "campaign_id",
+        "mechanic",
+        "start",
+        "end",
+        "issues",
+        "comparison_retailers",
+        "depth",
+        "actual",
+        "baseline",
+        "observed_excess",
+        "predicted_plan",
+        "modeled_uplift",
+        "relative_uplift",
+        "residual",
+        "post_actual",
+        "post_baseline"
+      ],
+      "title": "EventResult",
+      "type": "object"
+    },
+    "Placebo": {
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        },
+        "actual": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Actual"
+        },
+        "baseline": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Baseline"
+        },
+        "observed_excess": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Observed Excess"
+        }
+      },
+      "required": [
+        "start",
+        "actual",
+        "baseline",
+        "observed_excess"
+      ],
+      "title": "Placebo",
+      "type": "object"
+    },
+    "Quarter": {
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "response": {
+          "$ref": "#/$defs/ResponseModel"
+        },
+        "series": {
+          "items": {
+            "$ref": "#/$defs/SeriesResult"
+          },
+          "title": "Series",
+          "type": "array"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "response",
+        "series"
+      ],
+      "title": "Quarter",
+      "type": "object"
+    },
+    "Report": {
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "1",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "dataset": {
+          "enum": [
+            "sellout",
+            "plan"
+          ],
+          "title": "Dataset",
+          "type": "string"
+        },
+        "currency": {
+          "pattern": "^[A-Z]{3}$",
+          "title": "Currency",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "diapers",
+            "tissues"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "country": {
+          "minLength": 1,
+          "title": "Country",
+          "type": "string"
+        },
+        "volume_unit": {
+          "enum": [
+            "piece",
+            "pack",
+            "kg",
+            "g"
+          ],
+          "title": "Volume Unit",
+          "type": "string"
+        },
+        "rows": {
+          "title": "Rows",
+          "type": "integer"
+        },
+        "accepted": {
+          "title": "Accepted",
+          "type": "integer"
+        },
+        "rejected": {
+          "title": "Rejected",
+          "type": "integer"
+        },
+        "mechanics": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Mechanics",
+          "type": "object"
+        },
+        "warnings": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Warnings",
+          "type": "object"
+        },
+        "errors": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Errors",
+          "type": "object"
+        },
+        "examples": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Examples",
+          "type": "array"
+        }
+      },
+      "required": [
+        "contract_version",
+        "dataset",
+        "currency",
+        "category",
+        "country",
+        "volume_unit",
+        "rows",
+        "accepted",
+        "rejected",
+        "mechanics",
+        "warnings",
+        "errors",
+        "examples"
+      ],
+      "title": "Report",
+      "type": "object"
+    },
+    "ResponseModel": {
+      "additionalProperties": false,
+      "properties": {
+        "training_events": {
+          "title": "Training Events",
+          "type": "integer"
+        },
+        "training_series": {
+          "title": "Training Series",
+          "type": "integer"
+        },
+        "start_dates": {
+          "title": "Start Dates",
+          "type": "integer"
+        },
+        "minimum_depth": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Minimum Depth"
+        },
+        "maximum_depth": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Maximum Depth"
+        },
+        "slope": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Slope"
+        }
+      },
+      "required": [
+        "training_events",
+        "training_series",
+        "start_dates",
+        "minimum_depth",
+        "maximum_depth",
+        "slope"
+      ],
+      "title": "ResponseModel",
+      "type": "object"
+    },
+    "SeriesResult": {
+      "additionalProperties": false,
+      "properties": {
+        "retailer_id": {
+          "minLength": 1,
+          "title": "Retailer Id",
+          "type": "string"
+        },
+        "sku_id": {
+          "minLength": 1,
+          "title": "Sku Id",
+          "type": "string"
+        },
+        "missing_days": {
+          "title": "Missing Days",
+          "type": "integer"
+        },
+        "ordinary_days": {
+          "title": "Ordinary Days",
+          "type": "integer"
+        },
+        "forecast_by_weekday": {
+          "additionalProperties": {
+            "$ref": "#/$defs/WeekForecast"
+          },
+          "title": "Forecast By Weekday",
+          "type": "object"
+        },
+        "supported_days": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Supported Days",
+          "type": "object"
+        },
+        "ordinary_errors": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Errors"
+          },
+          "title": "Ordinary Errors",
+          "type": "object"
+        },
+        "placebo_errors": {
+          "$ref": "#/$defs/Errors"
+        },
+        "placebos": {
+          "items": {
+            "$ref": "#/$defs/Placebo"
+          },
+          "title": "Placebos",
+          "type": "array"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/$defs/EventResult"
+          },
+          "title": "Events",
+          "type": "array"
+        },
+        "campaign_errors": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Errors"
+          },
+          "title": "Campaign Errors",
+          "type": "object"
+        },
+        "unmatched_plan_days": {
+          "title": "Unmatched Plan Days",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "retailer_id",
+        "sku_id",
+        "missing_days",
+        "ordinary_days",
+        "forecast_by_weekday",
+        "supported_days",
+        "ordinary_errors",
+        "placebo_errors",
+        "placebos",
+        "events",
+        "campaign_errors",
+        "unmatched_plan_days"
+      ],
+      "title": "SeriesResult",
+      "type": "object"
+    },
+    "WeekForecast": {
+      "additionalProperties": false,
+      "properties": {
+        "ordinary": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ordinary"
+        },
+        "weekday": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Weekday"
+        },
+        "pooled": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pooled"
+        },
+        "weekday_count": {
+          "title": "Weekday Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ordinary",
+        "weekday",
+        "pooled",
+        "weekday_count"
+      ],
+      "title": "WeekForecast",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "validation": {
+      "$ref": "#/$defs/Report"
+    },
+    "plan_validation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Report"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "approved_reference": {
+      "anyOf": [
+        {
+          "const": "list_price",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Approved Reference"
+    },
+    "settings": {
+      "$ref": "#/$defs/DemandSettings"
+    },
+    "quarters": {
+      "items": {
+        "$ref": "#/$defs/Quarter"
+      },
+      "title": "Quarters",
+      "type": "array"
+    }
+  },
+  "required": [
+    "validation",
+    "plan_validation",
+    "approved_reference",
+    "settings",
+    "quarters"
+  ],
+  "title": "BacktestReport",
+  "type": "object"
+}

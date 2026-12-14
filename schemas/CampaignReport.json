@@ -1,0 +1,682 @@
+{
+  "$defs": {
+    "CampaignCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "campaign_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Campaign Id"
+        },
+        "first_observed": {
+          "format": "date",
+          "title": "First Observed",
+          "type": "string"
+        },
+        "last_observed": {
+          "format": "date",
+          "title": "Last Observed",
+          "type": "string"
+        },
+        "active_days": {
+          "title": "Active Days",
+          "type": "integer"
+        },
+        "mechanic": {
+          "enum": [
+            "price_cut",
+            "bonus",
+            "combined",
+            "unknown",
+            "mixed"
+          ],
+          "title": "Mechanic",
+          "type": "string"
+        },
+        "start_status": {
+          "enum": [
+            "verified",
+            "first_in_window",
+            "after_gap",
+            "uncertain",
+            "inferred"
+          ],
+          "title": "Start Status",
+          "type": "string"
+        },
+        "end_status": {
+          "enum": [
+            "verified",
+            "last_in_window",
+            "before_gap",
+            "uncertain",
+            "inferred"
+          ],
+          "title": "End Status",
+          "type": "string"
+        },
+        "issues": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Issues",
+          "type": "array"
+        },
+        "observed_volume": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Observed Volume"
+        },
+        "baseline_volume": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Baseline Volume"
+        },
+        "observed_excess": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observed Excess"
+        },
+        "relative_excess": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Relative Excess"
+        }
+      },
+      "required": [
+        "campaign_id",
+        "first_observed",
+        "last_observed",
+        "active_days",
+        "mechanic",
+        "start_status",
+        "end_status",
+        "issues",
+        "observed_volume",
+        "baseline_volume",
+        "observed_excess",
+        "relative_excess"
+      ],
+      "title": "CampaignCheck",
+      "type": "object"
+    },
+    "CampaignGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "retailer_id": {
+          "minLength": 1,
+          "title": "Retailer Id",
+          "type": "string"
+        },
+        "sku_id": {
+          "minLength": 1,
+          "title": "Sku Id",
+          "type": "string"
+        },
+        "ordinary_test_days": {
+          "title": "Ordinary Test Days",
+          "type": "integer"
+        },
+        "matched_days": {
+          "title": "Matched Days",
+          "type": "integer"
+        },
+        "ordinary_score": {
+          "$ref": "#/$defs/DemandScore"
+        },
+        "weekday_score": {
+          "$ref": "#/$defs/DemandScore"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/$defs/CampaignCheck"
+          },
+          "title": "Events",
+          "type": "array"
+        },
+        "days": {
+          "items": {
+            "$ref": "#/$defs/DayCheck"
+          },
+          "title": "Days",
+          "type": "array"
+        }
+      },
+      "required": [
+        "retailer_id",
+        "sku_id",
+        "ordinary_test_days",
+        "matched_days",
+        "ordinary_score",
+        "weekday_score",
+        "events",
+        "days"
+      ],
+      "title": "CampaignGroup",
+      "type": "object"
+    },
+    "DayCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "day": {
+          "format": "date",
+          "title": "Day",
+          "type": "string"
+        },
+        "campaign_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Campaign Id"
+        },
+        "mechanic": {
+          "title": "Mechanic",
+          "type": "string"
+        },
+        "volume": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Volume"
+        },
+        "pack_content": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pack Content"
+        },
+        "prior_standard_content": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Prior Standard Content"
+        },
+        "expected_volume": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Expected Volume"
+        },
+        "price_per_volume_unit": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Price Per Volume Unit"
+        },
+        "extra_content_fraction": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Extra Content Fraction"
+        },
+        "issues": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Issues",
+          "type": "array"
+        },
+        "ordinary_eligible": {
+          "title": "Ordinary Eligible",
+          "type": "boolean"
+        },
+        "estimate": {
+          "$ref": "#/$defs/DemandEstimate"
+        }
+      },
+      "required": [
+        "day",
+        "campaign_id",
+        "mechanic",
+        "volume",
+        "pack_content",
+        "prior_standard_content",
+        "expected_volume",
+        "price_per_volume_unit",
+        "extra_content_fraction",
+        "issues",
+        "ordinary_eligible",
+        "estimate"
+      ],
+      "title": "DayCheck",
+      "type": "object"
+    },
+    "DemandEstimate": {
+      "additionalProperties": false,
+      "properties": {
+        "ordinary_days": {
+          "title": "Ordinary Days",
+          "type": "integer"
+        },
+        "same_weekday_days": {
+          "title": "Same Weekday Days",
+          "type": "integer"
+        },
+        "last_ordinary": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Last Ordinary"
+        },
+        "ordinary_median": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ordinary Median"
+        },
+        "weekday_median": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Weekday Median"
+        }
+      },
+      "required": [
+        "ordinary_days",
+        "same_weekday_days",
+        "last_ordinary",
+        "ordinary_median",
+        "weekday_median"
+      ],
+      "title": "DemandEstimate",
+      "type": "object"
+    },
+    "DemandScore": {
+      "additionalProperties": false,
+      "properties": {
+        "scored_days": {
+          "title": "Scored Days",
+          "type": "integer"
+        },
+        "bias": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Bias"
+        },
+        "mae": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mae"
+        },
+        "matched_mae": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Matched Mae"
+        },
+        "wape": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Wape"
+        }
+      },
+      "required": [
+        "scored_days",
+        "bias",
+        "mae",
+        "matched_mae",
+        "wape"
+      ],
+      "title": "DemandScore",
+      "type": "object"
+    },
+    "DemandSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "history_before": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "History Before"
+        },
+        "lookback_days": {
+          "default": 56,
+          "exclusiveMinimum": 0,
+          "title": "Lookback Days",
+          "type": "integer"
+        },
+        "min_ordinary_days": {
+          "default": 14,
+          "exclusiveMinimum": 0,
+          "title": "Min Ordinary Days",
+          "type": "integer"
+        },
+        "min_weekdays": {
+          "default": 4,
+          "exclusiveMinimum": 0,
+          "title": "Min Weekdays",
+          "type": "integer"
+        },
+        "post_days": {
+          "default": 7,
+          "minimum": 0,
+          "title": "Post Days",
+          "type": "integer"
+        },
+        "min_reporting_stores": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 1,
+          "title": "Min Reporting Stores"
+        }
+      },
+      "title": "DemandSettings",
+      "type": "object"
+    },
+    "Report": {
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "1",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "dataset": {
+          "enum": [
+            "sellout",
+            "plan"
+          ],
+          "title": "Dataset",
+          "type": "string"
+        },
+        "currency": {
+          "pattern": "^[A-Z]{3}$",
+          "title": "Currency",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "diapers",
+            "tissues"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "country": {
+          "minLength": 1,
+          "title": "Country",
+          "type": "string"
+        },
+        "volume_unit": {
+          "enum": [
+            "piece",
+            "pack",
+            "kg",
+            "g"
+          ],
+          "title": "Volume Unit",
+          "type": "string"
+        },
+        "rows": {
+          "title": "Rows",
+          "type": "integer"
+        },
+        "accepted": {
+          "title": "Accepted",
+          "type": "integer"
+        },
+        "rejected": {
+          "title": "Rejected",
+          "type": "integer"
+        },
+        "mechanics": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Mechanics",
+          "type": "object"
+        },
+        "warnings": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Warnings",
+          "type": "object"
+        },
+        "errors": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Errors",
+          "type": "object"
+        },
+        "examples": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Examples",
+          "type": "array"
+        }
+      },
+      "required": [
+        "contract_version",
+        "dataset",
+        "currency",
+        "category",
+        "country",
+        "volume_unit",
+        "rows",
+        "accepted",
+        "rejected",
+        "mechanics",
+        "warnings",
+        "errors",
+        "examples"
+      ],
+      "title": "Report",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "validation": {
+      "$ref": "#/$defs/Report"
+    },
+    "quantity_unit": {
+      "enum": [
+        "piece",
+        "pack",
+        "kg",
+        "g"
+      ],
+      "title": "Quantity Unit",
+      "type": "string"
+    },
+    "settings": {
+      "$ref": "#/$defs/DemandSettings"
+    },
+    "groups": {
+      "items": {
+        "$ref": "#/$defs/CampaignGroup"
+      },
+      "title": "Groups",
+      "type": "array"
+    }
+  },
+  "required": [
+    "validation",
+    "quantity_unit",
+    "settings",
+    "groups"
+  ],
+  "title": "CampaignReport",
+  "type": "object"
+}

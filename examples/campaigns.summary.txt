@@ -1,0 +1,14 @@
+DEMO diapers | volume unit piece | 56 prior days | 7 days excluded after offers
+Observed excess = actual volume minus weekday baseline. Causal effect unknown.
+
+R1/D1 | ordinary test days 49 | shared dates 21
+Ordinary median | scored 35 | MAE 37.71 | shared MAE 36.19 | bias -14.86 | WAPE 10.1%
+Weekday median | scored 21 | MAE 1.90 | shared MAE 1.90 | bias -1.90 | WAPE 0.5%
+2026-02-20 W1 price_cut | actual 1800 | baseline 1200.00 | excess 600.00 (50.0%)
+2026-03-04 B1 bonus | withheld | outside_straight_discount_pilot
+2026-03-14 W2 price_cut | withheld | list_price_change
+
+R1/D2 | ordinary test days 0 | shared dates 0
+Ordinary median | scored 0 | MAE – | shared MAE – | bias – | WAPE –
+Weekday median | scored 0 | MAE – | shared MAE – | bias – | WAPE –
+2026-03-04 B2 bonus | withheld | insufficient_weekday_history, no_standard_pack_reference, outside_straight_discount_pilot, unverified_end, unverified_start, volume_mismatch

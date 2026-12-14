@@ -1,10 +1,10 @@
-# Promo Optimizer | 0.1.0
+# Promo Optimizer | 0.8.0
 
-A Python foundation for checking manufacturer promotion data before estimating incremental sellout. Start with one retailer and one product category. All sample names, prices, currencies and units are synthetic.
+A Python library for validating promotion data, simulating demand and comparing manufacturer contribution. Start with one retailer and one product category. All sample names, prices, currencies and units are synthetic.
 
 ## Resume the project
 
-**Current milestone** — The input validator works on synthetic data. Next, build the [M1 profiling report](docs/ROADMAP.md). No real sales data is included.
+**Current milestone** — The [economics module](docs/ECONOMICS.md) compares complete calendars and selects the highest contribution under an explicit policy. The [calendar simulator](docs/SIMULATION.md) compares changes to promotion dates, lengths and discounts. The [quarterly backtest](docs/BACKTEST.md) compares three ordinary forecasts and estimates a pooled response to planned discount depth. The [portfolio comparison](docs/PORTFOLIO.md) reconciles supplied forecasts across related products and retailers. The [roadmap](docs/ROADMAP.md) tracks outstanding work. No real sales data is included.
 
 | Goal | Read |
 |---|---|
@@ -16,9 +16,9 @@ A Python foundation for checking manufacturer promotion data before estimating i
 
 Suggested Codex prompt
 
-> Read AGENTS.md and docs/ROADMAP.md. Implement M1 with synthetic fixtures. Run the tests and example checks, update the roadmap, and explain any unresolved assumptions.
+> Read AGENTS.md and docs/ROADMAP.md. Start M7 with a local planning interface over the Python simulation and economics APIs. See docs/SIMULATION.md and docs/ECONOMICS.md. Preserve warnings, missing inputs and explicit selection policies. Run the tests and example checks, update the roadmap, and explain any unresolved assumptions.
 
-## Try the three examples
+## Try the three validation examples
 
 From the extracted project directory with Python 3.11+ in a virtual environment, run
 
@@ -44,6 +44,121 @@ print(report.model_dump_json(indent=2))
 
 For iterable mappings use validate_rows(records, cfg). For a single validated object use parse_row(record, cfg). A Sellout object exposes .asp and .mechanic. Duplicate detection is batch-level. Never infer a promotion from ASP alone.
 
+## Profile observed sales
+
+Run the first command for a compact summary. The second reproduces [the weekend JSON](examples/weekend.profile.json) using list price as the approved reference **for this synthetic example only**.
+
+```sh
+promo-check configs/diapers.yaml examples/weekend.csv --profile text
+promo-check configs/diapers.yaml examples/weekend.csv --profile json --approved-reference list_price
+```
+
+R1 sold 50 packs containing 2,000 pieces. Its 20,800 INR in sales gives an average selling price of 416 INR per pack. Thursday was an ordinary day, so the Friday–Sunday campaign has one verified Friday start and three active days. R2 first appears during an offer. Its start is unverified and its ASP is undefined because it sold zero packs.
+
+```python
+import csv
+from promo_optimizer import load_config, profile_sellout
+
+cfg = load_config("configs/diapers.yaml")
+with open("examples/weekend.csv", newline="") as stream:
+    profile = profile_sellout(csv.DictReader(stream), cfg)
+print(profile.summary())
+print(profile.model_dump_json(indent=2))
+```
+
+The Python API accepts an iterable of source mappings. It raises ValueError for plans or invalid batches. For CSV files the CLI also checks headers and truncated records. A failed profile produces diagnostics on stderr and no partial output. See the [counting rules and limits](docs/DATA_CONTRACT.md#sellout-profiles).
+
+## Compare historical prices
+
+```sh
+promo-check configs/diapers.yaml examples/prices.csv --prices text
+promo-check configs/diapers.yaml examples/prices.csv --prices json --approved-reference list_price
+```
+
+Use the second command for daily discounts and history details. List price approval applies to this synthetic example only. See the [summary](examples/prices.summary.txt) and [scoring rules](docs/PRICING.md). A history without reporting-store counts requires an explicit choice to run without that coverage check. Keep billed stores separate.
+
+```python
+import csv
+from promo_optimizer import benchmark_prices, load_config
+
+with open("examples/prices.csv", newline="") as stream:
+    report = benchmark_prices(csv.DictReader(stream), load_config("configs/diapers.yaml"))
+print(report.summary())
+print(report.groups[0].days[-1].windows["56d"])
+```
+
+## Review campaign volume
+
+```sh
+promo-check configs/diapers.yaml examples/campaigns.csv --campaigns text
+promo-check configs/diapers.yaml examples/campaigns.csv --campaigns json --history-before 2026-02-16
+```
+
+The first command reproduces the [campaign summary](examples/campaigns.summary.txt). The second freezes training history before 16 February. In the example, W1 records 1,800 pieces against a weekday baseline of 1,200. The difference includes any forecast error. The [campaign guide](docs/CAMPAIGNS.md) explains why three other comparisons are withheld.
+
+```python
+import csv
+from promo_optimizer import DemandSettings, assess_campaigns, load_config
+
+settings = DemandSettings(lookback_days=56, min_weekdays=4, post_days=7)
+with open("examples/campaigns.csv", newline="") as stream:
+    report = assess_campaigns(csv.DictReader(stream), load_config("configs/diapers.yaml"),
+                              settings=settings)
+print(report.summary())
+```
+
+## Backtest quarterly forecasts
+
+Generate synthetic history and separate dated plans in a fresh directory. Use the approval option only after confirming comparable list and offer prices.
+
+```sh
+python scripts/quarterly_example.py outputs/demo
+promo-check configs/diapers.yaml outputs/demo/sales.csv --backtest text \
+  --plans configs/plan.yaml outputs/demo/plans.csv --approved-reference list_price
+python scripts/quarterly_sensitivity.py
+```
+
+The [example summary](examples/quarterly.summary.txt) covers three quarters, 12 offers and 132 placebo weekends. Use `--backtest json` to inspect eligibility, comparison retailers, event volume, forecast errors and post-period totals. See [method and caveats](docs/BACKTEST.md) before interpreting modeled differences.
+
+## Compare the whole portfolio
+
+```sh
+python scripts/compare_portfolio.py examples/portfolio.json
+```
+
+The [example](examples/portfolio.summary.txt) shows how a hypothetical 500-piece increase on the promoted SKU becomes 230 pieces across the portfolio. The input supplies forecasts for both scenarios, including related SKUs and post-event dates. See the [coverage and overlap rules](docs/PORTFOLIO.md).
+
+```python
+from pathlib import Path
+from promo_optimizer import PortfolioCase, compare_portfolio
+
+case = PortfolioCase.model_validate_json(Path("examples/portfolio.json").read_bytes())
+print(compare_portfolio(case).summary())
+```
+
+## Simulate alternative calendars
+
+Reuse the files from [the quarterly example](#backtest-quarterly-forecasts).
+
+```sh
+promo-check configs/diapers.yaml outputs/demo/sales.csv --simulate examples/simulation.json \
+  --plans configs/plan.yaml outputs/demo/plans.csv --approved-reference list_price
+```
+
+Append `--json` for daily forecasts. The [example](examples/simulation.summary.txt) estimates 968.23 extra pieces on the promoted SKU. Assuming 180 pieces of losses elsewhere or later leaves a gain of 788.23 pieces. Unknown effects withhold the portfolio total. See [calendar rules, support and assumptions](docs/SIMULATION.md).
+
+## Compare manufacturer contribution
+
+Reuse the same synthetic files. Add the [economics case](examples/economics.json) to value the full portfolio and compare the named candidates.
+
+```sh
+promo-check configs/diapers.yaml outputs/demo/sales.csv --simulate examples/simulation.json \
+  --plans configs/plan.yaml outputs/demo/plans.csv --approved-reference list_price \
+  --economics examples/economics.json
+```
+
+In the [synthetic example](examples/economics.summary.txt), the three-day Friday 10% offer adds ₹519.70 in contribution under a ₹3,000 budget and a three-member-day limit. The example assumes zero other effects. A separate case shows the cost of losing sales on another SKU or later dates. See the [calculation, assumptions and selection rules](docs/ECONOMICS.md). Real financial definitions and budget policy remain open.
+
 ## Design
 
 | Layer | Responsibility |
@@ -53,12 +168,21 @@ For iterable mappings use validate_rows(records, cfg). For a single validated ob
 | promo_optimizer/config.py | Load YAML and reject missing mappings, incompatible units and unknown options. |
 | promo_optimizer/contracts.py | Define observed sellout, proposed plan and validation report. |
 | promo_optimizer/validation.py | Parse mappings, check daily grain and count problems. |
-| promo_optimizer/cli.py | Run the same checks locally on CSV and print JSON. |
+| promo_optimizer/profiling.py | Summarize coverage, sales, campaign boundaries and depth support. |
+| promo_optimizer/pricing.py | Compare reported prices with rolling benchmarks and track response to list changes. |
+| promo_optimizer/campaigns.py | Audit campaign evidence and compare eligible events with weekday demand. |
+| promo_optimizer/baselines.py | Compute ordinary volume medians and forecast errors. |
+| promo_optimizer/demand.py | Fit pooled weekday patterns and a discount response from earlier events. |
+| promo_optimizer/backtest.py | Evaluate calendar quarters, ordinary placebo windows and supported campaigns. |
+| promo_optimizer/portfolio.py | Reconcile complete paired forecasts over a common calendar. |
+| promo_optimizer/simulation.py | Replay complete calendars from one planning cutoff and report unknown effects. |
+| promo_optimizer/economics.py | Reconcile receipts, costs, funding and fees and evaluate feasible calendars. |
+| promo_optimizer/cli.py | Validate CSV or print JSON or text reports. |
 
 See docs/DATA_CONTRACT.md for units and field rules. Start work integration with docs/WORK_CODEX.md. The earlier project brief is in docs/BUSINESS_CONTEXT.md. JSON schemas in schemas/ describe canonical fields. Python validators enforce additional cross-field rules. Run python export_schemas.py after deliberate schema changes. Generated with Pydantic 2.13.4.
 
 ## Scope and scaling
 
-This is a pilot validator. Memory grows with distinct daily keys. Use dbt for warehouse-wide uniqueness and reconciliation. Run this package on bounded extracts before commissioning a bulk adapter. Run one complete scenario per plan batch. Imported files have no built-in source authentication or point-in-time guarantees.
+Validation keeps distinct daily keys in memory. Profiling also retains and sorts the full batch. Use dbt for warehouse-wide uniqueness and reconciliation. Run this package on bounded extracts before commissioning a bulk adapter. Run one complete scenario per plan batch. Imported files have no built-in source authentication or point-in-time guarantees.
 
-Next, compare existing regular prices with historical benchmarks, then evaluate campaign coverage and baseline accuracy. Later model incremental units across packs and post-event days. Keep model scoring, simulation and financial logic callable independently of any UI or LLM. Budget policy is open. Market-share optimization is deferred. This version includes no model, optimizer or warehouse connector.
+Next, connect the Python APIs to a local planning interface. Verify source timing and retailer comparison support before interpreting modeled differences. Keep model scoring, simulation and financial logic callable independently of any UI or LLM. Budget policy is open. Market-share optimization is deferred. This version includes baseline benchmarks. Causal uplift modeling, generation of new joint calendars and a warehouse connector remain future work.

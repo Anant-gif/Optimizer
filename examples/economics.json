@@ -1,0 +1,131 @@
+{
+  "country": "DEMO",
+  "category": "diapers",
+  "currency": "INR",
+  "volume_unit": "piece",
+  "as_of": "2026-03-31",
+  "start": "2026-04-13",
+  "end": "2026-04-27",
+  "units": [
+    {
+      "retailer_id": "R1",
+      "sku_id": "D1",
+      "receipt_before_funding": 9,
+      "variable_cost": 5
+    },
+    {
+      "retailer_id": "R1",
+      "sku_id": "D2",
+      "receipt_before_funding": "8.5",
+      "variable_cost": 5
+    },
+    {
+      "retailer_id": "R2",
+      "sku_id": "D1",
+      "receipt_before_funding": 9,
+      "variable_cost": 5
+    },
+    {
+      "retailer_id": "R2",
+      "sku_id": "D2",
+      "receipt_before_funding": 8,
+      "variable_cost": 5
+    }
+  ],
+  "offers": [
+    {
+      "calendar": "Fri 15% / 3 days",
+      "retailer_id": "R1",
+      "sku_id": "D1",
+      "campaign_id": "S0",
+      "funding_per_unit": "0.90",
+      "fixed_fee": 200
+    },
+    {
+      "calendar": "Mon 15% / 3 days",
+      "retailer_id": "R1",
+      "sku_id": "D1",
+      "campaign_id": "S0",
+      "funding_per_unit": "0.90",
+      "fixed_fee": 200
+    },
+    {
+      "calendar": "Fri 10% / 3 days",
+      "retailer_id": "R1",
+      "sku_id": "D1",
+      "campaign_id": "S0",
+      "funding_per_unit": "0.60",
+      "fixed_fee": 200
+    },
+    {
+      "calendar": "Fri 20% / 3 days",
+      "retailer_id": "R1",
+      "sku_id": "D1",
+      "campaign_id": "S0",
+      "funding_per_unit": "1.40",
+      "fixed_fee": 200
+    },
+    {
+      "calendar": "Fri 15% / 2 days",
+      "retailer_id": "R1",
+      "sku_id": "D1",
+      "campaign_id": "S0",
+      "funding_per_unit": "0.90",
+      "fixed_fee": 200
+    },
+    {
+      "calendar": "Assumed losses",
+      "retailer_id": "R1",
+      "sku_id": "D1",
+      "campaign_id": "S0",
+      "funding_per_unit": "0.90",
+      "fixed_fee": 200
+    },
+    {
+      "calendar": "Unknown spillovers",
+      "retailer_id": "R1",
+      "sku_id": "D1",
+      "campaign_id": "S0",
+      "funding_per_unit": "0.90",
+      "fixed_fee": 200
+    },
+    {
+      "calendar": "Unsupported depth",
+      "retailer_id": "R1",
+      "sku_id": "D1",
+      "campaign_id": "S0",
+      "funding_per_unit": "1.70",
+      "fixed_fee": 200
+    },
+    {
+      "calendar": "Overlapping offers",
+      "retailer_id": "R1",
+      "sku_id": "D1",
+      "campaign_id": "S0",
+      "funding_per_unit": "0.90",
+      "fixed_fee": 200
+    },
+    {
+      "calendar": "Overlapping offers",
+      "retailer_id": "R1",
+      "sku_id": "D2",
+      "campaign_id": "S1",
+      "funding_per_unit": "0.60",
+      "fixed_fee": 200
+    }
+  ],
+  "policy": {
+    "objective": "maximize_contribution",
+    "candidates": [
+      "No offers",
+      "Fri 15% / 3 days",
+      "Mon 15% / 3 days",
+      "Fri 10% / 3 days",
+      "Fri 20% / 3 days",
+      "Fri 15% / 2 days",
+      "Overlapping offers"
+    ],
+    "budget": 3000,
+    "max_active_member_days": 3
+  }
+}

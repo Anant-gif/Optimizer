@@ -8,9 +8,14 @@
 | Implemented | Independent Python library, Pydantic, YAML and JSON Schema | Work agent can map actual fields privately. Python validation covers constraints beyond JSON Schema. |
 | Implemented | One batch per country/category/currency and plan alternative | Avoid adding incompatible units or duplicating daily keys. |
 | Implemented | Separate Sellout and Plan | Observations cannot be supplied as extra plan columns. Source timing still needs checks. |
-| Proposed | Compare one pooled model per related category with simpler benchmarks | Share evidence across sparse SKU histories while keeping units interpretable. |
-| Proposed | Compare regular-price methods before choosing one | The company's existing method has not been inspected. |
-| Deferred | Profit optimization after finance reconciliation | Margin definitions and budget policy are open. |
+| Implemented for M1 | Count an identified start only with an observed preceding boundary | First observations and ID-free streaks can overstate start support. See the [profile rules](DATA_CONTRACT.md#sellout-profiles). |
+| Pilot setting | Require explicit list-price approval for daily company price depth bands at 10% and 20% | The example illustrates support. Pricing still needs to confirm the reference, comparability and useful thresholds. |
+| M3 pilot | Compare pooled weekday patterns with local medians and fit a common linear response on earlier campaigns | Use dated plans with explicit list approval. [Support and error checks](BACKTEST.md) describe associations and leave causal attribution open. |
+| Implemented for M2 | Compare supplied prices and prior ASP benchmarks on [synthetic data](PRICING.md) | The top 10% mean and half-change lag are pilot choices. The existing method remains unverified. |
+| M3 pilot | Use the same-weekday median for descriptive comparisons with straight discounts | Require four eligible weekdays in 56 prior days and protect seven calendar days after offers. Test sensitivity before selecting a baseline. |
+| M4 accounting | Compare one joint plan with one supplied alternative over identical member dates | Aggregate each paired prediction once. Leave overlapping attribution unresolved and document assumed spillovers. |
+| M5 pilot | Freeze one demand fit across complete calendars | Compare identical dates and members. Withhold totals for unknown secondary effects unless the scenario supplies an explicit assumption. |
+| M6 pilot | Compare complete synthetic calendars with explicit unit rates, funding and fixed fees | Select only under an explicit contribution objective and forecast budget. Real margin definitions and budget policy remain open. |
 | Deferred by owner | Market-share optimization | Retain country objectives. No share denominator or market model is required for discovery. |
 
 The examples use DEMO, INR, packs, diaper pieces and tissue kilograms for illustration. No real mapping or causal estimate has been verified.

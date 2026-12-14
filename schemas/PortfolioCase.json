@@ -1,0 +1,263 @@
+{
+  "$defs": {
+    "ForecastPair": {
+      "additionalProperties": false,
+      "properties": {
+        "retailer_id": {
+          "minLength": 1,
+          "title": "Retailer Id",
+          "type": "string"
+        },
+        "sku_id": {
+          "minLength": 1,
+          "title": "Sku Id",
+          "type": "string"
+        },
+        "day": {
+          "format": "date",
+          "title": "Day",
+          "type": "string"
+        },
+        "volume_unit": {
+          "enum": [
+            "piece",
+            "pack",
+            "kg",
+            "g"
+          ],
+          "title": "Volume Unit",
+          "type": "string"
+        },
+        "with_plan": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "With Plan"
+        },
+        "without_plan": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Without Plan"
+        }
+      },
+      "required": [
+        "retailer_id",
+        "sku_id",
+        "day",
+        "volume_unit",
+        "with_plan",
+        "without_plan"
+      ],
+      "title": "ForecastPair",
+      "type": "object"
+    },
+    "Member": {
+      "additionalProperties": false,
+      "properties": {
+        "retailer_id": {
+          "minLength": 1,
+          "title": "Retailer Id",
+          "type": "string"
+        },
+        "sku_id": {
+          "minLength": 1,
+          "title": "Sku Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "retailer_id",
+        "sku_id"
+      ],
+      "title": "Member",
+      "type": "object"
+    },
+    "Plan": {
+      "additionalProperties": false,
+      "description": "One proposed calendar per batch. No outcome columns permitted.",
+      "properties": {
+        "country": {
+          "minLength": 1,
+          "title": "Country",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "diapers",
+            "tissues"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "currency": {
+          "pattern": "^[A-Z]{3}$",
+          "title": "Currency",
+          "type": "string"
+        },
+        "retailer_id": {
+          "minLength": 1,
+          "title": "Retailer Id",
+          "type": "string"
+        },
+        "sku_id": {
+          "minLength": 1,
+          "title": "Sku Id",
+          "type": "string"
+        },
+        "day": {
+          "format": "date",
+          "title": "Day",
+          "type": "string"
+        },
+        "company_price_promo": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Company Price Promo"
+        },
+        "bonus_pack_flag": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Bonus Pack Flag"
+        },
+        "list_price": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "List Price"
+        },
+        "company_promo_price": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Company Promo Price"
+        },
+        "campaign_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Campaign Id"
+        },
+        "decision_date": {
+          "format": "date",
+          "title": "Decision Date",
+          "type": "string"
+        }
+      },
+      "required": [
+        "country",
+        "category",
+        "currency",
+        "retailer_id",
+        "sku_id",
+        "day",
+        "company_price_promo",
+        "bonus_pack_flag",
+        "decision_date"
+      ],
+      "title": "Plan",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "as_of": {
+      "format": "date",
+      "title": "As Of",
+      "type": "string"
+    },
+    "post_days": {
+      "default": 7,
+      "minimum": 0,
+      "title": "Post Days",
+      "type": "integer"
+    },
+    "members": {
+      "items": {
+        "$ref": "#/$defs/Member"
+      },
+      "minItems": 1,
+      "title": "Members",
+      "type": "array"
+    },
+    "offers": {
+      "items": {
+        "$ref": "#/$defs/Plan"
+      },
+      "minItems": 1,
+      "title": "Offers",
+      "type": "array"
+    },
+    "forecasts": {
+      "items": {
+        "$ref": "#/$defs/ForecastPair"
+      },
+      "minItems": 1,
+      "title": "Forecasts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "as_of",
+    "members",
+    "offers",
+    "forecasts"
+  ],
+  "title": "PortfolioCase",
+  "type": "object"
+}

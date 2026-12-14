@@ -4,27 +4,40 @@
 
 Version 0.1.0 includes configuration, historical and planned daily contracts, validation, CLI, schemas, synthetic fixtures and tests. Real inputs and company rules remain unverified.
 
-## M1 · Next development task
+## M1 · Complete on synthetic data
 
-Build a deterministic profiling report with synthetic data. Keep the public API small. A suggested entry point is profile_sellout(records, config). No warehouse or LLM is needed.
+Version 0.2.0 adds `profile_sellout(records, config)` and `promo-check --profile text` or `--profile json`. The [weekend example](../examples/weekend.profile.json) covers a Friday–Sunday campaign with one verified start, overlapping retailers, an unverified start, an inferred streak, zero sales, a gap, a store count shift and missing flags. See [how to reproduce it](../README.md#profile-observed-sales) and the [counting rules](DATA_CONTRACT.md#sellout-profiles).
 
-- Reuse parsing and validation. Fail clearly on malformed batches. Separate observed zero sales, gaps within observed date ranges, changes in reporting stores and unknown offer flags. Do not fill gaps automatically.
-- Group by country, category, retailer and SKU. Report amount, sold quantity, standardized volume and ratio-of-sums ASP. Aggregate across packs only for compatible units.
-- Show active offer days and distinct campaign starts by weekday. Key campaigns by SKU, retailer, country and event ID. Separate observed first dates from verified starts when truncated. Label inferred streaks separately if IDs are absent.
-- Report straight, bonus, combined and unknown events separately. Calculate depth buckets only with an explicit approved reference. Report missing support instead of extrapolating.
-- Return JSON and a compact human-readable summary. Add synthetic fixtures and tests covering a Friday–Sunday event (three active days and one start with a known boundary), store coverage shifts, overlapping retailer dates, all-zero groups and missing flags. Preserve all existing tests and example outputs.
+The profiler rejects invalid batches and reports sales totals, ratio-of-sums ASP, weekday counts, event mechanics and depth support by retailer and SKU. The original validation examples are unchanged. Company data, pricing approval and campaign definitions remain unverified.
 
-In parallel, the authorized work agent can follow WORK_CODEX.md to inspect the company data. Record only sanitized findings here.
+## M2 · Pricing and campaign checks implemented on synthetic data
 
-## Later milestones
+Version 0.3.0 adds [daily pricing diagnostics](PRICING.md), three discount measures, rolling benchmarks and list revision lags. The [129-day fixture](../examples/prices.csv) and [summary](../examples/prices.summary.txt) exercise a campaign and a list increase. Tests cover sparse support, fixed cutoffs, pack changes and future sales isolation. No production pricing formula has been selected.
 
-| Milestone | Completion evidence |
-|---|---|
-| M2 · Pricing and campaigns | Existing formula traced, benchmarks compared, dates and pack conversions checked |
-| M3 · Baseline and uplift | Time-based backtests, support checks, event-level results and causal limitations |
-| M4 · Portfolio effects | Cross-pack and retailer changes plus post-event windows reconciled |
-| M5 · Simulation | Replay complete calendars, consistent features and reproducible scenario comparisons |
-| M6 · Economics and optimization | Finance sign-off on formulas, feasible choices and tested constraints |
-| M7 · Interfaces | Reusable services, frontend and optional LLM orchestration using shared calculations |
+Version 0.4.0 checks campaign starts and ends, interrupted IDs, reporting shifts and price and pack changes. The [campaign fixture](../examples/campaigns.csv) includes an unresolved bonus-only SKU with inconsistent volume. Source checks remain open.
+
+In the authorized work environment, follow [WORK_CODEX.md](WORK_CODEX.md) to trace the existing pricing formula, check campaign boundaries and verify pack conversions. If the formula is unavailable, compare candidate averages of high prices over the preceding three months with the supplied regular price by retailer and SKU. Check dates when list and regular prices differ. Agreement helps identify the current rule. Evaluate benchmark quality separately on held-out ordinary days. Record only sanitized findings here.
+
+## M3 · Synthetic quarterly evaluation implemented, causal validation open
+
+Version 0.4.0 adds daily and fixed-cutoff [ordinary volume benchmarks](CAMPAIGNS.md) and event-level observed differences. The weekday and all-day medians are pilot settings. No causal effect or performance on company data has been established.
+
+Version 0.5.0 adds [rolling quarterly backtests](BACKTEST.md), a pooled weekday model, a campaign response based on dated plans, placebo weekends and [sensitivity checks](../examples/sensitivity.csv). Forecasts use earlier history. Campaign eligibility uses observed evidence. Verify decision timing, coverage, controls and treatment definitions in the authorized work environment before relying on estimates.
+
+## M4 · Paired forecast accounting implemented
+
+Version 0.6.0 adds a [portfolio comparison](PORTFOLIO.md). It reconciles direct, related SKU, retailer and post-event changes from supplied scenario forecasts. Overlapping campaign windows use each daily key once. Substitution, cross-retailer reactions and post-period effects still need estimation and validation.
+
+## M5 · Calendar simulation implemented on synthetic data
+
+Version 0.7.0 adds [calendar replay](SIMULATION.md) from a shared cutoff. The [example](../examples/simulation.summary.txt) compares starts, durations, depths, assumed losses and overlaps. Each calendar uses the same member dates and demand fit. The direct response can remain available when other effects are unknown. Training lacks variation in timing in this example. Real spillover evidence and feasible scheduling rules remain open.
+
+## M6 · Contribution and constrained comparison implemented on synthetic data
+
+Version 0.8.0 adds [manufacturer economics](ECONOMICS.md) for complete M5 calendars. The [example](../examples/economics.summary.txt) compares explicit costs, fees and funding. Tests reconcile a three-day offer by hand and cover missing inputs, ties, overlaps and exact policy limits. Selection requires a stated objective, candidates and forecast budget. Production use still needs finance confirmation of cost basis, sellout conversion, eligible volume, settlement and budget rules. Calendar generation and larger constrained searches remain open.
+
+## M7 · Next development task
+
+Build a local planning interface over the existing simulation and economics APIs. Start with the reproducible synthetic case. Let a planner edit offers and terms, inspect daily changes, compare eligibility reasons and export the inputs and results. Keep calculations in Python and preserve unknowns, assumptions and source warnings. Leave deployment, warehouse integration and optional LLM orchestration separate.
 
 Market-share optimization stays in the backlog. Update this document when a milestone changes.

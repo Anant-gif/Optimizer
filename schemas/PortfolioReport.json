@@ -1,0 +1,293 @@
+{
+  "$defs": {
+    "MemberTotal": {
+      "additionalProperties": false,
+      "properties": {
+        "retailer_id": {
+          "minLength": 1,
+          "title": "Retailer Id",
+          "type": "string"
+        },
+        "sku_id": {
+          "minLength": 1,
+          "title": "Sku Id",
+          "type": "string"
+        },
+        "volume": {
+          "$ref": "#/$defs/VolumeDelta"
+        }
+      },
+      "required": [
+        "retailer_id",
+        "sku_id",
+        "volume"
+      ],
+      "title": "MemberTotal",
+      "type": "object"
+    },
+    "PortfolioDay": {
+      "additionalProperties": false,
+      "properties": {
+        "retailer_id": {
+          "minLength": 1,
+          "title": "Retailer Id",
+          "type": "string"
+        },
+        "sku_id": {
+          "minLength": 1,
+          "title": "Sku Id",
+          "type": "string"
+        },
+        "day": {
+          "format": "date",
+          "title": "Day",
+          "type": "string"
+        },
+        "volume_unit": {
+          "enum": [
+            "piece",
+            "pack",
+            "kg",
+            "g"
+          ],
+          "title": "Volume Unit",
+          "type": "string"
+        },
+        "with_plan": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "With Plan"
+        },
+        "without_plan": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Without Plan"
+        },
+        "role": {
+          "enum": [
+            "direct",
+            "other_sku",
+            "other_retailer",
+            "other_series",
+            "overlap",
+            "post"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "difference": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Difference"
+        },
+        "covering_events": {
+          "title": "Covering Events",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "retailer_id",
+        "sku_id",
+        "day",
+        "volume_unit",
+        "with_plan",
+        "without_plan",
+        "role",
+        "difference",
+        "covering_events"
+      ],
+      "title": "PortfolioDay",
+      "type": "object"
+    },
+    "VolumeDelta": {
+      "additionalProperties": false,
+      "properties": {
+        "rows": {
+          "title": "Rows",
+          "type": "integer"
+        },
+        "with_plan": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "With Plan"
+        },
+        "without_plan": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Without Plan"
+        },
+        "difference": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Difference"
+        },
+        "relative_difference": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Relative Difference"
+        }
+      },
+      "required": [
+        "rows",
+        "with_plan",
+        "without_plan",
+        "difference",
+        "relative_difference"
+      ],
+      "title": "VolumeDelta",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "country": {
+      "minLength": 1,
+      "title": "Country",
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "diapers",
+        "tissues"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "currency": {
+      "pattern": "^[A-Z]{3}$",
+      "title": "Currency",
+      "type": "string"
+    },
+    "volume_unit": {
+      "enum": [
+        "piece",
+        "pack",
+        "kg",
+        "g"
+      ],
+      "title": "Volume Unit",
+      "type": "string"
+    },
+    "as_of": {
+      "format": "date",
+      "title": "As Of",
+      "type": "string"
+    },
+    "post_days": {
+      "title": "Post Days",
+      "type": "integer"
+    },
+    "campaigns": {
+      "title": "Campaigns",
+      "type": "integer"
+    },
+    "overlapping_dates": {
+      "title": "Overlapping Dates",
+      "type": "integer"
+    },
+    "total": {
+      "$ref": "#/$defs/VolumeDelta"
+    },
+    "by_role": {
+      "additionalProperties": {
+        "$ref": "#/$defs/VolumeDelta"
+      },
+      "propertyNames": {
+        "enum": [
+          "direct",
+          "other_sku",
+          "other_retailer",
+          "other_series",
+          "overlap",
+          "post"
+        ]
+      },
+      "title": "By Role",
+      "type": "object"
+    },
+    "by_member": {
+      "items": {
+        "$ref": "#/$defs/MemberTotal"
+      },
+      "title": "By Member",
+      "type": "array"
+    },
+    "days": {
+      "items": {
+        "$ref": "#/$defs/PortfolioDay"
+      },
+      "title": "Days",
+      "type": "array"
+    }
+  },
+  "required": [
+    "country",
+    "category",
+    "currency",
+    "volume_unit",
+    "as_of",
+    "post_days",
+    "campaigns",
+    "overlapping_dates",
+    "total",
+    "by_role",
+    "by_member",
+    "days"
+  ],
+  "title": "PortfolioReport",
+  "type": "object"
+}

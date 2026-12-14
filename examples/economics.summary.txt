@@ -1,0 +1,26 @@
+DEMO diapers | amounts in INR | volume in piece | 2026-04-13 through 2026-04-27
+Contribution without offers 238,559.40 | reference Fri 15% / 3 days
+Spend includes funding on all active volume and one fee per offer window.
+Calendar                    Spend   Contribution  vs no offers  vs reference  Status
+No offers                    0.00     238,559.40          0.00       -589.08  feasible
+Fri 15% / 3 days         3,283.83     239,148.49        589.08          0.00  over_budget
+  zero_spillover_assumption
+Mon 15% / 3 days         2,566.82     238,965.02        405.62       -183.47  feasible
+  unseen_start_or_duration, zero_spillover_assumption
+Fri 10% / 3 days         2,062.24     239,079.11        519.70        -69.38  feasible
+  zero_spillover_assumption
+Fri 20% / 3 days         5,448.90     238,274.38       -285.03       -874.11  over_budget
+  zero_spillover_assumption
+Fri 15% / 2 days         2,359.69     238,912.02        352.62       -236.47  feasible
+  unseen_start_or_duration, zero_spillover_assumption
+Assumed losses           3,283.83     238,488.49        -70.92       -660.00  comparison_only
+  supplied_adjustments, zero_spillover_assumption
+Unknown spillovers              –              –             –             –  comparison_only
+  unknown_spillover, missing_forecast
+Unsupported depth               –              –             –             –  comparison_only
+  unsupported_depth, missing_forecast, zero_spillover_assumption
+Overlapping offers       6,522.81     239,596.28      1,036.88        447.79  over_day_limit
+  overlapping_windows, unseen_start_or_duration, zero_spillover_assumption
+Forecast spend limit 3,000.00 INR
+Active member-day limit 3
+Highest feasible contribution | Fri 10% / 3 days

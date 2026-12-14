@@ -1,0 +1,9 @@
+DEMO diapers | volume unit piece | as of 2026-03-31
+1 campaigns | 0 overlapping dates
+Scenario forecasts supplied by the caller. No causal attribution.
+Scope              Rows         With      Without   Difference
+direct                2      1700.00      1200.00      +500.00
+other_retailer        2       750.00       800.00       -50.00
+other_sku             2       900.00      1000.00      -100.00
+post                  6      2880.00      3000.00      -120.00
+Portfolio            12      6230.00      6000.00      +230.00

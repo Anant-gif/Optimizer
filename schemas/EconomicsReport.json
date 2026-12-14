@@ -1,0 +1,602 @@
+{
+  "$defs": {
+    "CampaignSpend": {
+      "additionalProperties": false,
+      "properties": {
+        "retailer_id": {
+          "minLength": 1,
+          "title": "Retailer Id",
+          "type": "string"
+        },
+        "sku_id": {
+          "minLength": 1,
+          "title": "Sku Id",
+          "type": "string"
+        },
+        "campaign_id": {
+          "minLength": 1,
+          "title": "Campaign Id",
+          "type": "string"
+        },
+        "funded_volume": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Funded Volume"
+        },
+        "funding": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Funding"
+        },
+        "fixed_fee": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Fixed Fee"
+        }
+      },
+      "required": [
+        "retailer_id",
+        "sku_id",
+        "campaign_id",
+        "funded_volume",
+        "funding",
+        "fixed_fee"
+      ],
+      "title": "CampaignSpend",
+      "type": "object"
+    },
+    "Contribution": {
+      "additionalProperties": false,
+      "properties": {
+        "volume": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Volume"
+        },
+        "receipts_before_funding": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Receipts Before Funding"
+        },
+        "variable_cost": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Variable Cost"
+        },
+        "funding": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Funding"
+        },
+        "fixed_fees": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Fixed Fees"
+        },
+        "spend": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Spend"
+        },
+        "contribution": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Contribution"
+        }
+      },
+      "required": [
+        "volume",
+        "receipts_before_funding",
+        "variable_cost",
+        "funding",
+        "fixed_fees",
+        "spend",
+        "contribution"
+      ],
+      "title": "Contribution",
+      "type": "object"
+    },
+    "EconomicsCase": {
+      "additionalProperties": false,
+      "properties": {
+        "country": {
+          "minLength": 1,
+          "title": "Country",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "diapers",
+            "tissues"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "currency": {
+          "pattern": "^[A-Z]{3}$",
+          "title": "Currency",
+          "type": "string"
+        },
+        "volume_unit": {
+          "enum": [
+            "piece",
+            "g",
+            "kg"
+          ],
+          "title": "Volume Unit",
+          "type": "string"
+        },
+        "as_of": {
+          "format": "date",
+          "title": "As Of",
+          "type": "string"
+        },
+        "start": {
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "units": {
+          "items": {
+            "$ref": "#/$defs/UnitTerms"
+          },
+          "title": "Units",
+          "type": "array"
+        },
+        "offers": {
+          "items": {
+            "$ref": "#/$defs/OfferTerms"
+          },
+          "title": "Offers",
+          "type": "array"
+        },
+        "policy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SelectionPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "country",
+        "category",
+        "currency",
+        "volume_unit",
+        "as_of",
+        "start",
+        "end",
+        "units",
+        "offers"
+      ],
+      "title": "EconomicsCase",
+      "type": "object"
+    },
+    "EconomicsResult": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "active_member_days": {
+          "title": "Active Member Days",
+          "type": "integer"
+        },
+        "totals": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Contribution"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "campaigns": {
+          "items": {
+            "$ref": "#/$defs/CampaignSpend"
+          },
+          "title": "Campaigns",
+          "type": "array"
+        },
+        "vs_no_offers": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Vs No Offers"
+        },
+        "vs_reference": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Vs Reference"
+        },
+        "issues": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Issues",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "comparison_only",
+            "incomplete",
+            "budget_unknown",
+            "over_budget",
+            "over_day_limit",
+            "feasible"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "active_member_days",
+        "totals",
+        "campaigns",
+        "vs_no_offers",
+        "vs_reference",
+        "issues",
+        "warnings",
+        "status"
+      ],
+      "title": "EconomicsResult",
+      "type": "object"
+    },
+    "OfferTerms": {
+      "additionalProperties": false,
+      "properties": {
+        "retailer_id": {
+          "minLength": 1,
+          "title": "Retailer Id",
+          "type": "string"
+        },
+        "sku_id": {
+          "minLength": 1,
+          "title": "Sku Id",
+          "type": "string"
+        },
+        "calendar": {
+          "minLength": 1,
+          "title": "Calendar",
+          "type": "string"
+        },
+        "campaign_id": {
+          "minLength": 1,
+          "title": "Campaign Id",
+          "type": "string"
+        },
+        "funding_per_unit": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Funding Per Unit"
+        },
+        "fixed_fee": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fixed Fee"
+        }
+      },
+      "required": [
+        "retailer_id",
+        "sku_id",
+        "calendar",
+        "campaign_id"
+      ],
+      "title": "OfferTerms",
+      "type": "object"
+    },
+    "SelectionPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "objective": {
+          "const": "maximize_contribution",
+          "title": "Objective",
+          "type": "string"
+        },
+        "candidates": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Candidates",
+          "type": "array"
+        },
+        "budget": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Budget"
+        },
+        "max_active_member_days": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Active Member Days"
+        }
+      },
+      "required": [
+        "objective",
+        "candidates"
+      ],
+      "title": "SelectionPolicy",
+      "type": "object"
+    },
+    "UnitTerms": {
+      "additionalProperties": false,
+      "properties": {
+        "retailer_id": {
+          "minLength": 1,
+          "title": "Retailer Id",
+          "type": "string"
+        },
+        "sku_id": {
+          "minLength": 1,
+          "title": "Sku Id",
+          "type": "string"
+        },
+        "receipt_before_funding": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Receipt Before Funding"
+        },
+        "variable_cost": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Variable Cost"
+        }
+      },
+      "required": [
+        "retailer_id",
+        "sku_id"
+      ],
+      "title": "UnitTerms",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "case": {
+      "$ref": "#/$defs/EconomicsCase"
+    },
+    "reference": {
+      "minLength": 1,
+      "title": "Reference",
+      "type": "string"
+    },
+    "reporting_coverage_checked": {
+      "title": "Reporting Coverage Checked",
+      "type": "boolean"
+    },
+    "no_offers": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Contribution"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "results": {
+      "items": {
+        "$ref": "#/$defs/EconomicsResult"
+      },
+      "title": "Results",
+      "type": "array"
+    },
+    "selection": {
+      "enum": [
+        "no_policy",
+        "budget_unknown",
+        "incomplete_candidates",
+        "no_feasible_calendar",
+        "selected"
+      ],
+      "title": "Selection",
+      "type": "string"
+    },
+    "best_calendars": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Best Calendars",
+      "type": "array"
+    }
+  },
+  "required": [
+    "case",
+    "reference",
+    "reporting_coverage_checked",
+    "no_offers",
+    "results",
+    "selection",
+    "best_calendars"
+  ],
+  "title": "EconomicsReport",
+  "type": "object"
+}

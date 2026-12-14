@@ -1,0 +1,274 @@
+{
+  "country": "DEMO",
+  "category": "diapers",
+  "currency": "INR",
+  "volume_unit": "piece",
+  "price_unit": "pack",
+  "as_of": "2026-03-31",
+  "start": "2026-04-13",
+  "end": "2026-04-27",
+  "reference": "Fri 15% / 3 days",
+  "members": [
+    {
+      "retailer_id": "R1",
+      "sku_id": "D1",
+      "pack_content": 40
+    },
+    {
+      "retailer_id": "R1",
+      "sku_id": "D2",
+      "pack_content": 60
+    },
+    {
+      "retailer_id": "R2",
+      "sku_id": "D1",
+      "pack_content": 40
+    },
+    {
+      "retailer_id": "R2",
+      "sku_id": "D2",
+      "pack_content": 60
+    }
+  ],
+  "calendars": [
+    {
+      "name": "No offers",
+      "offers": []
+    },
+    {
+      "name": "Fri 15% / 3 days",
+      "offers": [
+        {
+          "country": "DEMO",
+          "category": "diapers",
+          "currency": "INR",
+          "retailer_id": "R1",
+          "sku_id": "D1",
+          "campaign_id": "S0",
+          "decision_date": "2026-03-30",
+          "day": "2026-04-17",
+          "end": "2026-04-19",
+          "company_price_promo": true,
+          "bonus_pack_flag": false,
+          "list_price": 500,
+          "company_promo_price": 425
+        }
+      ],
+      "assume_zero_remaining": true
+    },
+    {
+      "name": "Mon 15% / 3 days",
+      "offers": [
+        {
+          "country": "DEMO",
+          "category": "diapers",
+          "currency": "INR",
+          "retailer_id": "R1",
+          "sku_id": "D1",
+          "campaign_id": "S0",
+          "decision_date": "2026-03-30",
+          "day": "2026-04-13",
+          "end": "2026-04-15",
+          "company_price_promo": true,
+          "bonus_pack_flag": false,
+          "list_price": 500,
+          "company_promo_price": 425
+        }
+      ],
+      "assume_zero_remaining": true
+    },
+    {
+      "name": "Fri 10% / 3 days",
+      "offers": [
+        {
+          "country": "DEMO",
+          "category": "diapers",
+          "currency": "INR",
+          "retailer_id": "R1",
+          "sku_id": "D1",
+          "campaign_id": "S0",
+          "decision_date": "2026-03-30",
+          "day": "2026-04-17",
+          "end": "2026-04-19",
+          "company_price_promo": true,
+          "bonus_pack_flag": false,
+          "list_price": 500,
+          "company_promo_price": 450
+        }
+      ],
+      "assume_zero_remaining": true
+    },
+    {
+      "name": "Fri 20% / 3 days",
+      "offers": [
+        {
+          "country": "DEMO",
+          "category": "diapers",
+          "currency": "INR",
+          "retailer_id": "R1",
+          "sku_id": "D1",
+          "campaign_id": "S0",
+          "decision_date": "2026-03-30",
+          "day": "2026-04-17",
+          "end": "2026-04-19",
+          "company_price_promo": true,
+          "bonus_pack_flag": false,
+          "list_price": 500,
+          "company_promo_price": 400
+        }
+      ],
+      "assume_zero_remaining": true
+    },
+    {
+      "name": "Fri 15% / 2 days",
+      "offers": [
+        {
+          "country": "DEMO",
+          "category": "diapers",
+          "currency": "INR",
+          "retailer_id": "R1",
+          "sku_id": "D1",
+          "campaign_id": "S0",
+          "decision_date": "2026-03-30",
+          "day": "2026-04-17",
+          "end": "2026-04-18",
+          "company_price_promo": true,
+          "bonus_pack_flag": false,
+          "list_price": 500,
+          "company_promo_price": 425
+        }
+      ],
+      "assume_zero_remaining": true
+    },
+    {
+      "name": "Assumed losses",
+      "offers": [
+        {
+          "country": "DEMO",
+          "category": "diapers",
+          "currency": "INR",
+          "retailer_id": "R1",
+          "sku_id": "D1",
+          "campaign_id": "S0",
+          "decision_date": "2026-03-30",
+          "day": "2026-04-17",
+          "end": "2026-04-19",
+          "company_price_promo": true,
+          "bonus_pack_flag": false,
+          "list_price": 500,
+          "company_promo_price": 425
+        }
+      ],
+      "assume_zero_remaining": true,
+      "adjustments": [
+        {
+          "retailer_id": "R1",
+          "sku_id": "D2",
+          "day": "2026-04-17",
+          "change": -40
+        },
+        {
+          "retailer_id": "R1",
+          "sku_id": "D2",
+          "day": "2026-04-18",
+          "change": -40
+        },
+        {
+          "retailer_id": "R1",
+          "sku_id": "D2",
+          "day": "2026-04-19",
+          "change": -40
+        },
+        {
+          "retailer_id": "R1",
+          "sku_id": "D1",
+          "day": "2026-04-20",
+          "change": -30
+        },
+        {
+          "retailer_id": "R1",
+          "sku_id": "D1",
+          "day": "2026-04-21",
+          "change": -30
+        }
+      ]
+    },
+    {
+      "name": "Unknown spillovers",
+      "offers": [
+        {
+          "country": "DEMO",
+          "category": "diapers",
+          "currency": "INR",
+          "retailer_id": "R1",
+          "sku_id": "D1",
+          "campaign_id": "S0",
+          "decision_date": "2026-03-30",
+          "day": "2026-04-17",
+          "end": "2026-04-19",
+          "company_price_promo": true,
+          "bonus_pack_flag": false,
+          "list_price": 500,
+          "company_promo_price": 425
+        }
+      ]
+    },
+    {
+      "name": "Unsupported depth",
+      "offers": [
+        {
+          "country": "DEMO",
+          "category": "diapers",
+          "currency": "INR",
+          "retailer_id": "R1",
+          "sku_id": "D1",
+          "campaign_id": "S0",
+          "decision_date": "2026-03-30",
+          "day": "2026-04-17",
+          "end": "2026-04-19",
+          "company_price_promo": true,
+          "bonus_pack_flag": false,
+          "list_price": 500,
+          "company_promo_price": 375
+        }
+      ],
+      "assume_zero_remaining": true
+    },
+    {
+      "name": "Overlapping offers",
+      "offers": [
+        {
+          "country": "DEMO",
+          "category": "diapers",
+          "currency": "INR",
+          "retailer_id": "R1",
+          "sku_id": "D1",
+          "campaign_id": "S0",
+          "decision_date": "2026-03-30",
+          "day": "2026-04-17",
+          "end": "2026-04-19",
+          "company_price_promo": true,
+          "bonus_pack_flag": false,
+          "list_price": 500,
+          "company_promo_price": 425
+        },
+        {
+          "country": "DEMO",
+          "category": "diapers",
+          "currency": "INR",
+          "retailer_id": "R1",
+          "sku_id": "D2",
+          "campaign_id": "S1",
+          "decision_date": "2026-03-30",
+          "day": "2026-04-18",
+          "end": "2026-04-20",
+          "company_price_promo": true,
+          "bonus_pack_flag": false,
+          "list_price": 700,
+          "company_promo_price": 630
+        }
+      ],
+      "assume_zero_remaining": true
+    }
+  ]
+}

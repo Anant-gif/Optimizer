@@ -1,0 +1,23 @@
+DEMO diapers | piece | as of 2026-03-31 | 2026-04-13 through 2026-04-27
+Reference Fri 15% / 3 days | no-offer volume 68,028.11 | 4 earlier campaigns
+Adjustments are assumptions. Unknown effects withhold portfolio totals.
+Calendar                   Direct   Adjustment      Forecast   vs reference
+No offers                    0.00         0.00     68,028.11        -968.23
+Fri 15% / 3 days           968.23         0.00     68,996.34           0.00
+  zero_spillover_assumption
+Mon 15% / 3 days           743.11         0.00     68,771.22        -225.12
+  unseen_start_or_duration, zero_spillover_assumption
+Fri 10% / 3 days           645.48         0.00     68,673.60        -322.74
+  zero_spillover_assumption
+Fri 20% / 3 days         1,290.97         0.00     69,319.08         322.74
+  zero_spillover_assumption
+Fri 15% / 2 days           678.08         0.00     68,706.19        -290.15
+  unseen_start_or_duration, zero_spillover_assumption
+Assumed losses             968.23      -180.00     68,816.34        -180.00
+  supplied_adjustments, zero_spillover_assumption
+Unknown spillovers         968.23            –             –              –
+  unknown_spillover
+Unsupported depth               –         0.00             –              –
+  unsupported_depth, zero_spillover_assumption
+Overlapping offers       2,021.59         0.00     70,049.70       1,053.36
+  overlapping_windows, unseen_start_or_duration, zero_spillover_assumption

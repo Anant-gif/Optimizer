@@ -4,7 +4,7 @@ Start with README.md and docs/ROADMAP.md. Read docs/BUSINESS_CONTEXT.md, docs/DE
 
 ## Current checkpoint
 
-The foundation is implemented. The next development task is M1, a synthetic-data profiling report. The parallel work-environment discovery task is docs/WORK_CODEX.md. Warehouse access is unnecessary for M1.
+M0 through M6 have synthetic examples. See docs/SIMULATION.md and docs/ECONOMICS.md. Continue with M7 using the existing Python APIs for a local planning interface. Keep assumptions explicit and leave company finance definitions and budget policy open. See docs/PORTFOLIO.md. See docs/BACKTEST.md for interpretation and outstanding source checks. See docs/CAMPAIGNS.md for interpretation. See docs/PRICING.md for benchmark settings. See docs/ROADMAP.md for scope. Company data discovery remains separate in docs/WORK_CODEX.md.
 
 ## Working rules
 

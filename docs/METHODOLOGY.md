@@ -1,6 +1,6 @@
 # Measurement and modeling plan
 
-These are research proposals. The current release checks inputs.
+The current release checks inputs, evaluates [ordinary demand benchmarks](CAMPAIGNS.md) and runs [quarterly backtests](BACKTEST.md) with a pooled discount response. The example estimates associations. Causal validation remains open.
 
 ## First question
 
@@ -31,4 +31,6 @@ Use rolling cutoffs matching next-quarter planning. Keep whole campaigns togethe
 
 Evaluate substitution across sizes and brands, retailer switching, complementary products, purchase deferral and post-event dips. Aggregate only compatible units. Show historical campaign support alongside any weekday response curve. Compare start dates on the same full calendar horizon.
 
-Later, calculate the difference in manufacturer contribution under each plan after unit costs, net receipts, funding and campaign fees. Deduct each cost once. Compare independent choices by enumeration first. Consider constrained search over feasible calendar options when budgets or interactions bind. Model joint effects explicitly before summing option profits. No budget or profit formula has been approved.
+The [calendar simulator](SIMULATION.md) applies the pooled discount response to each supported active day. It keeps secondary changes as scenario inputs and reports timing combinations absent from training.
+
+The [economics pilot](ECONOMICS.md) values every complete calendar using explicit manufacturer receipts before promotion funding, variable costs, per-unit funding and fixed fees. It compares joint outcomes by enumeration under a supplied objective, forecast spend limit and optional active day limit. Confirm actual settlement, eligibility and cost definitions before using business data. No company budget or profit formula has been approved.

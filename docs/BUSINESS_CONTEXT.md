@@ -24,6 +24,16 @@ Focus on historical incremental volume from manufacturer promotions. Check which
 
 Pilot straight discounts first. Use the bonus pack flag and verify it against SKU mappings and effective pack contents. An unchanged pack price with extra pieces changes price per piece. Map to comparable units and check incremental cost. Flag ambiguous events separately. Avoid using them as clean baseline days.
 
+## Owner clarification on available history
+
+The owner confirmed that sellout quantity, amount, volume and company promo price are available. The promotion flag comes from a calculated discount. Verify the formula and its inputs before using it to identify manufacturer offers. The source units, timing and records have yet to be checked.
+
+The owner has two discount measures and primarily uses `1 - sellout_price / regular_price` in uplift analysis. This measures realized consumer discount depth. To estimate volume uplift, compare sales under the company plan with estimated sales without that plan, allowing retailers to discount in either case. Confirm which discount drives the promotion flag and how the regular price is calculated.
+
+The owner recalls that regular price may average the highest prices over roughly three months. The exact calculation is unverified. The owner confirmed that historical list prices are available and sometimes used. Keep the supplied regular price and list price separate. Verify whether the list varies by retailer and when revisions became available to planners.
+
+Billed stores count distinct stores selling at least one unit of that SKU that day. Promotions can increase this count. Keep it as an observed outcome and exclude it from same-day planning inputs. For example, if sales grow from 100 to 150 packs and selling stores grow from 10 to 15, both days average 10 packs per selling store. That ratio alone misses the 50-pack increase.
+
 ## Data contract to map
 
 These names describe business concepts. For the first task, skip finance and external data if unavailable. Map to existing dbt models, semantic metrics and source fields. Preserve source units and document conversions.

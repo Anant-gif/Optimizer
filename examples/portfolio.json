@@ -1,0 +1,146 @@
+{
+  "as_of": "2026-03-31",
+  "post_days": 2,
+  "members": [
+    {
+      "retailer_id": "R1",
+      "sku_id": "D1"
+    },
+    {
+      "retailer_id": "R1",
+      "sku_id": "D2"
+    },
+    {
+      "retailer_id": "R2",
+      "sku_id": "D1"
+    }
+  ],
+  "offers": [
+    {
+      "country": "DEMO",
+      "category": "diapers",
+      "currency": "INR",
+      "day": "2026-04-17",
+      "retailer_id": "R1",
+      "sku_id": "D1",
+      "company_price_promo": true,
+      "bonus_pack_flag": false,
+      "list_price": "500",
+      "company_promo_price": "425",
+      "campaign_id": "P01",
+      "decision_date": "2026-03-18"
+    },
+    {
+      "country": "DEMO",
+      "category": "diapers",
+      "currency": "INR",
+      "day": "2026-04-18",
+      "retailer_id": "R1",
+      "sku_id": "D1",
+      "company_price_promo": true,
+      "bonus_pack_flag": false,
+      "list_price": "500",
+      "company_promo_price": "425",
+      "campaign_id": "P01",
+      "decision_date": "2026-03-18"
+    }
+  ],
+  "forecasts": [
+    {
+      "retailer_id": "R1",
+      "sku_id": "D1",
+      "day": "2026-04-17",
+      "volume_unit": "piece",
+      "with_plan": 800,
+      "without_plan": 600
+    },
+    {
+      "retailer_id": "R1",
+      "sku_id": "D2",
+      "day": "2026-04-17",
+      "volume_unit": "piece",
+      "with_plan": 440,
+      "without_plan": 500
+    },
+    {
+      "retailer_id": "R2",
+      "sku_id": "D1",
+      "day": "2026-04-17",
+      "volume_unit": "piece",
+      "with_plan": 380,
+      "without_plan": 400
+    },
+    {
+      "retailer_id": "R1",
+      "sku_id": "D1",
+      "day": "2026-04-18",
+      "volume_unit": "piece",
+      "with_plan": 900,
+      "without_plan": 600
+    },
+    {
+      "retailer_id": "R1",
+      "sku_id": "D2",
+      "day": "2026-04-18",
+      "volume_unit": "piece",
+      "with_plan": 460,
+      "without_plan": 500
+    },
+    {
+      "retailer_id": "R2",
+      "sku_id": "D1",
+      "day": "2026-04-18",
+      "volume_unit": "piece",
+      "with_plan": 370,
+      "without_plan": 400
+    },
+    {
+      "retailer_id": "R1",
+      "sku_id": "D1",
+      "day": "2026-04-19",
+      "volume_unit": "piece",
+      "with_plan": 520,
+      "without_plan": 600
+    },
+    {
+      "retailer_id": "R1",
+      "sku_id": "D2",
+      "day": "2026-04-19",
+      "volume_unit": "piece",
+      "with_plan": 500,
+      "without_plan": 500
+    },
+    {
+      "retailer_id": "R2",
+      "sku_id": "D1",
+      "day": "2026-04-19",
+      "volume_unit": "piece",
+      "with_plan": 400,
+      "without_plan": 400
+    },
+    {
+      "retailer_id": "R1",
+      "sku_id": "D1",
+      "day": "2026-04-20",
+      "volume_unit": "piece",
+      "with_plan": 560,
+      "without_plan": 600
+    },
+    {
+      "retailer_id": "R1",
+      "sku_id": "D2",
+      "day": "2026-04-20",
+      "volume_unit": "piece",
+      "with_plan": 500,
+      "without_plan": 500
+    },
+    {
+      "retailer_id": "R2",
+      "sku_id": "D1",
+      "day": "2026-04-20",
+      "volume_unit": "piece",
+      "with_plan": 400,
+      "without_plan": 400
+    }
+  ]
+}

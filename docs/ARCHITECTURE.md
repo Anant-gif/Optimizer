@@ -5,10 +5,14 @@ The reusable library accepts one country, category, currency and dataset per bat
 | Boundary | Owns | Returns |
 |---|---|---|
 | Work data project | BigQuery source ingestion, store coverage, product history, joins, returns, units, price bases | Daily sellout projection and dated plan snapshots |
-| Library today | Config, canonical records, parsing and validation | Typed rows and JSON validation report |
-| Next | Profiling, regular price benchmarks, event identification | Data readiness, coverage tables and diagnostic flags |
+| Library today | Config, canonical records, validation, sellout profiling and price benchmarks | Typed rows, validation JSON, profiles and price reports in text and JSON |
+| Library today | Campaign boundaries, pack checks, prior volume medians and forecast errors | Campaign report with daily support and observed excess |
+| Library today | Quarterly cutoffs, placebo checks and pooled demand | Held-out forecasts, error metrics and modeled differences |
+| Library today | Reconciliation of paired portfolio forecasts | Cross-pack and post-event totals |
+| Library today | [Calendar replay](SIMULATION.md) from a common cutoff | Daily forecasts, assumptions and changes against a named reference |
+| Library today | [Manufacturer economics](ECONOMICS.md) and enumeration of supplied calendars | Contribution, spend, eligibility and tied choices under an explicit policy |
 | Research | Shared feature logic, demand models, evaluation | Versioned predictions, baselines, uncertainty and limitations |
-| Planning | Scenario generator, manufacturer financials, constrained search | Comparable campaign plans and outcomes |
+| Planning | Scenario generation, approved financial integrations, larger constrained search | Comparable campaign plans and outcomes |
 | Application | API, batch jobs, frontend, optional LLM | Consistent results for the same inputs and versions |
 
 ## Data flow
