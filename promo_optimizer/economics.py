@@ -75,6 +75,7 @@ class EconomicsResult(Contract):
 class EconomicsReport(Contract):
     case: EconomicsCase
     reference: Id
+    response_method: Literal["linear", "catboost"] = "linear"
     reporting_coverage_checked: bool
     no_offers: Contribution | None
     results: list[EconomicsResult]
@@ -93,6 +94,8 @@ class EconomicsReport(Contract):
             "Spend includes funding on all active volume and one fee per offer window.",
             f"{'Calendar':<21} {'Spend':>11} {'Contribution':>14} {'vs no offers':>13} {'vs reference':>13}  Status",
         ]
+        if self.response_method == "catboost":
+            lines.insert(1, "Experimental CatBoost response.")
         if not self.reporting_coverage_checked:
             lines.insert(1, "Reporting coverage unchecked.")
         for r in self.results:
@@ -277,6 +280,6 @@ def _evaluate(report, case):
         results = [r.model_copy(update={"vs_reference": r.totals.contribution - reference.contribution})
                    if r.totals else r for r in results]
     selection, best = _select(case.policy, results)
-    return EconomicsReport(case=case, reference=report.case.reference, no_offers=ordinary,
+    return EconomicsReport(case=case, reference=report.case.reference, response_method=report.response_method, no_offers=ordinary,
                            reporting_coverage_checked=report.settings.min_reporting_stores is not None,
                            results=results, selection=selection, best_calendars=best)

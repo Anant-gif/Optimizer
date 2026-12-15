@@ -17,4 +17,6 @@ Record sanitized evidence and update the decision log as answers arrive. These q
 | Analytics | What do Nielsen price indexes cover? When do indexes and macro releases become available? | Point-in-time covariates |
 | Finance | What is included in gross price, margin, derived COGS, trade funding and fixed fees? | Manufacturer contribution |
 | Finance | Which units receive funding, how are shared fees settled, and when does sellout translate into recognized manufacturer volume? | Check [pilot assumptions](ECONOMICS.md) and avoid duplicate costs |
+| Business owner | Which objective applies in each country, incremental physical volume, manufacturer contribution or a trade-off? | Determines how to rank feasible calendars. |
+| Business owner | Are diaper and tissue budgets separate? If shared, how should the categories be prioritized? | Combining pieces and kg requires an explicit business rule. |
 | Business owner | Is a budget fixed, which costs count, and at which level and period? | The synthetic cap uses forecast spend over the full horizon. Unknown budget withholds selection. |

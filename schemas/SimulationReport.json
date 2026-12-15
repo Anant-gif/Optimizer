@@ -856,6 +856,15 @@
       "title": "Training Rows",
       "type": "integer"
     },
+    "response_method": {
+      "default": "linear",
+      "enum": [
+        "linear",
+        "catboost"
+      ],
+      "title": "Response Method",
+      "type": "string"
+    },
     "response": {
       "$ref": "#/$defs/ResponseModel"
     },

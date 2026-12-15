@@ -1,4 +1,4 @@
-# Promo Optimizer | 0.16.0
+# Promo Optimizer | 0.17.0
 
 Choose a promotion by comparing incremental sales, expected spend and manufacturer contribution against running no promotion. Sample prices, currencies and units are synthetic.
 
@@ -22,6 +22,18 @@ python planner.py
 ```
 
 Open [the local planner](http://127.0.0.1:8765/) and choose a retailer, product and timing. Test a budget change or the impact of lost sales. See the [business guide](docs/BUSINESS_PLANNER.md) for a worked decision and prepared inputs. For a standalone example run `python planner.py --save-html offers.html` and open the saved file in a browser. Optional [analyst tools](docs/PREPARATION.md) run separately with `python planner.py --workbench`.
+
+## Compare discount levels
+
+The optional [model comparison](docs/MODEL_COMPARISON.md) shows how much more volume the next discount level might generate. Use the synthetic curve demo and the quarterly benchmark from the project root.
+
+```sh
+python -m pip install -e '.[ml]' -c constraints-dev.txt
+python planner.py --curve-demo --save-html curves.html
+python -m scripts.benchmark_example --save benchmark.json --csv quarterly.csv
+```
+
+Open `curves.html` in a browser. The ordinary planner still uses the linear model by default.
 
 ## Resume the project
 

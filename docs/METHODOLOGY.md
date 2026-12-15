@@ -19,6 +19,8 @@ Example in diaper pieces. Actual sales are 1,800, fitted plan sales 1,750 and pr
 
 ## Modeling sequence
 
+The current [model comparison](MODEL_COMPARISON.md) uses an ordinary weekday baseline and compares two campaign-level response models. The all-days model and additional covariates below remain research options. Start with the producer's existing series and request more features only when the backtest identifies a gap.
+
 1. Establish simple weekday and historical non-offer demand benchmarks. A baseline trained only on ordinary days can fail when all festivals are promoted.
 2. Compare a pooled category model such as CatBoost on all eligible days. Include product, brand, segment, pack size, retailer, planned depth, calendar, seasonality, prior campaign history, available distribution and dated macro or competitor signals. Capture the planning team's pre-decision forecast when available. Never feed same-day actual ASP or realized volume into the company plan model.
 3. Score the same dates with and without the company offer. Recompute dependent prices, displays if applicable, promo streaks, lagged discounts and related product exposures. For multiperiod sales lags, freeze history at the cutoff or simulate each scenario recursively. Never carry actual promoted sales into a no-offer baseline.

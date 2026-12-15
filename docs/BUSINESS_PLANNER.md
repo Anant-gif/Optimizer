@@ -10,6 +10,12 @@ Choose a category and select a row to compare volume against no promotion. The c
 
 In the example both SKUs at R1 receive a 15% discount from 17 to 19 April. The forecast includes both retailers and both SKUs from 13 to 27 April. Estimated additional pieces for diapers and additional kg for tissues are shown separately. Each percentage equals 100 times extra volume divided by the full-period no-promotion forecast. Missing forecasts and zero or missing denominators give a dash. The named reference for reviewing calendar changes can be different from no promotion.
 
+## Compare discount levels
+
+After [installing the optional model](MODEL_COMPARISON.md), run `python planner.py --curve-demo`. Select a category, then a discount from 5% to 25%. The chart compares the two forecasts for the same products and dates. The detail beside it shows the additional volume over the previous supplied discount. For example, moving from 20% to 25% adds about 1.54 kg to the synthetic tissue forecast. Whether the increase pays for the discount depends on funding and costs.
+
+For authorized prepared cases use `python planner.py --inputs outputs/diapers --inputs outputs/tissues --response catboost`. The planner needs comparable, explicitly supplied alternatives to draw the curve. Lines connect the available discounts. The forecast can flatten or decrease. A missing curve can mean there is only one comparable price or insufficient campaign history.
+
 ## Compare the example offers
 
 1. With retailer R1, product D1, Friday 17 April 2026, three days and ₹3,000, the 10% offer adds about 645 pieces and ₹519.70 of contribution. Expected spend is ₹2,062.24.

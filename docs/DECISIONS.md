@@ -24,6 +24,8 @@
 | First historical check | Allow a sales-only check of a confirmed company campaign before requesting Finance inputs | Show archive discrepancies and dashboard differences separately. The observed weekday comparison cannot validate a prior planning decision or establish causal uplift. |
 | Confirmed scope | Include diapers and tissues and rely on producer-prepared series | Start with existing fields. Historical offer dates, approved prices and booking dates are available according to the owner. Verify their meaning and version history on authorized data. |
 | M10 volume comparison | Fit each category independently and preserve its declared physical unit | Report percentage change against that category’s own no-promotion volume over identical member dates. Do not add pieces to kilograms. |
+| M11 pilot | Keep linear as the default and compare optional CatBoost on the same held-out campaigns | The synthetic response flattens by design. Choose a model only after checking real coverage, bias and errors by quarter and retailer. |
+| M11 pilot | Treat changes for other products, retailers and later dates as descriptive | Count each member-date once. Require explicit scenario assumptions for secondary effects until causal evidence is available. |
 | Deferred by owner | Market-share optimization | Retain country objectives. No share denominator or market model is required for discovery. |
 
 The examples use DEMO, INR, packs, diaper pieces and tissue kilograms for illustration. No real mapping or causal estimate has been verified.

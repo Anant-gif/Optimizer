@@ -55,7 +55,7 @@ function reset(){
   $("impactBox").hidden=!workspace.synthetic;
   $("scope").textContent=data.category[0].toUpperCase()+data.category.slice(1)+"  ·  "+(workspace.synthetic?"":data.country+"  ·  ")+fmtDate(data.start)+" – "+fmtDate(data.end)+", "+data.end.slice(0,4)+"  ·  "+data.currency;
   if(shared)$("scope").textContent="Diapers · 13–27 April 2026 · Offers on 17–19 April · INR";
-  $("date").textContent="Planned as of "+data.as_of;
+  $("date").textContent="Planned as of "+data.as_of+(data.method==="catboost"?" · CatBoost pilot":"");
   onlyEligible=false;refresh();
 }
 function inScope(r){
@@ -150,6 +150,7 @@ function refresh(){
   notes.push("Volume uplift covers the full period and all included retailers and products, compared with no promotion."+
     (data.financial?"":" No financial ranking is applied."));
   if(payload.illustrative)notes.push("Synthetic example. Each category uses its own sales and offer history. No additional sales shifts are assumed.");
+  if(data.method==="catboost")notes.push("Experimental CatBoost estimates. Forecast differences do not establish causal uplift.");
   if(data.unchecked)notes.push("Store reporting coverage is unverified.");
   $("assumptions").replaceChildren(...notes.map(p));
 }
@@ -210,7 +211,79 @@ function paint(){
 function line(name,value,total=false,negative=false){
   return div("line"+(total?" total":""),el("span","",name),el("b",negative?"minus":"",value));
 }
+function responseCurve(){
+  const panel=$("curve");
+  panel.hidden=true;
+  panel.replaceChildren();
+  if(!selected||!data.curves)return;
+  const group=data.curves.find(items=>items.some(p=>p.name===selected.name));
+  if(!group)return;
+  const visible=new Set(displayed.map(r=>r.name));
+  const points=group.filter(p=>visible.has(p.name));
+  if(points.length<2)return;
+  const index=points.findIndex(p=>p.name===selected.name);
+  const point=points[index],previous=points[index-1];
+  const change=previous?Number(point.catboost)-Number(previous.catboost):null;
+  const heading=div("",el("h2","","Discount response"),p("Extra "+units()+" vs. no promotion · Same products, retailers and dates"));
+  const legend=div("legend",small("CatBoost"),small("Linear"));
+  panel.append(div("flex",heading,legend));
+  const plot=div("plot"),values=points.flatMap(p=>[Number(p.catboost),Number(p.linear)]);
+  const low=Math.min(0,...values),high=Math.max(0,...values);
+  const y=v=>92-80*(Number(v)-low)/(high-low||1);
+  const first=Number(points[0].depth),range=Number(points.at(-1).depth)-first;
+  if(range<=0)return;
+  const x=p=>100*(Number(p.depth)-first)/range;
+  const svg=(tag,attrs)=>{
+    const node=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+    return node;
+  };
+  const chart=svg("svg",{viewBox:"0 0 100 100",preserveAspectRatio:"none","aria-hidden":"true"});
+  const levels=high===low?[0]:[low,(low+high)/2,high];
+  for(const level of levels){
+    const tick=small(level.toLocaleString("en-US",{notation:"compact",maximumFractionDigits:1}));
+    tick.className="tick";tick.style.top=y(level)+"%";
+    plot.append(tick);
+    chart.append(svg("line",{x1:0,x2:100,y1:y(level),y2:y(level),stroke:"#dbe6e2","vector-effect":"non-scaling-stroke"}));
+  }
+  for(const key of ["linear","catboost"]){
+    chart.append(svg("polyline",{points:points.map(p=>x(p)+","+y(p[key])).join(" "),
+      fill:"none",stroke:key==="linear"?"#8d6233":"#00755c","stroke-width":key==="linear"?2:3,
+      "stroke-dasharray":key==="linear"?"6 4":"none","vector-effect":"non-scaling-stroke"}));
+  }
+  plot.append(chart);
+  for(const item of points){
+    const label=format(item.depth)+"%";
+    const button=el("button","",label);
+    button.setAttribute("aria-pressed",String(item===point));
+    const title=label+" off · CatBoost "+format(item.catboost)+" · Linear "+format(item.linear)+" "+units();
+    button.title=title;button.setAttribute("aria-label",title);
+    const mark=div("mark",button);
+    mark.style.left=x(item)+"%";
+    mark.style.setProperty("--level",y(item.catboost)+"%");
+    if(item===point)mark.classList.add("current");
+    button.onclick=()=>{
+      const row=displayed.findIndex(r=>r.name===item.name);
+      if(row<0)return;
+      selected=displayed[row];page=Math.floor(row/6);paint();
+      panel.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+    };
+    plot.append(mark);
+  }
+  const gap=Math.min(...points.slice(1).map((p,i)=>x(p)-x(points[i])));
+  const info=div("responseText",small("At "+format(point.depth)+"% off"),
+    b(format(point.catboost,false,true)+" "+units()),small("Linear estimate "+format(point.linear,false,true)),
+    p(previous?format(change,false,true)+" "+units()+" from increasing the discount from "+
+      format(previous.depth)+"% to "+format(point.depth)+"%.":"Lowest comparable discount in this plan."));
+  const scroll=div("plotScroll",plot);
+  if(gap<25)plot.style.minWidth=Math.min(20000,5200/gap)+"px";
+  panel.append(div("responseBody",scroll,info),
+    small("Select a discount to inspect its plan. Lines connect supplied options. Estimates use "+data.training_events+" earlier campaigns."));
+  panel.hidden=false;
+  scroll.scrollLeft=plot.offsetWidth*x(point)/100-scroll.clientWidth/2;
+}
 function detail(){
+  responseCurve();
   review();
   const panel=$("detail"),r=selected;
   panel.replaceChildren();
@@ -321,12 +394,12 @@ function exportActions(ref,r){
   const rows=[["Reference plan","Reference status","Selected plan","Selected status","Action","Retailer","SKU","Campaign",
     ...columns.map(k=>"Reference "+k),...columns.map(k=>"Selected "+k),"Currency","Price unit","Volume unit",
     "Budget","Active day cap","Reference assumptions","Selected assumptions","Reference limitations",
-    "Selected limitations","As of","Country","Category","Source"]];
+    "Selected limitations","As of","Country","Category","Source","Response model"]];
   for(const {action,prior,proposed} of r.review.actions){
     const o=proposed||prior;
     rows.push([ref.name,rank(ref),r.name,rank(r),action,o.retailer,o.sku,o.campaign,...offer(prior),...offer(proposed),
       data.currency,data.price_unit,data.unit,budget,limit,assumptionsFor(ref),assumptionsFor(r),
-      ref.limits.join(" "),r.limits.join(" "),data.as_of,data.country,data.category,$("source").textContent]);
+      ref.limits.join(" "),r.limits.join(" "),data.as_of,data.country,data.category,$("source").textContent,data.method]);
   }
   download(rows,"promotion-actions");
 }
@@ -338,9 +411,10 @@ function exportCsv(){
     "Discount %","Price unit","Funding per volume unit","Offer fee","Maximum break-even funding per unit",
     "Extra volume","Total volume","Spend","Extra contribution","Currency","Volume unit",
     "Reference plan","Change in volume","Change in spend","Change in contribution","Minimum budget","Budget","Active day cap","Other sales assumptions","Limitations","As of","Source",
-    "Country","Category","Period start","Period end","No promotion volume","Volume uplift %"];
+    "Country","Category","Period start","Period end","No promotion volume","Volume uplift %","Response model","Linear extra volume"];
   const rows=[fields];
 
+  const linear=new Map((data.curves||[]).flat().map(point=>[point.name,point.linear]));
   for(const r of displayed){
     const join=(k,fmt=v=>v??"")=>r.offers.every(o=>o[k]==null)?"":r.offers.map(o=>fmt(o[k])).join(" | ");
     rows.push([shared?"Shared budget":workspace.synthetic?"Single offer":"Prepared plans",join("spend",decimal),r.name,rank(r),r===selected?"Yes":"",join("retailer"),join("sku"),join("start"),join("end"),join("listing"),join("price"),
@@ -349,7 +423,7 @@ function exportCsv(){
       r.minimum_budget,budget,limit,
       assumptionsFor(r),
       r.limits.join(" "),data.as_of,$("source").textContent,
-      data.country,data.category,data.start,data.end,decimal(data.baseline),decimal(r.uplift_pct)]);
+      data.country,data.category,data.start,data.end,decimal(data.baseline),decimal(r.uplift_pct),data.method,decimal(linear.get(r.name))]);
   }
   download(rows,"promotion-options");
 }

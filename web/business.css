@@ -113,3 +113,40 @@ aside .price{font-size:16px}.lines,.line,.line.total{padding:3px 0;margin:0}.lin
  #review:has(.changes)~.columns{display:none}
  #review:has(.changes) .end{padding:4px 0}
 }
+#curve{margin-bottom:17px}
+.legend{display:flex;gap:14px}
+.legend small::before{content:"";width:26px;border-top:3px solid #00755c;display:inline-block;margin:0 6px 3px 0}
+.legend small+small::before{border-top:2px dashed #8d6233}
+.responseBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,27%);align-items:center;gap:38px;margin:12px 0}
+.plotScroll{min-width:0;overflow-x:auto}
+.plot{position:relative;height:127px;margin:5px 30px 38px 56px}
+.plot .tick{position:absolute;right:calc(100% + 13px);transform:translateY(-50%);font-size:11px;white-space:nowrap}
+.plot svg{width:100%;height:100%;overflow:visible}
+.mark{position:absolute;top:0;bottom:0;width:0}
+.mark::before{content:"";position:absolute;top:var(--level);width:9px;height:9px;border-radius:50%;background:#00755c;border:2px solid white;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #00755c}
+.mark.current::before{box-shadow:0 0 0 5px #00755c33}
+.mark button{position:absolute;top:100%;transform:translateX(-50%);padding:4px 9px;min-height:32px;min-width:44px;max-width:none}
+.mark.current button{background:var(--green);color:white;border-color:var(--green)}
+.responseText{background:#edf8f3;padding:18px;border-radius:12px;overflow-wrap:anywhere}
+.responseText b{display:block;font-size:23px;letter-spacing:-.5px}
+.responseText p{margin-top:10px;color:var(--ink)}
+@media screen and (max-width:720px){
+ .responseBody{grid-template-columns:1fr;gap:14px}
+ .plot{height:105px;margin-inline:48px 22px}
+ .mark button{min-width:38px;font-size:12px;padding:4px}
+ .responseText{padding:12px}
+ .responseText b{font-size:20px}
+}
+@media print{
+ #curve{margin-bottom:6px;print-color-adjust:exact}
+ #curve h2{font-size:14px}
+ #curve p,#curve small{font-size:10px}
+ .responseBody{margin:4px 0;gap:12px}
+ .responseText{padding:8px}
+ .responseText b{font-size:14px}
+ .responseText p{margin-top:3px}
+ .plot{height:83px;margin-bottom:21px;min-width:0!important}
+ .mark button{min-height:17px;padding:1px 3px;font-size:10px}
+ #curve:not([hidden])~.columns aside{display:none}
+ #curve:not([hidden])~.columns td{padding:3px 10px}
+}

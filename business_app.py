@@ -6,7 +6,7 @@ from pathlib import Path
 
 from promo_optimizer import EconomicsCase, evaluate_economics, simulate_calendars
 from promo_optimizer.allocation import combine_offers, weekend_review
-from promo_optimizer.business import business_options, demo_choices
+from promo_optimizer.business import business_options, demo_choices, discount_curves
 
 WEB = Path(__file__).resolve().parent / "web"
 
@@ -30,7 +30,7 @@ def prepared(folder, input_type):
                       unchecked_coverage=settings.get("unchecked_coverage", False))
 
 
-def build_workspace(data, prepare, synthetic=False, *, combine=False):
+def build_workspace(data, prepare, synthetic=False, *, combine=False, response_method="linear"):
     sales, cfg, case, options, _, _ = prepare(data)
     terms = EconomicsCase.model_validate_json(data.economics) if data.economics is not None else None
     if combine:
@@ -40,25 +40,29 @@ def build_workspace(data, prepare, synthetic=False, *, combine=False):
     views = []
     for losses in ([False, True] if synthetic else [False]):
         proposed, rates = demo_choices(case, terms, losses) if synthetic else (case, terms)
-        sim = simulate_calendars(sales, cfg, proposed, **options)
+        sim = simulate_calendars(sales, cfg, proposed, response_method=response_method, **options)
         finance = evaluate_economics(sim, rates) if rates else None
-        views.append(business_options(sim, finance))
+        view = business_options(sim, finance)
+        if response_method == "catboost":
+            linear = simulate_calendars(sales, cfg, proposed, **options)
+            view["curves"] = discount_curves(sim, linear)
+        views.append(view)
     workspace = dict(synthetic=synthetic, views=views)
     if synthetic:
         shared = []
         for losses in (False, True):
             joint, prices = weekend_review(case, terms, losses=losses)
-            sim = simulate_calendars(sales, cfg, joint, **options)
+            sim = simulate_calendars(sales, cfg, joint, response_method=response_method, **options)
             shared.append(business_options(sim, evaluate_economics(sim, prices)))
         workspace["shared"] = shared
     return workspace
 
 
-def build_categories(inputs, prepare, *, combine=False, illustrative=False):
+def build_categories(inputs, prepare, *, combine=False, illustrative=False, response_method="linear"):
     """Fit each category separately, preserving its units, history, terms and policy."""
     categories = {}
     for data in inputs:
-        workspace = build_workspace(data, prepare, combine=combine)
+        workspace = build_workspace(data, prepare, combine=combine, response_method=response_method)
         category = workspace["views"][0]["category"]
         if category in categories:
             raise ValueError("Supply only one prepared folder per category.")

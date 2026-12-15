@@ -8,6 +8,7 @@ from typing import Literal
 from pydantic import Field
 
 from .backtest import _fit_quarters, _planned_days, _plans, _training_days
+from .benchmark import BoostedResponse, Campaign, observations
 from .campaigns import DemandSettings, _days
 from .config import Config
 from .contracts import Category, Contract, Currency, Id, Plan, Positive, VolumeUnit
@@ -88,6 +89,7 @@ class SimulationReport(Contract):
     approved_reference: Reference | None
     history_through: date
     training_rows: int
+    response_method: Literal["linear", "catboost"] = "linear"
     response: ResponseModel
     baseline: Decimal | None
     results: list[CalendarResult]
@@ -104,6 +106,8 @@ class SimulationReport(Contract):
             "Adjustments are assumptions. Unknown effects withhold portfolio totals.",
             f"{'Calendar':<21} {'Direct':>11} {'Adjustment':>12} {'Forecast':>13} {'vs reference':>14}",
         ]
+        if self.response_method == "catboost":
+            lines.insert(2, "Experimental CatBoost response. The linear fit is retained for comparison.")
         if self.settings.min_reporting_stores is None:
             lines.insert(2, "Reporting coverage unchecked.")
         for result in self.results:
@@ -115,9 +119,11 @@ class SimulationReport(Contract):
         return "\n".join(lines)
 
 
-def _fit(rows, calendar, config, settings, reference, cutoff):
+def _fit(rows, calendar, config, settings, reference, cutoff, method):
     quarters, samples = _fit_quarters(rows, calendar, config, settings, reference)
-    # These timings describe available evidence. The response model estimates depth only.
+    boosted = None
+    if method == "catboost":
+        boosted = BoostedResponse([item for q in quarters for item in observations(q)])
     timings = Counter((e.start.weekday(), (e.end - e.start).days + 1)
                       for q in quarters for s in q.series for e in s.events if e.depth and e.baseline)
     training, packs = {}, {}
@@ -128,7 +134,7 @@ def _fit(rows, calendar, config, settings, reference, cutoff):
         packs[key] = next((d.pack_content for d in reversed(days)
                            if d.mechanic in ("no_company_offer", "price_cut")
                            and "volume_mismatch" not in d.issues), None)
-    return fit_weeks(training, cutoff, settings), fit_response(samples), packs, timings, Counter(s[0] for s in samples)
+    return fit_weeks(training, cutoff, settings), fit_response(samples), packs, timings, Counter(s[0] for s in samples), boosted
 
 
 def _expand(scenario, case, members, post_days, timings):
@@ -157,7 +163,7 @@ def _expand(scenario, case, members, post_days, timings):
             if i < duration:
                 if (pair, day) in offers:
                     raise ValueError("overlapping offers for the same member and date")
-                offers[pair, day] = Plan.model_validate(window.model_dump(exclude={"end"}) | {"day": day})
+                offers[pair, day] = window
     changes = {}
     for adj in scenario.adjustments:
         key = adj.key, adj.day
@@ -169,7 +175,7 @@ def _expand(scenario, case, members, post_days, timings):
     return offers, coverage, changes, warnings
 
 
-def _replay_day(member, day, baseline, offer, model, config, reference, affected, change, assume_zero):
+def _replay_day(member, day, baseline, offer, model, config, reference, affected, change, assume_zero, boosted):
     base, unavailable = baseline
     issues = [unavailable] if unavailable else []
     depth = None
@@ -185,7 +191,12 @@ def _replay_day(member, day, baseline, offer, model, config, reference, affected
             elif base == 0:
                 issues.append("zero_baseline")
             elif base is not None:
-                predicted, reason = model.predict(base, depth)
+                if boosted is None:
+                    predicted, reason = model.predict(base, depth)
+                else:
+                    key = Campaign(*member.key, offer.day, (offer.end - offer.day).days + 1, depth)
+                    response, reason = boosted.predict(key)
+                    predicted = None if reason else base * (1 + response)
                 if reason:
                     issues.append(reason)
                 else:
@@ -217,7 +228,7 @@ def _complete_sum(values):
     return total
 
 
-def _replay(scenario, case, members, base, model, config, reference, post_days, timings):
+def _replay(scenario, case, members, base, model, config, reference, post_days, timings, boosted):
     offers, coverage, changes, warnings = _expand(scenario, case, members, post_days, timings)
     days = []
     for (pair, day), baseline in base.items():
@@ -225,7 +236,7 @@ def _replay(scenario, case, members, base, model, config, reference, post_days, 
         # A second simultaneous campaign can also affect a directly promoted series.
         affected = coverage[day] > (1 if offer else 0)
         days.append(_replay_day(members[pair], day, baseline, offer, model, config, reference,
-                                affected, changes.get((pair, day)), scenario.assume_zero_remaining))
+                                affected, changes.get((pair, day)), scenario.assume_zero_remaining, boosted))
     issues = Counter(issue for d in days for issue in d.issues)
     if any(d.adjustment_source == "assumed_zero" for d in days):
         warnings.add("zero_spillover_assumption")
@@ -249,7 +260,9 @@ def _aggregate(scenario, case, members, config, post_days, offers, coverage, day
                               volume_unit=config.volume_unit, with_plan=d.forecast,
                               without_plan=d.baseline) for d in days if coverage[d.day]]
         portfolio = PortfolioCase(as_of=case.as_of, post_days=post_days,
-                                  members=list(members.values()), offers=list(offers.values()),
+                                  members=list(members.values()),
+                                  offers=[Plan.model_validate(o.model_dump(exclude={"end"}) | {"day": day})
+                                          for (_, day), o in offers.items()],
                                   forecasts=pairs)
         by_role = compare_portfolio(portfolio).by_role
     return CalendarResult(
@@ -264,14 +277,18 @@ def _aggregate(scenario, case, members, config, post_days, offers, coverage, day
 
 def simulate_calendars(records, config: Config, case: SimulationCase, *, plans=None,
                        plan_config: Config | None = None, approved_reference: Reference | None = None,
-                       settings: DemandSettings | None = None) -> SimulationReport:
+                       settings: DemandSettings | None = None, response_method="linear") -> SimulationReport:
     """Simulate all alternatives from the same information through the end of as_of."""
     return _simulate(records, config, case, plans=plans, plan_config=plan_config,
-                     approved_reference=approved_reference, settings=settings)[0]
+                     approved_reference=approved_reference, settings=settings,
+                     response_method=response_method)[0]
 
 
-def _simulate(records, config, case, *, plans=None, plan_config=None, approved_reference=None, settings=None):
+def _simulate(records, config, case, *, plans=None, plan_config=None, approved_reference=None, settings=None,
+              response_method="linear"):
     """Also retain training evidence for the optional analyst report."""
+    if response_method not in ("linear", "catboost"):
+        raise ValueError("Choose the linear or catboost response method.")
     settings = settings or DemandSettings()
     if settings.history_before is not None or not case.as_of < case.start <= case.end:
         raise ValueError("use a single as_of date before the replay horizon")
@@ -293,7 +310,8 @@ def _simulate(records, config, case, *, plans=None, plan_config=None, approved_r
     _, archive = _plans(plans, plan_config, config)
     archive = {k: {d: p for d, p in dates.items() if d <= case.as_of}
                for k, dates in archive.items()}
-    weeks, model, packs, timings, counts = _fit(rows, archive, config, settings, approved_reference, case.as_of + DAY)
+    weeks, model, packs, timings, counts, boosted = _fit(
+        rows, archive, config, settings, approved_reference, case.as_of + DAY, response_method)
     base = {}
     for i in range((case.end - case.start).days + 1):
         day = case.start + i * DAY
@@ -309,7 +327,7 @@ def _simulate(records, config, case, *, plans=None, plan_config=None, approved_r
                 reason = "planned_pack_change"
             base[key, day] = (None if reason else value, reason)
     results = [_replay(c, case, members, base, model, config, approved_reference,
-                       settings.post_days, timings) for c in case.calendars]
+                       settings.post_days, timings, boosted) for c in case.calendars]
     with localcontext() as context:
         context.prec += 16
         ref = next(r.forecast for r in results if r.name == case.reference)
@@ -317,6 +335,7 @@ def _simulate(records, config, case, *, plans=None, plan_config=None, approved_r
             results = [r.model_copy(update={"vs_reference": r.forecast - ref})
                        if r.forecast is not None else r for r in results]
         report = SimulationReport(case=case, settings=settings, approved_reference=approved_reference,
+                                response_method=response_method,
                                 history_through=max(r.day for r in rows), training_rows=len(rows),
                                 response=model, baseline=_complete_sum(v for v, _ in base.values()), results=results)
         return report, weeks, counts, base

@@ -548,6 +548,15 @@
       "title": "Reference",
       "type": "string"
     },
+    "response_method": {
+      "default": "linear",
+      "enum": [
+        "linear",
+        "catboost"
+      ],
+      "title": "Response Method",
+      "type": "string"
+    },
     "reporting_coverage_checked": {
       "title": "Reporting Coverage Checked",
       "type": "boolean"

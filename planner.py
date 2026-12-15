@@ -70,10 +70,14 @@ def demo():
                   economics=(ROOT / "examples/economics.json").read_text(encoding="utf-8"))
 
 
-def volume_demo(category):
+def volume_demo(category, *, extended=False):
     from scripts.volume_example import category_mapping, volume_case
 
-    sales, plans, case = volume_case(category)
+    if extended:
+        from scripts.curve_example import curve_case
+        sales, plans, case = curve_case(category)
+    else:
+        sales, plans, case = volume_case(category)
     configs = ROOT / "configs"
     return Inputs(sales=_csv(sales), plans=_csv(plans), approve_list=True,
                   sales_mapping=(configs / f"{category}.yaml").read_text(encoding="utf-8"),
@@ -277,10 +281,15 @@ def main():
     mode.add_argument("--workbench", action="store_true", help="Run the separate analyst tools")
     mode.add_argument("--inputs", type=Path, action="append", help="Prepared folder. Repeat once per category")
     mode.add_argument("--volume-demo", action="store_true", help="Compare diaper and tissue volume forecasts")
+    mode.add_argument("--curve-demo", action="store_true", help="Compare CatBoost and linear discount response")
+    parser.add_argument("--response", choices=("linear", "catboost"),
+                        help="Use an experimental CatBoost response for prepared plans or the volume demo")
     parser.add_argument("--save-html", type=Path, help="Create a standalone business planner and exit")
     parser.add_argument("--combine-independent-offers", action="store_true",
                         help="Generate joint calendars from an approved independent menu in --inputs")
     args = parser.parse_args()
+    if args.response and not (args.inputs or args.volume_demo):
+        parser.error("--response requires --inputs or --volume-demo")
     if args.combine_independent_offers and not args.inputs:
         parser.error("--combine-independent-offers requires --inputs")
     handler = PlannerHandler
@@ -289,12 +298,14 @@ def main():
     if not args.workbench:
         from business_app import build_categories, build_workspace, business_handler, html_bytes, prepared
         try:
-            if args.volume_demo:
-                payload = build_categories([volume_demo(c) for c in ("diapers", "tissues")],
-                                           _prepare_run, illustrative=True)
+            if args.volume_demo or args.curve_demo:
+                datasets = [volume_demo(c, extended=args.curve_demo) for c in ("diapers", "tissues")]
+                payload = build_categories(datasets, _prepare_run, illustrative=True,
+                                           response_method="catboost" if args.curve_demo else (args.response or "linear"))
             elif args.inputs:
                 payload = build_categories([prepared(folder, Inputs) for folder in args.inputs],
-                                           _prepare_run, combine=args.combine_independent_offers)
+                                           _prepare_run, combine=args.combine_independent_offers,
+                                           response_method=args.response or "linear")
             else:
                 payload = build_workspace(demo(), _prepare_run, synthetic=True)
             page = html_bytes(payload)

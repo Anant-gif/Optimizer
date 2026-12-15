@@ -45,6 +45,8 @@ def demo_choices(case, terms, losses=False):
 def _limits(result, value):
     descriptions = {
         "unknown_spillover": "The impact on other sales is unknown.",
+        "insufficient_training_events": "Earlier campaigns do not support a discount response yet.",
+        "invalid_response": "The model could not produce a valid volume for this offer.",
         "unsupported_depth": "The discount is outside the range of earlier offers.",
         "unsupported_mechanic": "There is no estimate for this type of offer.",
     }
@@ -101,7 +103,8 @@ def business_options(sim, finance=None):
     values = {v.name: v for v in finance.results} if finance else {}
     terms = {(o.calendar, o.key, o.campaign_id): o for o in finance.case.offers} if finance else {}
     results = {r.name: r for r in sim.results}
-    if finance and (values.keys() != results.keys() or finance.reference != case.reference):
+    if finance and (values.keys() != results.keys() or finance.reference != case.reference
+                    or finance.response_method != sim.response_method):
         raise ValueError("Use economics from this simulation.")
     candidates = set(policy.candidates) if policy else set()
     options = []
@@ -135,8 +138,33 @@ def business_options(sim, finance=None):
         row["rank"] = ranks.setdefault(value, len(ranks)+1) if policy and value is not None else None
     return dict(start=case.start, end=case.end, as_of=case.as_of, category=case.category,
                 reference=case.reference, country=case.country, baseline=sim.baseline,
+                method=sim.response_method, training_events=sim.response.training_events,
                 currency=case.currency, unit=case.volume_unit, price_unit=case.price_unit,
                 members=[dict(retailer=m.retailer_id, sku=m.sku_id, pack=m.pack_content) for m in case.members],
                 financial=finance is not None, selection=bool(policy), budget=policy.budget if policy else None,
                 day_limit=policy.max_active_member_days if policy else None,
                 unchecked=sim.settings.min_reporting_stores is None, options=options)
+
+
+def discount_curves(boosted, linear):
+    """Only compare supplied alternatives differing in price for the same windows."""
+    if (boosted.case != linear.case or boosted.baseline != linear.baseline
+            or boosted.response_method != "catboost" or linear.response_method != "linear"):
+        raise ValueError("Use the same case and baseline for both response models.")
+    groups = {}
+    for cal, tree, line in zip(boosted.case.calendars, boosted.results, linear.results, strict=True):
+        if cal.name != tree.name or tree.name != line.name:
+            raise ValueError("Mismatched calendar order.")
+        if not cal.offers or tree.forecast is None or line.forecast is None or not boosted.baseline:
+            continue
+        depths = {d.depth for d in tree.days if d.campaign_id}
+        if len(depths) != 1 or None in depths:
+            continue
+        windows = tuple(sorted((o.retailer_id, o.sku_id, o.day, o.end, o.list_price, o.mechanic)
+                               for o in cal.offers))
+        adjustments = tuple(sorted((a.key, a.day, a.change) for a in cal.adjustments))
+        key = windows, adjustments, cal.assume_zero_remaining
+        groups.setdefault(key, []).append(dict(name=cal.name, depth=depths.pop()*100,
+                                                catboost=tree.vs_no_offers, linear=line.vs_no_offers))
+    return [sorted(points, key=lambda p: p["depth"]) for points in groups.values()
+            if len(points) >= 2 and len({p["depth"] for p in points}) == len(points)]
