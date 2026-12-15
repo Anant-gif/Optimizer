@@ -16,6 +16,16 @@ These values are synthetic. The demo compares one offer at a time across two ret
 
 For one offer with positive funded volume, the maximum break-even rate equals (incremental contribution + current funding expense) / funded volume. The fixed fee is already included. This holds volume, fees and other sales effects constant. The displayed ceiling rounds down to two decimals. For example the 10% offer has an illustrative ceiling of ₹0.76 per piece against an assumed ₹0.60. The budget may impose a tighter limit. A negative ceiling means even zero funding would leave a loss. Plans with incomplete terms, no offers or multiple offers have no single rate.
 
+## Review the proposed calendar
+
+Select **Review changes** for the highlighted row. The headline compares the highest-ranked eligible plan with no promotion. The review compares the selected row with the named reference, even if the reference is outside the filters or over budget. Check the selected status before acting. Differences use unrounded portfolio totals. A dash means a required estimate or term is missing.
+
+At ₹9,000 in **Shared budget**, the example reduces D1 from 15% to 10% at R1 and R2 and adds 10% on D2 at R1. Against the two 15% offers, this adds 375.38 pieces, ₹614.44 of spend and ₹327.98 of contribution. Losing 60 pieces per offer reduces the contribution advantage to ₹117.98. These are illustrative forecasts.
+
+**Download action list** gives one row per retailer, SKU and campaign, including both sets of terms. Retain campaign IDs when revising an offer. Changing an ID produces a removal and an addition. Keep means the offer terms match, even if the forecast changes. **Export CSV** includes whole-plan totals and differences for all rows in the current comparison. **Print brief** prints the action list when expanded and the comparison table and offer details when collapsed.
+
+For prepared calendars set the reference in simulation.json. The [producer handoff](PRODUCER_HANDOFF.md) gives a complete sample. The independent combination command uses no promotion as the reference. Supply complete calendars directly to review against an existing joint plan.
+
 ## Use prepared inputs
 
 Run `python planner.py --inputs FOLDER` or add `--save-html offers.html`. Keep private files in an authorized environment. The folder uses the sample filenames in the optional [analyst workbench](PREPARATION.md) (`python planner.py --workbench`). Choose **Import data** there to download sample inputs, run new scenarios, edit terms or inspect daily forecasts.

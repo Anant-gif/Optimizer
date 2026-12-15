@@ -9,7 +9,7 @@ const date=s=>new Date(s+"T12:00:00Z");
 const fmtDate=(s,weekday=false)=>date(s).toLocaleDateString("en-GB",{timeZone:"UTC",weekday:weekday?"short":undefined,day:"numeric",month:"short"});
 const span=o=>fmtDate(o.start,true)+(o.start===o.end?"":" – "+fmtDate(o.end,true));
 const units=()=>data.unit==="piece"?"pieces":data.unit;
-let shared=false;
+let shared=false,expanded=false;
 const views=()=>shared?workspace.shared:workspace.views;
 let data,selected,page,onlyEligible,displayed,best,budget,limit;
 const format=(v,money=false,signed=false)=>v==null?"—":Number(v).toLocaleString("en-US",{
@@ -27,6 +27,7 @@ function choices(id,items,label,initial,pretty=x=>x){
   target.value=workspace.synthetic&&!shared?initial:"";
 }
 function reset(){
+  expanded=false;
   $("impact").value="0";data=views()[0];
   $("modes").hidden=!workspace.shared;
   $("single").setAttribute("aria-pressed",String(!shared));
@@ -174,7 +175,7 @@ function paint(){
         row.querySelector("button").setAttribute("aria-pressed",String(row===tr));
       });
       detail();
-      if(innerWidth<=1100)$("detail").scrollIntoView({block:"start"});
+      if(innerWidth<=1100)$(expanded?"review":"detail").scrollIntoView({block:"start"});
     };
     body.append(tr);
   }
@@ -194,6 +195,7 @@ function line(name,value,total=false,negative=false){
   return div("line"+(total?" total":""),el("span","",name),el("b",negative?"minus":"",value));
 }
 function detail(){
+  review();
   const panel=$("detail"),r=selected;
   panel.replaceChildren();
   if(!r){panel.append(el("h2","","Offer details"),p("Choose a comparison to review sales and costs."));return}
@@ -241,29 +243,106 @@ function detail(){
   }
   if(Number(r.contribution)<0)panel.append(div("hint","This option earns less contribution than running no promotion."));
 }
+function planName(r){
+  if(!workspace.synthetic)return r.name;
+  return r.offers.length?titleOf(r)+" · "+subtitle(r):"No promotion";
+}
+function termsCell(o){
+  if(!o)return small("No offer");
+  const pricing=[o.discount==null?null:format(o.discount)+"% off",o.bonus?"Bonus pack":null,
+    o.price==null?null:cash(o.price)+" / "+data.price_unit].filter(Boolean);
+  const box=div("terms",b(pricing.join(" · ")||"Offer price unavailable"),
+    small(span(o)+(o.listing==null?"":" · List "+cash(o.listing))));
+  if(data.financial)box.append(small(cash(o.funding)+" / "+data.unit+" funding · "+cash(o.fee)+" fee"));
+  return box;
+}
+function review(){
+  const panel=$("review"),r=selected;
+  panel.hidden=!r;
+  panel.replaceChildren();
+  if(!r)return;
+  const ref=data.options.find(o=>o.name===data.reference),diff=r.review;
+  const toggle=el("button","",expanded?"Hide changes":"Review changes");
+  toggle.setAttribute("aria-expanded",String(expanded));
+  toggle.onclick=()=>{expanded=!expanded;review();$("review").querySelector("button").focus({preventScroll:true})};
+  const heading=div("",el("h2","","Compared with the reference plan"),p(planName(ref)));
+  panel.append(div("flex",heading,toggle));
+  const metric=(name,value,cls="")=>div("",small(name),el("b",cls,value));
+  const metrics=div("metrics",div("which",badge(r),p(planName(r))));
+  metrics.append(metric("Change in "+units(),format(diff.volume,false,true)));
+  if(data.financial)metrics.append(metric("Change in spend",cash(diff.spend,true)),
+    metric("Change in contribution",cash(diff.contribution,true),color(diff.contribution)));
+  else metrics.append(metric("Change in active days",format(diff.days,false,true)));
+  panel.append(metrics);
+  if(!expanded)return;
+  const rows=div("changes");
+  for(const item of diff.actions){
+    const o=item.proposed||item.prior;
+    rows.append(div("change",div("identity",el("span","pill "+item.action,item.action),
+      b(o.retailer+" / "+o.sku),small(workspace.synthetic?"":o.campaign)),
+      div("",small("Reference"),termsCell(item.prior)),div("",small("Selected"),termsCell(item.proposed))));
+  }
+  panel.append(rows);
+  if(!diff.actions.length)panel.append(p("Neither plan contains an offer."));
+  if(diff.volume==null||(data.financial&&diff.contribution==null))
+    panel.append(div("hint","A dash means this comparison lacks a complete forecast or the required terms."));
+  if(!workspace.synthetic){
+    const limitations=unique([...ref.limits,...r.limits]);
+    if(ref.assumed_zero||r.assumed_zero)limitations.push("Unspecified effects on other sales are assumed to be zero where declared.");
+    if(ref.adjustments||r.adjustments)limitations.push("At least one calendar includes supplied sales adjustments.");
+    if(limitations.length)panel.append(div("hint",limitations.join(" ")));
+  }
+  if(ref.name===r.name)panel.append(p("The selected plan is the reference. Select another row to compare it."));
+  const save=el("button","accent","Download action list");
+  save.onclick=()=>exportActions(ref,r);
+  save.disabled=!diff.actions.length;
+  panel.append(div("flex end",small("Reference status · "+rank(ref)+"  /  Differences use unrounded totals."),save));
+}
+function exportActions(ref,r){
+  const columns=["Start","End","List price","Offer price","Discount %","Bonus pack","Funding per unit","Fee","Spend"];
+  const offer=o=>o?[o.start,o.end,o.listing,o.price,decimal(o.discount),o.bonus,o.funding,o.fee,decimal(o.spend)]:columns.map(()=>"");
+  const rows=[["Reference plan","Reference status","Selected plan","Selected status","Action","Retailer","SKU","Campaign",
+    ...columns.map(k=>"Reference "+k),...columns.map(k=>"Selected "+k),"Currency","Price unit","Volume unit",
+    "Budget","Active day cap","Reference assumptions","Selected assumptions","Reference limitations",
+    "Selected limitations","As of","Country","Category","Source"]];
+  for(const {action,prior,proposed} of r.review.actions){
+    const o=proposed||prior;
+    rows.push([ref.name,rank(ref),r.name,rank(r),action,o.retailer,o.sku,o.campaign,...offer(prior),...offer(proposed),
+      data.currency,data.price_unit,data.unit,budget,limit,assumptionsFor(ref),assumptionsFor(r),
+      ref.limits.join(" "),r.limits.join(" "),data.as_of,data.country,data.category,$("source").textContent]);
+  }
+  download(rows,"promotion-actions");
+}
+const decimal=v=>v==null?"":Number(v).toFixed(2);
+const assumptionsFor=r=>workspace.synthetic?$("impact").selectedOptions[0].textContent:
+  [r.adjustments?"Supplied changes":"",r.assumed_zero?"Other effects set to zero":""].filter(Boolean).join(" / ");
 function exportCsv(){
   const fields=["Mode","Spend per offer","Plan","Status","Inspected","Retailer","Product","Start","End","List price","Offer price",
     "Discount %","Price unit","Funding per volume unit","Offer fee","Maximum break-even funding per unit",
     "Extra volume","Total volume","Spend","Extra contribution","Currency","Volume unit",
-    "Minimum budget","Budget","Active day cap","Other sales assumptions","Limitations","As of","Source"];
+    "Reference plan","Change in volume","Change in spend","Change in contribution","Minimum budget","Budget","Active day cap","Other sales assumptions","Limitations","As of","Source"];
+  const rows=[fields];
+
+  for(const r of displayed){
+    const join=(k,fmt=v=>v??"")=>r.offers.map(o=>fmt(o[k])).join(" | ");
+    rows.push([shared?"Shared budget":workspace.synthetic?"Single offer":"Prepared plans",join("spend",decimal),r.name,rank(r),r===selected?"Yes":"",join("retailer"),join("sku"),join("start"),join("end"),join("listing"),join("price"),
+      join("discount",decimal),data.price_unit,join("funding"),join("fee"),Number(r.funding_ceiling)<0?"Loss at zero":r.funding_ceiling,
+      decimal(r.lift),decimal(r.volume),decimal(r.spend),decimal(r.contribution),data.currency,data.unit,data.reference,decimal(r.review.volume),decimal(r.review.spend),decimal(r.review.contribution),
+      r.minimum_budget,budget,limit,
+      assumptionsFor(r),
+      r.limits.join(" "),data.as_of,$("source").textContent]);
+  }
+  download(rows,"promotion-options");
+}
+function download(rows,prefix){
   const clean=v=>{
     const s=String(v??"");
     const safe=/^\s*[=+@-]/.test(s)&&!/^[-+]?[0-9]+(\.[0-9]+)?$/.test(s)?"'"+s:s;
     return '"'+safe.replaceAll('"','""')+'"';
   };
-  const rows=[fields];
-  const decimal=v=>v==null?"":Number(v).toFixed(2);
-  for(const r of displayed){
-    const join=(k,fmt=v=>v??"")=>r.offers.map(o=>fmt(o[k])).join(" | ");
-    rows.push([shared?"Shared budget":workspace.synthetic?"Single offer":"Prepared plans",join("spend",decimal),r.name,rank(r),r===selected?"Yes":"",join("retailer"),join("sku"),join("start"),join("end"),join("listing"),join("price"),
-      join("discount",decimal),data.price_unit,join("funding"),join("fee"),Number(r.funding_ceiling)<0?"Loss at zero":r.funding_ceiling,
-      decimal(r.lift),decimal(r.volume),decimal(r.spend),decimal(r.contribution),data.currency,data.unit,r.minimum_budget,budget,limit,
-      workspace.synthetic?$("impact").selectedOptions[0].textContent:[r.adjustments?"Supplied changes":"",r.assumed_zero?"Other effects set to zero":""].filter(Boolean).join(" / "),
-      r.limits.join(" "),data.as_of,$("source").textContent]);
-  }
   const blob=new Blob(["\ufeff"+rows.map(row=>row.map(clean).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
   const a=el("a",""),url=URL.createObjectURL(blob);
-  a.href=url;a.download="promotion-options-"+data.as_of+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  a.href=url;a.download=prefix+"-"+data.as_of+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 for(const key of ["retailer","product","start","duration","impact","budget","limit"])$(key).oninput=refresh;
 $("single").onclick=()=>{shared=false;reset()};

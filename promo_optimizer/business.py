@@ -4,6 +4,7 @@ from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, localcontext
 from itertools import product
 
 from .economics import EconomicsCase
+from .review import offer_actions
 from .simulation import SimulationCase
 
 CENT = Decimal("0.01")
@@ -64,7 +65,8 @@ def _option(calendar, result, value, ordinary, terms):
         key = ((o.retailer_id, o.sku_id), o.campaign_id)
         term = terms.get((calendar.name, *key))
         depth = depths.get(key)
-        windows.append(dict(retailer=o.retailer_id, sku=o.sku_id, start=o.day, end=o.end,
+        windows.append(dict(retailer=o.retailer_id, sku=o.sku_id, campaign=o.campaign_id,
+                            bonus=o.bonus_pack_flag, start=o.day, end=o.end,
                             duration=(o.end-o.day).days+1, listing=o.list_price, price=o.company_promo_price,
                             discount=depth*100 if depth is not None else None,
                             funding=term.funding_per_unit if term else None, fee=term.fixed_fee if term else None))
@@ -110,6 +112,19 @@ def business_options(sim, finance=None):
                           finance.no_offers if finance else None, terms)
             row["candidate"] = calendar.name in candidates
             options.append(row)
+    reference = next(row for row in options if row["name"] == case.reference)
+    # Use the full-portfolio comparisons calculated by the simulator and Finance.
+    with localcontext() as ctx:
+        ctx.prec = max(ctx.prec, 60)
+        for row in options:
+            name = row["name"]
+            spend = None
+            if row["spend"] is not None and reference["spend"] is not None:
+                spend = row["spend"] - reference["spend"]
+            row["review"] = dict(volume=results[name].vs_reference, spend=spend,
+                                 contribution=values[name].vs_reference if finance else None,
+                                 days=row["days"] - reference["days"],
+                                 actions=offer_actions(reference, row))
     if policy:
         options.sort(key=lambda r: (r["contribution"] is not None, r["contribution"] or 0), reverse=True)
     ranks = {}
@@ -117,6 +132,7 @@ def business_options(sim, finance=None):
         value = row["contribution"]
         row["rank"] = ranks.setdefault(value, len(ranks)+1) if policy and value is not None else None
     return dict(start=case.start, end=case.end, as_of=case.as_of, category=case.category,
+                reference=case.reference, country=case.country,
                 currency=case.currency, unit=case.volume_unit, price_unit=case.price_unit,
                 members=[dict(retailer=m.retailer_id, sku=m.sku_id, pack=m.pack_content) for m in case.members],
                 financial=finance is not None, selection=bool(policy), budget=policy.budget if policy else None,

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from promo_optimizer import EconomicsCase, evaluate_economics, simulate_calendars
-from promo_optimizer.allocation import combine_offers, weekend_demo
+from promo_optimizer.allocation import combine_offers, weekend_review
 from promo_optimizer.business import business_options, demo_choices
 
 WEB = Path(__file__).resolve().parent / "web"
@@ -47,7 +47,7 @@ def build_workspace(data, prepare, synthetic=False, *, combine=False):
     if synthetic:
         shared = []
         for losses in (False, True):
-            joint, prices = weekend_demo(case, terms, losses=losses)
+            joint, prices = weekend_review(case, terms, losses=losses)
             sim = simulate_calendars(sales, cfg, joint, **options)
             shared.append(business_options(sim, evaluate_economics(sim, prices)))
         workspace["shared"] = shared

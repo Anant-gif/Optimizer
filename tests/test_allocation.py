@@ -56,6 +56,14 @@ class SharedBudgetTests(unittest.TestCase):
         self.assertEqual(round(plan["contribution"], 2), Decimal("1054.15"))
         self.assertEqual(round(plan["lift"], 2), Decimal("2423.87"))
 
+    def test_review_uses_same_reference_under_stress(self):
+        for view, volume, net in [(self.normal, "375.38", "327.98"), (self.stress, "315.38", "117.98")]:
+            self.assertEqual(view["reference"], self.best(view, 8000)["name"])
+            delta = self.best(view, 9000)["review"]
+            self.assertEqual(round(delta["volume"], 2), Decimal(volume))
+            self.assertEqual(round(delta["contribution"], 2), Decimal(net))
+            self.assertEqual(round(delta["spend"], 2), Decimal("614.44"))
+
     def test_menu_guards(self):
         with self.assertRaisesRegex(ValueError, "independent"):
             combine_offers(self.case, self.terms, assume_independent=False)

@@ -75,3 +75,38 @@ aside .price{font-size:16px}.lines,.line,.line.total{padding:3px 0;margin:0}.lin
 .slot.active{background:#e5f6ee;color:var(--green)}
 .slot b{display:block;font-size:19px;margin:4px 0}
 @media print{#modes,#allocation button{display:none}.mix{grid-template-columns:repeat(4,minmax(0,1fr))}.slot{padding:5px}}
+
+#review{margin:0 0 17px;overflow-wrap:anywhere}
+#review h2{font-size:17px}
+#review .flex>div{flex:1;min-width:200px}
+#review .flex>button:not(.accent){color:var(--green)}
+.metrics{display:flex;gap:18px;align-items:center;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.metrics>div{flex:1;min-width:0}
+.metrics .which{flex:1.7}
+.metrics b{font-size:20px;display:block}
+.metrics .pill{padding:2px 9px}
+.change{display:grid;grid-template-columns:1fr 1.35fr 1.35fr;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.changes{margin-top:14px}
+.change small,.change b{display:block}
+.change .identity b,.change .terms b{margin:4px 0 2px}
+.Add{color:#106149;background:#ddf5e8}.Change{color:#69460a;background:#fff1d5}
+.Remove{color:#9e341a;background:#ffebe4}.Keep{background:#edf2f1}
+#review .end{padding-top:12px;border-top:1px solid var(--line)}
+@media screen and (max-width:750px){
+ .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .metrics b{font-size:16px}
+ .metrics .which{grid-column:1/-1}
+ .change{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .change .identity{display:flex;align-items:center;gap:9px;grid-column:1/-1;flex-wrap:wrap}
+ .change .terms b{font-size:13px}
+}
+@media print{
+ #review button,#review:not(:has(.changes)){display:none}
+ #review{break-inside:auto;margin-bottom:8px}
+ #review .metrics{margin-top:6px;padding-top:4px}
+ #review .metrics b{font-size:15px}
+ #review small,#review p{font-size:11px}
+ #review .change{padding:6px 0;break-inside:avoid}
+ #review:has(.changes)~.columns{display:none}
+ #review:has(.changes) .end{padding:4px 0}
+}

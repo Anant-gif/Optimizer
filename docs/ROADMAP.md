@@ -44,6 +44,10 @@ Version 0.13.0 makes the [business planner](BUSINESS_PLANNER.md) the default. Co
 
 Version 0.14.0 adds bounded independent offer combinations, shared spending and day caps, a weekend sales sensitivity and an [executive walkthrough](demo/README.md). The pilot compares 256 joint calendars. Synthetic terms and loss assumptions require commercial review.
 
-Next review a set of candidate calendars with approved commercial terms and budget rules. Confirm unit funding, fees and discount bases against an authorized example before relying on financial recommendations. Keep forecast evaluation in the analytical workflow.
+## M9 · Reference plan review and producer handoff
+
+Version 0.15.0 compares each selected calendar with a named reference, summarizes volume, spend and contribution changes, and exports actions by retailer, SKU and campaign. The [producer handoff](PRODUCER_HANDOFF.md) includes a runnable synthetic import with historical sales and archived offers ending at the decision cutoff.
+
+Next reconcile an authorized pilot with the producer and Finance. Check one archived offer against sales, pack conversions and coverage. Compare one reference and one alternative against an independently costed plan. Confirm unit funding, fees and discount bases against an authorized example before relying on financial recommendations. Keep forecast evaluation in the analytical workflow.
 
 Market-share optimization stays in the backlog.

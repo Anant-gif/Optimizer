@@ -19,6 +19,8 @@
 | Business planner | Precompute financial comparisons in Python and serve the business view by default | Keep preparation separate. Show a maximum funding rate only when a single offer has known positive funded volume. |
 | Analyst tools | Preserve uncertain mappings in drafts and preview historical support separately | Never infer treatment from a calculated discount or coverage from selling stores. Count local samples from the same training fit. |
 | M8 shared budget | Combine one option per retailer and SKU only for an explicitly independent menu | Replay complete calendars and charge funding and fees once. Use prepared joint cases when effects interact. |
+| M9 plan review | Compare the selected alternative with the explicit reference, including when it falls outside filters or the budget | Preserve the no-promotion benchmark for the headline and the commercial reference for proposed changes. Match by retailer, SKU and campaign ID. |
+| Pilot handoff | Prepare company-specific transformations upstream, with header mappings in YAML | A producer or the existing reporting process can provide two extracts. Keep candidate calendars and commercial terms separate. Ownership and actual column names remain open. |
 | Deferred by owner | Market-share optimization | Retain country objectives. No share denominator or market model is required for discovery. |
 
 The examples use DEMO, INR, packs, diaper pieces and tissue kilograms for illustration. No real mapping or causal estimate has been verified.

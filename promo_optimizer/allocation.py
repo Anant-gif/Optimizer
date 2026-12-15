@@ -85,3 +85,11 @@ def weekend_demo(case, terms, *, losses=False):
             calendars.append(calendar.model_copy(update={"adjustments": adjustments}))
         joint = joint.model_copy(update={"calendars": calendars})
     return joint, finance
+
+
+def weekend_review(case, terms, *, losses=False):
+    """Use both 15% D1 offers as the reference for the synthetic executive review."""
+    joint, prices = weekend_demo(case, terms, losses=losses)
+    reference = next(c.name for c in joint.calendars if len(c.offers) == 2 and all(
+        o.sku_id == "D1" and o.company_promo_price * 100 == o.list_price * 85 for o in c.offers))
+    return joint.model_copy(update={"reference": reference}), prices
