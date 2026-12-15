@@ -2,6 +2,14 @@
 
 Run `python planner.py` from the extracted project after [installation](../README.md#launch-the-planner). Open the local address it prints. To use the planner offline, run `python planner.py --save-html offers.html` with a new filename and open the file in a browser with JavaScript enabled.
 
+## Phone and file previews
+
+Open the web link in Safari or Chrome. On small screens the initial results appear above the filters. Choose **Shared budget** in the single-offer demo, then try a suggested budget or type an amount. The recommendation updates as you change the budget. The local address on a computer is only available on that computer.
+
+If you see **Read-only preview**, the file viewer may have disabled scripts or the planner could not finish loading. The saved results remain visible. Expand **Compare other plans** to inspect alternatives where supported. Use the original web link in a browser to edit limits, switch scenarios or export CSV.
+
+The preview covers the first scenario at its initial settings, with up to six plans per case. The single-offer example also includes the shared budget. Each country and category has its own results. An unconfirmed budget or incomplete estimates leave the decision open. Treat downloaded files as confidential whenever they contain company information.
+
 ## Country objectives and category budgets
 
 Run `python planner.py --country-demo --save-html countries.html` and open the saved file. The two synthetic countries share identical sales history, prices and commercial terms. Their diaper budgets are both ₹9,000.

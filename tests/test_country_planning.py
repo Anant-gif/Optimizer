@@ -3,7 +3,7 @@ import unittest
 from decimal import Decimal
 
 import planner
-from business_app import build_categories
+from business_app import build_categories, html_bytes
 from promo_optimizer import EconomicsCase, evaluate_economics, simulate_calendars
 from promo_optimizer.business import business_options
 from scripts.country_example import country_cases
@@ -29,6 +29,15 @@ class CountryTests(unittest.TestCase):
 
     def evaluate(self):
         return evaluate_economics(self.sim, EconomicsCase.model_validate(self.terms))
+
+    def test_preview_shows_both_countries_and_preserves_unconfirmed_budget(self):
+        preview = html_bytes(self.bundle).decode().split("<main ", 1)[0]
+        self.assertEqual(preview.count("Budget unconfirmed"), 1)
+        self.assertEqual(preview.count("Best fit"), 3)
+        self.assertIn("Demo A · Tissues", preview)
+        self.assertIn("Demo B · Diapers", preview)
+        self.assertIn("Extra kg", preview)
+        self.assertIn("Extra pieces", preview)
 
     def test_country_goals_and_category_caps(self):
         countries = self.bundle["countries"]

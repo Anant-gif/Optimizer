@@ -33,7 +33,7 @@ function choices(id,items,label,initial,pretty=x=>x){
   const target=$(id);
   target.replaceChildren(new Option(label,""));
   items.forEach(v=>target.add(new Option(pretty(v),v)));
-  target.value=workspace.synthetic&&!shared?initial:"";
+  target.value=initial||"";
 }
 function reset(){
   expanded=false;
@@ -47,13 +47,14 @@ function reset(){
   $("budget").closest(".filters").classList.toggle("joint",shared);
   $("impact").options[1].textContent=shared?"Lose 60 pieces per offer":"Assume lost sales";
   const windows=data.options.flatMap(r=>r.offers);
-  choices("retailer",unique(windows.map(o=>o.retailer)).sort(),"All retailers","R1");
-  choices("product",unique(windows.map(o=>o.sku)).sort(),"All products","D1",sku=>{
+  const defaults=shared?{}:(workspace.defaults||{});
+  choices("retailer",unique(windows.map(o=>o.retailer)).sort(),"All retailers",defaults.retailer);
+  choices("product",unique(windows.map(o=>o.sku)).sort(),"All products",defaults.sku,sku=>{
     const sizes=unique(data.members.filter(m=>m.sku===sku).map(m=>m.pack));
     return sizes.length===1&&sizes[0]!=null&&data.price_unit==="pack"?sku+" · "+sizes[0]+" "+units():sku;
   });
-  choices("start",unique(windows.map(o=>o.start)).sort(),"Any date","2026-04-17",v=>fmtDate(v,true));
-  choices("duration",unique(windows.map(o=>o.duration)).sort((a,b)=>a-b),"Any duration","3",v=>v+(v===1?" day":" days"));
+  choices("start",unique(windows.map(o=>o.start)).sort(),"Any date",defaults.start,v=>fmtDate(v,true));
+  choices("duration",unique(windows.map(o=>o.duration)).sort((a,b)=>a-b),"Any duration",defaults.duration,v=>v+(v===1?" day":" days"));
   $("budget").value=data.budget??"";$("limit").value=data.day_limit??"";
   $("budgetTitle").textContent=(shared?"Shared budget":categories?data.category[0].toUpperCase()+data.category.slice(1)+" budget":"Budget")+" ("+data.currency+")";
   $("policy").hidden=!data.selection;
@@ -239,7 +240,7 @@ function responseCurve(){
   const plot=div("plot"),values=points.flatMap(p=>[Number(p.catboost),Number(p.linear)]);
   const low=Math.min(0,...values),high=Math.max(0,...values);
   const y=v=>92-80*(Number(v)-low)/(high-low||1);
-  const first=Number(points[0].depth),range=Number(points.at(-1).depth)-first;
+  const first=Number(points[0].depth),range=Number(points[points.length-1].depth)-first;
   if(range<=0)return;
   const x=p=>100*(Number(p.depth)-first)/range;
   const svg=(tag,attrs)=>{
@@ -440,7 +441,7 @@ function download(rows,prefix){
   const clean=v=>{
     const s=String(v??"");
     const safe=/^\s*[=+@-]/.test(s)&&!/^[-+]?[0-9]+(\.[0-9]+)?$/.test(s)?"'"+s:s;
-    return '"'+safe.replaceAll('"','""')+'"';
+    return '"'+safe.replace(/"/g,'""')+'"';
   };
   const blob=new Blob(["\ufeff"+rows.map(row=>row.map(clean).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
   const a=el("a",""),url=URL.createObjectURL(blob);
@@ -499,7 +500,8 @@ function tryBudget(row){
   $("budget").value=row.minimum_budget;
   refresh();
   $("budget").focus({preventScroll:true});
-  $("budget").closest(".filters").scrollIntoView({block:"nearest"});
+  const target=innerWidth<=650?$("summary"):$("budget").closest(".filters");
+  target.scrollIntoView({block:"nearest"});
 }
 function budgetComparison(matched){
   const steps=data.selection?budgetSteps(matched,limit):[];
@@ -571,3 +573,8 @@ function exportBudgets(steps,current){
 $("compareBudgets").onclick=()=>showBudgets($("budgetPanel").hidden);
 categoryButtons();
 reset();
+// Keep the populated preview visible unless the full initial render succeeds.
+document.querySelector("main").hidden=false;
+$("tools").hidden=false;
+$("snapshot").hidden=true;
+if(data.curves)responseCurve();

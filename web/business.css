@@ -197,3 +197,41 @@ aside .price{font-size:16px}.lines,.line,.line.total{padding:3px 0;margin:0}.lin
  #steps td button{padding:0;min-height:auto;border:0}
  #budgetHead,#budgetFoot{padding:8px 12px}
 }
+
+/* The first view remains readable in mail and file viewers without scripting. */
+#snapshot{max-width:900px;margin:24px auto;overflow-wrap:anywhere}
+#snapshot .pill{background:#def7ee;color:var(--green)}
+#snapshot h1{margin-top:10px}
+.snapGrid{display:grid;gap:16px;margin:18px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.snapGrid .card{align-self:start}
+.snapHead,.snapRow,.snapGrid summary{padding:16px}
+.snapHead p,.snapGrid summary,#snapshot>p{font-size:13px}
+.snapMain{background:#143d38;color:white;padding-top:14px}
+.snapMain strong{display:block;color:#b4f0cc;padding:0 16px;font-size:12px}
+.snapMain .snapRow{padding-top:6px}
+.snapMain small,.snapMain dt{color:#c5ddd6}
+.snapRow dl{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 4px}
+.snapRow dl div{flex:1 1 110px}
+.snapRow dt{font-size:12px}
+.snapRow dd{margin:2px 0 0;font-size:19px;font-weight:700}
+.snapGrid summary{cursor:pointer;color:var(--green);font-weight:600}
+.snapGrid details .snapRow{border-top:1px solid var(--line)}
+@media screen and (max-width:650px){
+ main.wrap{display:flex;flex-direction:column}
+ main.wrap>*{min-width:0}
+ .title{order:-3}
+ #modes{order:-2;margin-bottom:0}
+ #summary{order:-1}
+ .filters{margin-bottom:12px}
+ header>.wrap{padding:10px 0;gap:8px}
+ .filters select,.filters input,#country,#impact{font-size:16px;min-height:44px}
+ .filters.joint{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #impactBox{width:100%;flex-wrap:nowrap}
+ #impact{max-width:69%}
+ #modes{width:100%;gap:3px}
+ #modes button,#categories button{flex:1;min-height:40px;padding:6px}
+ #reset{min-height:36px}
+ .stat b{font-size:clamp(14px,4.2vw,18px)}
+ #summary .stat small{display:block;min-height:32px}
+ #steps td button,.tools button,#trial button,#compareBudgets{min-height:40px}
+}

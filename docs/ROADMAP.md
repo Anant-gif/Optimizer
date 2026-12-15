@@ -70,6 +70,10 @@ Version 0.21.0 consumes one daily series with sales, promotions and features. Th
 
 Version 0.22.0 adds [budget comparisons](BUSINESS_PLANNER.md#compare-budgets), an export and the next affordable improvement under the selected objective. The planner uses the existing calendar forecasts and commercial terms. Synthetic tests compare the thresholds with complete enumeration. Actual limits, eligible spend and country objectives remain open.
 
+## M17 · Mobile planner
+
+Version 0.23.0 shows prepared results in [phone and file previews](BUSINESS_PLANNER.md#phone-and-file-previews) even when scripts cannot run. Interactive controls appear after startup. Tests cover touch interactions and restricted previews in Chromium mobile emulation. Physical devices and individual attachment viewers still need field verification.
+
 ### Remaining work
 
 1. Once an authorized sample arrives, compare the combined columns and their timing with the model's existing checks. Agree on a minimal producer contract and fill any validation gaps. Reconcile one completed offer in each producer series using the confirmed dates and prices. Verify units, store coverage, offer revisions, company price basis and which information was known at booking.

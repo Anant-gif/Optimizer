@@ -1,4 +1,4 @@
-# Promo Optimizer | 0.22.0
+# Promo Optimizer | 0.23.0
 
 Compare promotion calendars by expected volume, spend and manufacturer contribution. Choose a country and category, compare discounts and print the decision or export a retailer and SKU action list.
 
@@ -16,6 +16,10 @@ python planner.py --country-demo
 Open [the local planner](http://127.0.0.1:8765/). The synthetic countries use the same sales histories. One maximizes volume and the other maximizes contribution. The diaper and tissue budgets remain separate. A blank budget leaves selection open. Add `--save-html countries.html` to create an offline page instead of starting the server.
 
 Choose **Compare budgets** to see the smallest spending limit that improves the current objective. Try a threshold or download the scenarios. For a [shared budget example](docs/BUSINESS_PLANNER.md#compare-budgets), run `python planner.py` and select **Shared budget**.
+
+## On a phone
+
+Open the hosted planner link in Safari or Chrome to use the controls. Some file viewers block scripts. In that case a saved HTML file shows a [read-only preview](docs/BUSINESS_PLANNER.md#phone-and-file-previews) with the initial forecasts and alternative plans.
 
 ## Use producer data
 

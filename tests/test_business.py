@@ -111,6 +111,31 @@ class BusinessPlannerTests(unittest.TestCase):
         self.assertIsNone(row["funding_ceiling"])
         self.assertTrue(row["limits"])
 
+    def test_snapshot_before_javascript(self):
+        html = html_bytes(self.workspace).decode()
+        preview, rest = html.split("<main ", 1)
+        self.assertTrue(rest.startswith('class="wrap" hidden>'))
+        self.assertIn("Read-only preview", preview)
+        self.assertIn("Single offer", preview)
+        self.assertIn("Shared budget", preview)
+        self.assertIn("+519.70", preview)
+        self.assertIn("+1,416.16", preview)
+        self.assertIn("Minimum budget INR 3,283.83", preview)
+        self.assertNotIn("<script", preview)
+        self.assertNotIn("<select", preview)
+
+    def test_snapshot_withholds_selection_and_escapes_text(self):
+        unsafe = "<img src=x onerror=alert(1)>/*DATA*/"
+        row = dict(self.default_options(self.normal)[0], name=unsafe, rank=None)
+        for updates, status in [({}, "Incomplete estimates"), ({"budget": None}, "Budget unconfirmed"),
+                                ({"selection": False}, "Plan comparison")]:
+            view = dict(self.normal, options=[row], **updates)
+            preview = html_bytes(dict(views=[view], synthetic=False)).decode().split("<main ", 1)[0]
+            self.assertIn(status, preview)
+            self.assertNotIn("Best fit", preview)
+            self.assertIn("&lt;img src=x onerror=alert(1)&gt;/*DATA*/", preview)
+            self.assertNotIn("<img", preview)
+
     def test_html_has_no_history_or_analyst_controls(self):
         page = html_bytes(self.workspace).decode()
         for token in ["sellout.yaml", "sales_mapping", "Map columns", "Readiness",

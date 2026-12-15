@@ -5,6 +5,7 @@ import json
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
+from planner_snapshot import snapshot
 from promo_optimizer import EconomicsCase, evaluate_economics, simulate_calendars
 from promo_optimizer.allocation import combine_offers, weekend_review
 from promo_optimizer.business import business_options, demo_choices, discount_curves
@@ -31,6 +32,7 @@ def build_workspace(data, *, synthetic=False, combine=False, response_method="li
         views.append(view)
     workspace = dict(synthetic=synthetic, views=views)
     if synthetic:
+        workspace["defaults"] = dict(retailer="R1", sku="D1", start="2026-04-17", duration="3")
         shared = []
         for losses in (False, True):
             joint, prices = weekend_review(case, terms, losses=losses)
@@ -67,8 +69,10 @@ def html_bytes(workspace):
         return (WEB / name).read_text(encoding="utf-8")
     payload = json.dumps(workspace, default=str, ensure_ascii=True, separators=(",", ":"))
     payload = payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
-    return (text("business.html").replace("/*STYLES*/", text("business.css"))
-            .replace("/*CODE*/", text("budget.js") + "\n" + text("business.js")).replace("/*DATA*/", payload)).encode()
+    template = text("business.html").replace("/*STYLES*/", text("business.css"))
+    before, after = template.split("<!--SNAPSHOT-->")
+    after = after.replace("/*CODE*/", text("budget.js") + "\n" + text("business.js"))
+    return (before + snapshot(workspace) + after.replace("/*DATA*/", payload)).encode()
 
 
 def business_handler(page):

@@ -10,9 +10,10 @@
 <body>
 <header><div class="wrap flex">
   <div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#173D39"/><path d="M7 26l5-11h5l-5 11zM15 26l8-17h5l-8 17z" fill="#B5EFCB"/><path d="M23 26l4-8h5l-4 8Z" fill="white"/></svg>Promo Optimizer</div>
-  <div class="flex tools"><span id="source" class="pill"></span><button id="print">Print brief</button><button id="export" class="accent">↓ &nbsp; Export CSV</button></div>
+  <div id="tools" class="flex tools" hidden><span id="source" class="pill"></span><button id="print">Print brief</button><button id="export" class="accent">↓ &nbsp; Export CSV</button></div>
 </div></header>
-<main class="wrap">
+<div id="snapshot" class="wrap"><!--SNAPSHOT--></div>
+<main class="wrap" hidden>
   <div class="flex title"><div><h1>Promotion planner</h1><p id="scope"></p></div>
     <label id="countryLabel" hidden>Country<select id="country"></select></label>
     <div class="switch" id="categories" role="group" aria-label="Product category" hidden></div>
@@ -24,8 +25,8 @@
     <label>Product<select id="product"></select></label>
     <label>Start date<select id="start"></select></label>
     <label>Duration<select id="duration"></select></label>
-    <label id="budgetLabel"><span id="budgetTitle">Budget</span><input id="budget" type="number" step="0.01" min="0" placeholder="Unknown"></label>
-    <label id="limitLabel">Promo day cap<input id="limit" type="number" step="1" min="0" placeholder="No limit"></label>
+    <label id="budgetLabel"><span id="budgetTitle">Budget</span><input id="budget" inputmode="decimal" type="number" step="0.01" min="0" placeholder="Unknown"></label>
+    <label id="limitLabel">Promo day cap<input id="limit" inputmode="numeric" type="number" step="1" min="0" placeholder="No limit"></label>
     <button id="reset">Reset</button>
   </section>
   <div id="policy" class="flex" hidden><strong id="objective"></strong><span id="budgetState"></span></div>
@@ -64,7 +65,6 @@
   <section id="assumptions"></section>
   <footer class="flex"><span>Promo Optimizer · Business planner</span><span id="date"></span></footer>
 </main>
-<noscript>Enable JavaScript to compare offers.</noscript>
 <script id="prepared" type="application/json">/*DATA*/</script>
 <script id="planner-code">/*CODE*/</script>
 </body></html>
