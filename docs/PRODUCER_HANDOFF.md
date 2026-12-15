@@ -2,6 +2,8 @@
 
 Please prepare two UTF-8 CSV files using the existing reporting pipeline. Start with one country, currency and category, two retailers and two SKUs. Use the sample headers. Supply several months of history including ordinary weeks and completed promotions at different discounts, ending at the agreed planning cutoff. Keep company data in the authorized work environment.
 
+For both categories in one run, follow the [historical pilot guide](HISTORICAL_PILOT.md). The analyst handles dashboard reconciliation and list-price approval separately from the daily exports.
+
 ## First check with one completed offer
 
 For the first check, one retailer and SKU are enough. Pick a completed straight discount with a reliable company campaign ID, no bonus and stable pack size. Include the preceding 56 calendar days and at least the following day to check boundaries. Keep actual missing days missing. Supply the independent dashboard totals for the same retailer, SKU and active dates in this order — quantity, amount and physical volume.

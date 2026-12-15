@@ -62,6 +62,10 @@ Version 0.17.0 adds [CatBoost and linear model comparisons](MODEL_COMPARISON.md)
 
 Version 0.18.0 adds a [country planner](BUSINESS_PLANNER.md#country-objectives-and-category-budgets). The owner confirmed producer availability for both histories. The planner keeps category budgets separate and supports a volume or contribution objective per country. The demo includes an unknown cap. No company budgets, objective assignments or campaign records have been supplied here.
 
+## M13 · Historical validation runner
+
+Version 0.19.0 adds a [local pilot](HISTORICAL_PILOT.md) for the two producer histories. The default run checks the sample, boundaries, physical units and archive. The optional benchmark reuses the expanding-quarter models independently for each reconciled category. The synthetic run is reproducible. The producer exports and independent dashboard checks are still outstanding here.
+
 ### Remaining work
 
 1. Reconcile one completed offer in each producer series using the confirmed dates and prices. Verify units, store coverage, offer revisions, company price basis and which information was known at booking.

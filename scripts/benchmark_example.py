@@ -8,7 +8,7 @@ import planner
 from promo_optimizer.benchmark import benchmark_records, summary
 
 
-def write_scorecard(stream, results):
+def write_scorecard(stream, results, *, source="Synthetic"):
     writer = csv.writer(stream)
     writer.writerow(["Source", "Category", "Unit", "Start", "End", "Training events",
                      "Observed events", "Scored events", "Exclusion reasons", "Unmatched plan days",
@@ -17,7 +17,7 @@ def write_scorecard(stream, results):
         for quarter in report["quarters"]:
             reasons = ", ".join(f"{reason} ({n})" for reason, n in quarter["excluded_reasons"].items())
             for model, score in quarter["scores"].items():
-                writer.writerow(["Synthetic", name, report["unit"], quarter["start"], quarter["end"],
+                writer.writerow([source, name, report["unit"], quarter["start"], quarter["end"],
                                  quarter["training_events"], quarter["observed_events"], score["count"],
                                  reasons, quarter["unmatched_plan_days"], model,
                                  *[round(score[k], 3) if score[k] is not None else None for k in ("bias", "mae")],

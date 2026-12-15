@@ -29,6 +29,7 @@
 | M12 owner guidance | Objectives vary by country. Keep diaper and tissue budgets separate. | Confirm each country’s goal, budget availability and allocation rules. Do not borrow unused budget or infer the cap from historical spend. |
 | M12 pilot | Support volume and manufacturer contribution as alternative objectives | Volume selection needs complete forecast spend. Missing receipts or costs withhold contribution. No country has been assigned a real objective. |
 | M12 data | Producer can supply both historical series | Reconcile the authorized records before reporting accuracy or business results. |
+| M13 pilot | Keep historical reconciliation independent of finance and future calendars | The default run checks both producer histories without model training. An explicit benchmark request compares eligible categories independently after sample reconciliation and price approval. |
 | Deferred by owner | Market-share optimization | Retain country objectives. No share denominator or market model is required for discovery. |
 
 The examples use DEMO, INR, packs, diaper pieces and tissue kilograms for illustration. No real mapping or causal estimate has been verified.

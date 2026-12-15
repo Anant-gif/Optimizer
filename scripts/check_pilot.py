@@ -13,14 +13,19 @@ from promo_optimizer.profiling import _active
 from promo_optimizer.validation import _csv_records, _validated_sellout
 
 
-def _archive(folder, cfg, pair, campaign, active):
+def load_archive(folder, cfg):
     path, mapping = folder / "plans.csv", folder / "plan.yaml"
     if not path.exists() and not mapping.exists():
-        return ["Archive unavailable. Execution can be reviewed but the original decision cannot be checked."]
+        return None, None
     if not path.is_file() or not mapping.is_file():
         raise ValueError("Provide both plans.csv and plan.yaml, or omit both.")
     plan_cfg = load_config(mapping)
-    _, plans = _plans(_csv_records(path, plan_cfg), plan_cfg, cfg)
+    return _plans(_csv_records(path, plan_cfg), plan_cfg, cfg)
+
+
+def archive_check(plans, pair, campaign, active):
+    if plans is None:
+        return "unavailable", ["Archive unavailable. Execution can be reviewed but the original decision cannot be checked."]
     plan = plans.get(pair, {})
     planned = {d for d, p in plan.items() if p.campaign_id == campaign}
     actual = {r.day for r in active}
@@ -43,20 +48,27 @@ def _archive(folder, cfg, pair, campaign, active):
         quarter = first.replace(month=1 + 3 * ((first.month - 1) // 3), day=1)
         if any(plan[d].decision_date >= quarter for d in planned):
             lines.append("Decision recorded on or after the quarterly cutoff.")
+    status = "review" if lines else "match"
     if not lines:
         lines.append("Archive matches dates, ID, mechanic and prices. Decisions predate the quarter.")
     if planned:
         latest = max(plan[d].decision_date for d in planned)
         lines.append(f"Latest archived decision for this campaign | {latest}")
-    return lines
+    return status, lines
 
 
 def _number(value):
     return "unavailable" if value is None else f"{value:,.2f}"
 
 
+def sales_totals(active):
+    with localcontext() as ctx:
+        ctx.prec = max(60, ctx.prec)
+        return [sum(getattr(r, key) for r in active) for key in ("sold_quantity", "sales_amount", "volume")]
+
+
 def _totals(active, cfg, dashboard):
-    totals = [sum(getattr(r, key) for r in active) for key in ("sold_quantity", "sales_amount", "volume")]
+    totals = sales_totals(active)
     quantity, amount, volume = totals
     labels = [f"Quantity ({cfg.quantity_unit})", f"Amount ({cfg.currency})", f"Volume ({cfg.volume_unit})"]
     lines = [f"{label} | {value}" for label, value in zip(labels, totals, strict=True)]
@@ -85,9 +97,11 @@ def check_pilot(folder, retailer, sku, campaign, dashboard=None):
     days = list(_days(rows, cfg, settings))
     event = next(e for e in _events(rows, days, settings) if e.campaign_id == campaign)
     evidence = {d.day: d for d in days}
+    _, plans = load_archive(folder, cfg)
+    _, archive_lines = archive_check(plans, pair, campaign, active)
     lines = [f"{cfg.country} | {cfg.category} | {retailer} / {sku} | {campaign}",
              f"{event.first_observed} to {event.last_observed} | {event.active_days} observed active days",
-             *_archive(folder, cfg, pair, campaign, active), ""]
+             *archive_lines, ""]
     with localcontext() as ctx:
         ctx.prec = max(60, ctx.prec)
         lines.extend(_totals(active, cfg, dashboard))
