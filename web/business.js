@@ -1,6 +1,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
-const workspace=JSON.parse($("prepared").textContent);
+const payload=JSON.parse($("prepared").textContent);
+let workspace=payload.categories?Object.values(payload.categories)[0]:payload;
 const el=(tag,cls,...children)=>{const x=document.createElement(tag);x.className=cls;x.append(...children);return x};
 const div=(cls,...children)=>el("div",cls,...children);
 const p=t=>el("p","",t), b=t=>el("b","",t), small=t=>el("small","",t);
@@ -16,9 +17,12 @@ const format=(v,money=false,signed=false)=>v==null?"—":Number(v).toLocaleStrin
   style:money?"currency":"decimal",currency:data.currency,maximumFractionDigits:2,minimumFractionDigits:money?2:0,
   signDisplay:signed?"exceptZero":"auto"});
 const cash=(v,signed=false)=>format(v,true,signed);
+const uplift=r=>r.uplift_pct==null?"—":format(r.uplift_pct,false,true)+"%";
+const planScope=r=>unique(r.offers.map(span)).length===1?
+  unique(r.offers.map(o=>o.retailer)).join(", ")+" · "+span(r.offers[0]):subtitle(r);
 const color=v=>Number(v)<0?"minus":Number(v)>0?"plus":"";
 const titleOf=r=>!r.offers.length?"No promotion":shared?r.offers.length+" offer"+(r.offers.length===1?"":"s")+" · "+unique(r.offers.map(o=>o.discount)).map(x=>format(x)+"%").join(" / "):workspace.synthetic?format(r.offers[0].discount)+"% off · "+r.offers[0].duration+" days":r.name;
-const subtitle=r=>shared&&r.offers.length?r.offers.map(o=>o.retailer+"/"+o.sku+" "+format(o.discount)+"%").join(" · "):!r.offers.length?"Sell at regular terms":r.offers.length>1?r.offers.length+" offers · "+r.days+" active days":
+const subtitle=r=>shared&&r.offers.length?r.offers.map(o=>o.retailer+"/"+o.sku+" "+format(o.discount)+"%").join(" · "):!r.offers.length?"Sell at regular terms":r.offers.length>1?r.offers.length+" offers · "+r.days+" retailer–SKU days":
   r.offers[0].retailer+" / "+r.offers[0].sku+" · "+span(r.offers[0]);
 function choices(id,items,label,initial,pretty=x=>x){
   const target=$(id);
@@ -47,10 +51,10 @@ function reset(){
   $("budget").value=data.budget??"";$("limit").value=data.day_limit??"";
   $("budgetTitle").textContent=(shared?"Shared budget":"Budget")+" ("+data.currency+")";
   $("budgetLabel").hidden=$("limitLabel").hidden=$("switch").hidden=!data.selection;
-  $("source").textContent=workspace.synthetic?"Synthetic example":"Prepared plans";
+  $("source").textContent=workspace.synthetic||payload.illustrative?"Synthetic example":"Prepared plans";
   $("impactBox").hidden=!workspace.synthetic;
-  $("scope").textContent=data.category[0].toUpperCase()+data.category.slice(1)+"  ·  "+fmtDate(data.start)+" – "+fmtDate(data.end)+", "+data.end.slice(0,4)+"  ·  "+data.currency;
-  if(shared)$("scope").textContent="Diapers · 17–19 April 2026 · Two retailers · Two pack sizes · INR";
+  $("scope").textContent=data.category[0].toUpperCase()+data.category.slice(1)+"  ·  "+(workspace.synthetic?"":data.country+"  ·  ")+fmtDate(data.start)+" – "+fmtDate(data.end)+", "+data.end.slice(0,4)+"  ·  "+data.currency;
+  if(shared)$("scope").textContent="Diapers · 13–27 April 2026 · Offers on 17–19 April · INR";
   $("date").textContent="Planned as of "+data.as_of;
   onlyEligible=false;refresh();
 }
@@ -86,8 +90,17 @@ function headline(reason){
   hero.replaceChildren(div("",div("label",best.length>1?best.length+" options tied · first shown":"Highest contribution within limits"),
     el("h2","",titleOf(win)),small(subtitle(win))),
     kpi("Extra contribution",cash(win.contribution,true),"vs. no promotion"),
-    kpi("Extra volume",format(win.lift,false,true),units()),
+    kpi("Extra volume",format(win.lift,false,true),units()+" · "+uplift(win)),
     kpi("Promotion spend",cash(win.spend),"of "+cash(budget)));
+}
+function volumeHeadline(r){
+  const hero=$("summary");
+  hero.classList.remove("empty");
+  hero.replaceChildren(div("",div("label","Selected plan · "+units()),
+    el("h2","",titleOf(r)),small(planScope(r))),
+    kpi("No promotion",format(data.baseline),units()),
+    kpi("With plan",format(r.volume),units()),
+    kpi("Extra volume",format(r.lift,false,true),uplift(r)+" vs. no promotion"));
 }
 function refresh(){
   data=views()[Number($("impact").value)];
@@ -134,6 +147,9 @@ function refresh(){
     "The example assumes no impact on other products, retailers or later sales. Switch Other sales to test possible losses.");
   if(data.selection)notes.push("Each retailer and product on offer uses one day of the cap per active date. Spending includes funding on all promoted units and one fee per offer.");
   if(workspace.synthetic)notes.push("Synthetic forecasts and terms only. Changing funding or demand may change the preferred offer.");
+  notes.push("Volume uplift covers the full period and all included retailers and products, compared with no promotion."+
+    (data.financial?"":" No financial ranking is applied."));
+  if(payload.illustrative)notes.push("Synthetic example. Each category uses its own sales and offer history. No additional sales shifts are assumed.");
   if(data.unchecked)notes.push("Store reporting coverage is unverified.");
   $("assumptions").replaceChildren(...notes.map(p));
 }
@@ -153,7 +169,7 @@ function allocation(win){
   panel.append(div("flex",el("h2","","Recommended weekend calendar"),trial),slots);
 }
 function paint(){
-  const columns=[shared?"Calendar":"Offer","Extra "+units(),...(data.financial?["Spend","Extra contribution"]:["Direct lift","Total volume"]),"Status"];
+  const columns=[shared?"Calendar":"Offer","Extra "+units(),...(data.financial?["Spend","Extra contribution"]:["Volume uplift","Total volume"]),"Status"];
   const table=el("table","",el("thead","",el("tr","",...columns.map(t=>el("th","",t)))));
   const body=el("tbody","");
   for(const r of displayed.slice(page*6,page*6+6)){
@@ -161,8 +177,8 @@ function paint(){
     link.setAttribute("aria-label","Inspect "+titleOf(r)+" "+subtitle(r));
     link.setAttribute("aria-pressed",String(selected===r));
     const tr=el("tr",selected===r?"focus":"");
-    const cells=[div("",link,small(subtitle(r))),format(r.lift,false,true),
-      data.financial?cash(r.spend):format(r.direct,false,true),
+    const cells=[div("",link,small(data.financial?subtitle(r):planScope(r))),format(r.lift,false,true),
+      data.financial?cash(r.spend):uplift(r),
       data.financial?cash(r.contribution,true):format(r.volume),badge(r)];
     cells.forEach((value,i)=>{
       const td=el("td",i===3&&data.financial?color(r.contribution):"",value);
@@ -199,6 +215,7 @@ function detail(){
   const panel=$("detail"),r=selected;
   panel.replaceChildren();
   if(!r){panel.append(el("h2","","Offer details"),p("Choose a comparison to review sales and costs."));return}
+  if(!data.financial)volumeHeadline(r);
   panel.append(div("flex",el("h2","","Offer details"),badge(r)));
   if(!r.offers.length)panel.append(div("offer",el("h3","","No promotion"),p("No additional funding or promotional fees.")));
   if(!workspace.synthetic&&r.offers.length)panel.append(p(r.name));
@@ -225,7 +242,7 @@ function detail(){
     panel.append(days);
   }
   panel.append(div("lines",el("h3","","Volume · "+units()),line("Direct lift",format(r.direct,false,true)),
-    line("Other sales",format(r.other,false,true)),line("Extra volume",format(r.lift,false,true)),line("Portfolio forecast",format(r.volume))));
+    line("Other sales",format(r.other,false,true)),line("Extra volume",format(r.lift,false,true)),line("Volume uplift",uplift(r)),line("Portfolio forecast",format(r.volume))));
   if(r.bridge){
     const t=r.bridge;
     panel.append(div("lines",el("h3","","Contribution vs. no promotion"),
@@ -320,17 +337,19 @@ function exportCsv(){
   const fields=["Mode","Spend per offer","Plan","Status","Inspected","Retailer","Product","Start","End","List price","Offer price",
     "Discount %","Price unit","Funding per volume unit","Offer fee","Maximum break-even funding per unit",
     "Extra volume","Total volume","Spend","Extra contribution","Currency","Volume unit",
-    "Reference plan","Change in volume","Change in spend","Change in contribution","Minimum budget","Budget","Active day cap","Other sales assumptions","Limitations","As of","Source"];
+    "Reference plan","Change in volume","Change in spend","Change in contribution","Minimum budget","Budget","Active day cap","Other sales assumptions","Limitations","As of","Source",
+    "Country","Category","Period start","Period end","No promotion volume","Volume uplift %"];
   const rows=[fields];
 
   for(const r of displayed){
-    const join=(k,fmt=v=>v??"")=>r.offers.map(o=>fmt(o[k])).join(" | ");
+    const join=(k,fmt=v=>v??"")=>r.offers.every(o=>o[k]==null)?"":r.offers.map(o=>fmt(o[k])).join(" | ");
     rows.push([shared?"Shared budget":workspace.synthetic?"Single offer":"Prepared plans",join("spend",decimal),r.name,rank(r),r===selected?"Yes":"",join("retailer"),join("sku"),join("start"),join("end"),join("listing"),join("price"),
       join("discount",decimal),data.price_unit,join("funding"),join("fee"),Number(r.funding_ceiling)<0?"Loss at zero":r.funding_ceiling,
       decimal(r.lift),decimal(r.volume),decimal(r.spend),decimal(r.contribution),data.currency,data.unit,data.reference,decimal(r.review.volume),decimal(r.review.spend),decimal(r.review.contribution),
       r.minimum_budget,budget,limit,
       assumptionsFor(r),
-      r.limits.join(" "),data.as_of,$("source").textContent]);
+      r.limits.join(" "),data.as_of,$("source").textContent,
+      data.country,data.category,data.start,data.end,decimal(data.baseline),decimal(r.uplift_pct)]);
   }
   download(rows,"promotion-options");
 }
@@ -342,7 +361,7 @@ function download(rows,prefix){
   };
   const blob=new Blob(["\ufeff"+rows.map(row=>row.map(clean).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
   const a=el("a",""),url=URL.createObjectURL(blob);
-  a.href=url;a.download=prefix+"-"+data.as_of+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  a.href=url;a.download=prefix+"-"+data.category+"-"+data.as_of+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 for(const key of ["retailer","product","start","duration","impact","budget","limit"])$(key).oninput=refresh;
 $("single").onclick=()=>{shared=false;reset()};
@@ -352,4 +371,20 @@ $("all").onclick=()=>{onlyEligible=false;refresh()};
 $("feasible").onclick=()=>{onlyEligible=true;refresh()};
 $("print").onclick=()=>window.print();
 $("export").onclick=exportCsv;
+if(payload.categories&&Object.keys(payload.categories).length>1){
+  const bar=$("categories");
+  bar.hidden=false;
+  for(const [name,category] of Object.entries(payload.categories)){
+    const button=el("button","",name[0].toUpperCase()+name.slice(1));
+    button.setAttribute("aria-pressed",String(workspace===category));
+    button.onclick=()=>{
+      if(workspace===category)return;
+      workspace=category;
+      for(const item of bar.children)item.setAttribute("aria-pressed",String(item===button));
+      shared=false;
+      reset();
+    };
+    bar.append(button);
+  }
+}
 reset();

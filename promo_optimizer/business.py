@@ -110,6 +110,8 @@ def business_options(sim, finance=None):
         for calendar in case.calendars:
             row = _option(calendar, results[calendar.name], values.get(calendar.name),
                           finance.no_offers if finance else None, terms)
+            row["uplift_pct"] = (100 * row["lift"] / sim.baseline
+                                 if row["lift"] is not None and sim.baseline else None)
             row["candidate"] = calendar.name in candidates
             options.append(row)
     reference = next(row for row in options if row["name"] == case.reference)
@@ -132,7 +134,7 @@ def business_options(sim, finance=None):
         value = row["contribution"]
         row["rank"] = ranks.setdefault(value, len(ranks)+1) if policy and value is not None else None
     return dict(start=case.start, end=case.end, as_of=case.as_of, category=case.category,
-                reference=case.reference, country=case.country,
+                reference=case.reference, country=case.country, baseline=sim.baseline,
                 currency=case.currency, unit=case.volume_unit, price_unit=case.price_unit,
                 members=[dict(retailer=m.retailer_id, sku=m.sku_id, pack=m.pack_content) for m in case.members],
                 financial=finance is not None, selection=bool(policy), budget=policy.budget if policy else None,

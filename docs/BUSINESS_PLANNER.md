@@ -2,6 +2,14 @@
 
 Run `python planner.py` from the extracted project after [installation](../README.md#launch-the-planner). Open the local address it prints. To use the planner offline, run `python planner.py --save-html offers.html` with a new filename and open the file in a browser with JavaScript enabled.
 
+## Diapers and tissues
+
+Use `python planner.py --volume-demo` or add `--save-html volume.html`. For prepared cases, repeat the existing input option once per category, for example `python planner.py --inputs outputs/diapers --inputs outputs/tissues`. A single folder still works. Both folders must be authorized for everyone who receives the HTML, because the file contains both sets of prepared alternatives.
+
+Choose a category and select a row to compare volume against no promotion. The category switch resets filters, limits and the inspected row. Export CSV includes the active category, dates, physical unit, baseline and percentage. Each category uses its own historical weekdays, discount response and planning terms. There is no shared budget between categories. A volume-only case does not rank offers by profit.
+
+In the example both SKUs at R1 receive a 15% discount from 17 to 19 April. The forecast includes both retailers and both SKUs from 13 to 27 April. Estimated additional pieces for diapers and additional kg for tissues are shown separately. Each percentage equals 100 times extra volume divided by the full-period no-promotion forecast. Missing forecasts and zero or missing denominators give a dash. The named reference for reviewing calendar changes can be different from no promotion.
+
 ## Compare the example offers
 
 1. With retailer R1, product D1, Friday 17 April 2026, three days and ₹3,000, the 10% offer adds about 645 pieces and ₹519.70 of contribution. Expected spend is ₹2,062.24.

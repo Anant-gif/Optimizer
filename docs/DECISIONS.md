@@ -22,6 +22,8 @@
 | M9 plan review | Compare the selected alternative with the explicit reference, including when it falls outside filters or the budget | Preserve the no-promotion benchmark for the headline and the commercial reference for proposed changes. Match by retailer, SKU and campaign ID. |
 | Pilot handoff | Prepare company-specific transformations upstream, with header mappings in YAML | A producer or the existing reporting process can provide two extracts. Keep candidate calendars and commercial terms separate. Ownership and actual column names remain open. |
 | First historical check | Allow a sales-only check of a confirmed company campaign before requesting Finance inputs | Show archive discrepancies and dashboard differences separately. The observed weekday comparison cannot validate a prior planning decision or establish causal uplift. |
+| Confirmed scope | Include diapers and tissues and rely on producer-prepared series | Start with existing fields. Historical offer dates, approved prices and booking dates are available according to the owner. Verify their meaning and version history on authorized data. |
+| M10 volume comparison | Fit each category independently and preserve its declared physical unit | Report percentage change against that category’s own no-promotion volume over identical member dates. Do not add pieces to kilograms. |
 | Deferred by owner | Market-share optimization | Retain country objectives. No share denominator or market model is required for discovery. |
 
 The examples use DEMO, INR, packs, diaper pieces and tissue kilograms for illustration. No real mapping or causal estimate has been verified.

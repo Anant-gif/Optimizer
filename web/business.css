@@ -65,6 +65,9 @@ aside .price{font-size:16px}.lines,.line,.line.total{padding:3px 0;margin:0}.lin
 #assumptions{margin:9px 0;font-size:10px}footer{padding:6px 0;font-size:10px}
 }
 
+#categories{border:1px solid var(--line)}
+#categories button{padding:7px 20px;font-size:14px}
+#categories [aria-pressed=true]{color:white;background:var(--green)}
 #modes{width:fit-content;margin-bottom:14px;border:1px solid var(--line)}
 #modes button{font-size:14px;padding:7px 16px}
 #modes button[aria-pressed=true]{background:var(--green);color:white}

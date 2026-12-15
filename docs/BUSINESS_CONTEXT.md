@@ -10,6 +10,8 @@ The first comparison is the company's planned promotion versus removing that pro
 
 ## Planning decisions confirmed by the owner
 
+- The owner wants both diapers and tissues modeled. The producer is expected to supply the input series. Request additional features only when a specific modeling need emerges.
+- The owner confirms historical company promotion start and end dates, approved prices and booking dates are available. Verify archived versions, timing, execution and identifier consistency in the authorized environment.
 - Company decisions are made for each SKU and retailer. Include country in the context and validate key uniqueness across countries. Brand and retailer totals support evaluation.
 - Prices typically change monthly or by campaign. Planning usually extends through next quarter. Daily observations support scoring the days within each candidate plan.
 - Most offers are straight price discounts. Some are bonus packs. A bonus pack flag is available. Verify its meaning, grain and coverage.
@@ -48,7 +50,7 @@ These names describe business concepts. For the first task, skip finance and ext
 | regular_price, sellout_price | Trace the existing regular price method and ASP calculation. Confirm which quantity divides sales amount. Identify retrospective or future inputs. |
 | margin, margin_pct, cogs, gross_price | Trace calculations, finance grain and margin denominator. Mark observed versus derived costs. Verify promotional funding and whether it is already deducted. |
 | price_index, macro indicators | Document Nielsen benchmark, price basis, source frequency, publication lag and historical availability. |
-| campaign_id, start, end, decision_date | Find if available. Identify how the company groups SKUs and retailers and whether discounts can change mid-event. |
+| campaign_id, start, end, decision_date | Check the confirmed date fields and campaign keys. Identify how the company groups SKUs and retailers and whether discounts can change mid-event. |
 
 ### Unit example
 

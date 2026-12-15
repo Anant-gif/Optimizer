@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "promo-optimizer"
-version = "0.15.1"
+version = "0.16.0"
 requires-python = ">=3.11"
 dependencies = ["pydantic>=2.10,<3", "PyYAML>=6,<7"]
 description = "Manufacturer promotion backtesting, calendar simulation and contribution optimization"

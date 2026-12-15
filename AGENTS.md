@@ -4,7 +4,7 @@ Start with README.md and docs/ROADMAP.md. Read docs/BUSINESS_CONTEXT.md, docs/DE
 
 ## Current checkpoint
 
-M0 through M9 have synthetic examples. See docs/PRODUCER_HANDOFF.md for the upstream export request. See docs/SIMULATION.md and docs/ECONOMICS.md. See docs/BUSINESS_PLANNER.md for the default UI. Keep analyst tools separate. Next run scripts/check_pilot.py on one authorized historical offer and verify commercial terms independently. Keep assumptions explicit and leave company finance definitions and budget policy open. See docs/PORTFOLIO.md. See docs/BACKTEST.md for interpretation and outstanding source checks. See docs/CAMPAIGNS.md for interpretation. See docs/PRICING.md for benchmark settings. See docs/ROADMAP.md for scope. Company data discovery remains separate in docs/WORK_CODEX.md.
+M0 through M10 have synthetic examples. See docs/PRODUCER_HANDOFF.md for the upstream export request. See docs/SIMULATION.md and docs/ECONOMICS.md. See docs/BUSINESS_PLANNER.md for the default UI. Keep analyst tools separate. Next evaluate the producer series for both categories on authorized historical campaigns. See the remaining work in docs/ROADMAP.md. Keep assumptions explicit and leave company finance definitions and budget policy open. See docs/PORTFOLIO.md. See docs/BACKTEST.md for interpretation and outstanding source checks. See docs/CAMPAIGNS.md for interpretation. See docs/PRICING.md for benchmark settings. See docs/ROADMAP.md for scope. Company data discovery remains separate in docs/WORK_CODEX.md.
 
 ## Working rules
 

@@ -54,6 +54,20 @@ def build_workspace(data, prepare, synthetic=False, *, combine=False):
     return workspace
 
 
+def build_categories(inputs, prepare, *, combine=False, illustrative=False):
+    """Fit each category separately, preserving its units, history, terms and policy."""
+    categories = {}
+    for data in inputs:
+        workspace = build_workspace(data, prepare, combine=combine)
+        category = workspace["views"][0]["category"]
+        if category in categories:
+            raise ValueError("Supply only one prepared folder per category.")
+        categories[category] = workspace
+    if not categories:
+        raise ValueError("Supply a prepared category.")
+    return dict(categories=categories, illustrative=illustrative)
+
+
 def html_bytes(workspace):
     def text(name):
         return (WEB / name).read_text(encoding="utf-8")

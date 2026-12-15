@@ -1,4 +1,4 @@
-# Promo Optimizer | 0.15.1
+# Promo Optimizer | 0.16.0
 
 Choose a promotion by comparing incremental sales, expected spend and manufacturer contribution against running no promotion. Sample prices, currencies and units are synthetic.
 
@@ -9,6 +9,8 @@ Select **Shared budget** in the example to optimize a weekend across two retaile
 Select **Review changes** to compare a proposed calendar with the reference plan. Download the retailer and SKU action list or print the comparison. Use the [producer handoff](docs/PRODUCER_HANDOFF.md) for the two daily exports and a runnable sample.
 
 For a first historical check, start with a single completed price cut. The [pilot instructions](docs/PRODUCER_HANDOFF.md#first-check-with-one-completed-offer) compare exported sales with dashboard totals. No future plan, financial terms or budget are required.
+
+Run `python planner.py --volume-demo` for the [two-category volume comparison](docs/BUSINESS_PLANNER.md#diapers-and-tissues). Switch between diapers and tissues to see the expected change in pieces or kg and the percentage uplift against no promotion. The example uses synthetic offer histories.
 
 ## Launch the planner
 

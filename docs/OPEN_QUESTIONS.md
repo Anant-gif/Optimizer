@@ -10,7 +10,7 @@ Record sanitized evidence and update the decision log as answers arrive. These q
 | Pricing | Are list and promo prices consumer or sell-in prices? Which dates, units, currency and taxes apply? Is list price approved for depth, and which bands are useful? | Defensible discount calculation |
 | Pricing | How are the highest prices selected and weighted? Does the window cover three calendar months or a fixed number of days? Does it include the current day or later observations? | Reproduce the existing estimate and check what was knowable at planning time |
 | Pricing | Is list price a separate discount reference, a fallback for missing history or an input to regular price? | Identify changes in measured discount caused by switching references |
-| Commercial | What confirms a company offer and a genuine non-offer? Are campaign IDs, revisions, booking dates and execution available? | Event definition and historical replay |
+| Commercial | What confirms a company offer and a genuine non-offer? Start and end dates, approved prices and booking dates are confirmed available. Can archived revisions and execution be matched by campaign ID? | Event definition and historical replay |
 | Product | Does the bonus flag mark a SKU, transaction or whole day? Can standard packs and actual contents be matched? | Avoid double counting and mixed days |
 | Planning | Which start days, durations, gaps and price locks are feasible? What drives the original decision? | Support and confounding |
 | Analytics | Which products and retailers should enter each comparison, and how long can sales shift after a campaign? | Validate portfolio scope and post-period assumptions |

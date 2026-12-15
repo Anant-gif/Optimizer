@@ -70,6 +70,17 @@ def demo():
                   economics=(ROOT / "examples/economics.json").read_text(encoding="utf-8"))
 
 
+def volume_demo(category):
+    from scripts.volume_example import category_mapping, volume_case
+
+    sales, plans, case = volume_case(category)
+    configs = ROOT / "configs"
+    return Inputs(sales=_csv(sales), plans=_csv(plans), approve_list=True,
+                  sales_mapping=(configs / f"{category}.yaml").read_text(encoding="utf-8"),
+                  plan_mapping=category_mapping((configs / "plan.yaml").read_text(encoding="utf-8"), case),
+                  simulation=json.dumps(case))
+
+
 def _batch(mapping, content, kind):
     cfg = Config.model_validate(yaml.load(mapping, Loader=Loader))
     if cfg.dataset != kind:
@@ -264,7 +275,8 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--workbench", action="store_true", help="Run the separate analyst tools")
-    mode.add_argument("--inputs", type=Path, help="Folder of prepared data, calendars and terms")
+    mode.add_argument("--inputs", type=Path, action="append", help="Prepared folder. Repeat once per category")
+    mode.add_argument("--volume-demo", action="store_true", help="Compare diaper and tissue volume forecasts")
     parser.add_argument("--save-html", type=Path, help="Create a standalone business planner and exit")
     parser.add_argument("--combine-independent-offers", action="store_true",
                         help="Generate joint calendars from an approved independent menu in --inputs")
@@ -275,11 +287,16 @@ def main():
     if args.workbench and args.save_html:
         parser.error("--save-html is available for the business planner only")
     if not args.workbench:
-        from business_app import build_workspace, business_handler, html_bytes, prepared
+        from business_app import build_categories, build_workspace, business_handler, html_bytes, prepared
         try:
-            data = prepared(args.inputs, Inputs) if args.inputs else demo()
-            payload = build_workspace(data, _prepare_run, synthetic=args.inputs is None,
-                                      combine=args.combine_independent_offers)
+            if args.volume_demo:
+                payload = build_categories([volume_demo(c) for c in ("diapers", "tissues")],
+                                           _prepare_run, illustrative=True)
+            elif args.inputs:
+                payload = build_categories([prepared(folder, Inputs) for folder in args.inputs],
+                                           _prepare_run, combine=args.combine_independent_offers)
+            else:
+                payload = build_workspace(demo(), _prepare_run, synthetic=True)
             page = html_bytes(payload)
             if args.save_html:
                 with args.save_html.open("xb") as stream:
