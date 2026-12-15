@@ -2,6 +2,19 @@
 
 Run `python planner.py` from the extracted project after [installation](../README.md#launch-the-planner). Open the local address it prints. To use the planner offline, run `python planner.py --save-html offers.html` with a new filename and open the file in a browser with JavaScript enabled.
 
+## Country objectives and category budgets
+
+Run `python planner.py --country-demo --save-html countries.html` and open the saved file. The two synthetic countries share identical sales history, prices and commercial terms. Their diaper budgets are both ₹9,000.
+
+| Country | Objective | Selected diaper offer | Extra pieces | Spend | Extra contribution |
+|---|---|---|---:|---:|---:|
+| Demo A | Volume | 20% off | 3,527.39 | ₹8,907.58 | ₹5,202.00 |
+| Demo B | Contribution | 15% off | 2,645.55 | ₹5,349.30 | ₹5,232.88 |
+
+Switch to tissues in Demo A. The budget is unconfirmed, so the planner compares alternatives without selecting a winner. Type 2500 to test a scenario. The 15% offer adds about 16.49 kg while reducing contribution by ₹4.67. Switch to Demo B. Its own ₹2,500 tissue cap applies and the contribution objective selects 10%. Switching countries or categories restores that case’s supplied limits. CSV exports label edited limits as what-if scenarios.
+
+For company cases, repeat `--inputs` once per country and category. A country can have just one prepared category. Each folder has its own dates, currency, history and terms. Use the same confirmed objective across policies for a country. Omit the policy when the objective is unknown. The planner never carries a budget or policy to another case. The existing **Shared budget** example pools offers within diapers only.
+
 ## Diapers and tissues
 
 Use `python planner.py --volume-demo` or add `--save-html volume.html`. For prepared cases, repeat the existing input option once per category, for example `python planner.py --inputs outputs/diapers --inputs outputs/tissues`. A single folder still works. Both folders must be authorized for everyone who receives the HTML, because the file contains both sets of prepared alternatives.
@@ -46,7 +59,7 @@ Run `python planner.py --inputs FOLDER` or add `--save-html offers.html`. Keep p
 
 - Include sales.csv, sellout.yaml, simulation.json and manifest.json. Use JSON booleans for approve_list and unchecked_coverage. Both default to false.
 - Include plans.csv with plan.yaml when using archived decisions. A run export omits source histories. Supply the corresponding histories separately.
-- Include economics.json for financial comparison. Without it the planner compares volume only. Selection requires a contribution policy, candidates and budget. Changing a limit explores a scenario and leaves source files unchanged.
+- Include economics.json for financial comparison. Without it the planner compares volume only. Selection requires a volume or contribution policy, named candidates, forecast spend and a budget. Contribution also requires unit receipts and costs. Changing a limit explores a scenario and leaves source files unchanged.
 
 Input checks, [forecasts](SIMULATION.md) and [economics](ECONOMICS.md) run in Python at startup. Only supplied calendars and rates are used for a prepared case. Include an empty calendar as a policy candidate to make no promotion selectable. Filters identify calendars containing a matching offer. Forecasts and costs cover the entire calendar. Missing estimates for a candidate within the active day cap prevent a recommendation. Minimum sufficient budgets round up to cover unrounded forecast spend.
 

@@ -71,7 +71,10 @@
       "additionalProperties": false,
       "properties": {
         "objective": {
-          "const": "maximize_contribution",
+          "enum": [
+            "maximize_contribution",
+            "maximize_volume"
+          ],
           "title": "Objective",
           "type": "string"
         },

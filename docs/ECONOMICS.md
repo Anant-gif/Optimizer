@@ -65,8 +65,36 @@ The [test](../tests/test_economics.py) checks these amounts and the exact budget
 
 ## Selection rules
 
-1. Without `policy`, the report compares only. To select, explicitly set `objective` to `maximize_contribution`, list comparable calendar names in `candidates`, and supply a `budget` in the batch currency. Missing or null budget leaves the choice open. Zero is a binding budget. Include a no-offer calendar when doing nothing is feasible. Otherwise the best listed choice may still lose money.
+1. Without `policy`, the report compares only. To select, explicitly set `objective` to `maximize_contribution` or `maximize_volume`, list comparable calendar names in `candidates`, and supply a `budget` in the batch currency. Missing or null budget leaves the choice open. Zero is a binding budget. Include a no-offer calendar when doing nothing is feasible. Otherwise the best listed choice may still lose money.
 2. The optional `max_active_member_days` counts each active retailer, SKU and day once. Two three-day offers use six member-days even on identical dates. The day limit excludes a calendar before the financial check.
-3. Every remaining candidate needs a complete valuation. An incomplete candidate blocks selection. Incomplete comparison-only scenarios do not compete. An incomplete reference withholds differences against that reference.
-4. Compare unrounded forecast spend with the inclusive budget for the entire horizon. Return every feasible calendar tied for maximum contribution. Return no choice if none is feasible. The budget constrains forecast spend. Actual spending may differ.
+3. Every remaining candidate needs a complete volume forecast and forecast spend. Contribution also requires manufacturer receipts and variable costs for all members. An incomplete candidate blocks selection. Incomplete comparison-only scenarios do not compete. An incomplete reference withholds differences against that reference.
+4. Compare unrounded forecast spend with the inclusive budget for the entire horizon. Return every feasible calendar tied for the highest value of the chosen objective. Return no choice if none is feasible. The budget constrains forecast spend. Actual spending may differ.
 5. Enumeration compares only the supplied joint calendars. It neither constructs combinations nor adds stand-alone profits. Model overlapping offers jointly in M5. Check business feasibility, cost basis, timing support, retailer commitments and spillover assumptions before including alternatives. No actual company budget, profit objective or financial formula has been confirmed.
+
+## Country and category policy
+
+Each economics case belongs to one country, category and forecast horizon. Use separate files for diapers and tissues. The [country example](BUSINESS_PLANNER.md#country-objectives-and-category-budgets) shows the effect of changing objectives. The sales and plan inputs are unchanged.
+
+For a volume country with a pending category budget, an example policy is
+
+```json
+{
+  "objective": "maximize_volume",
+  "candidates": ["No promotion", "Both products at 15%"],
+  "budget": null
+}
+```
+
+The volume objective ranks total physical volume over the common dates and members. Subtracting the same no-offer baseline gives the same ordering. It can select an offer that reduces contribution. No minimum contribution is assumed. The model never combines kg and pieces or transfers unused category funds.
+
+The result fields `forecast_volume` and `forecast_spend` can be available when `totals` and contribution changes are null. If receipts and variable costs are unavailable, supply an empty `units` list. The volume policy still requires known funding and fees, including explicit zeros. Without those costs, keep the volume comparison and defer selection. The contribution policy requires all unit terms.
+
+## Budget checklist for the team
+
+- Which objective applies to the pilot country? Does it have any mandatory minimum margin or volume commitments?
+- Is each category allocation recorded? Who approves it and which version was available at the planning cutoff?
+- What currency, dates, retailers and channels does it cover? Which costs count, and which units receive funding?
+- What amount remains available after any commitments outside the calendars? Include commitments modeled inside the alternatives exactly once.
+- Is this a binding cap, a target or a retrospective report? Are there monthly sublimits or separate retailer limits?
+
+Use a single cap only if it covers exactly the modeled spend and dates. Leave the budget unknown when the amount, coverage or allocation method is uncertain. The current pilot cannot enforce sublimits or a minimum contribution alongside a volume objective. Historical checks and forecast comparisons can proceed independently.

@@ -23,7 +23,7 @@ class OfferTerms(Member):
 
 
 class SelectionPolicy(Contract):
-    objective: Literal["maximize_contribution"]
+    objective: Literal["maximize_contribution", "maximize_volume"]
     candidates: list[Id] = Field(min_length=1)
     budget: Quantity | None = None
     max_active_member_days: int | None = Field(default=None, ge=0, strict=True)
@@ -62,6 +62,8 @@ class CampaignSpend(Member):
 class EconomicsResult(Contract):
     name: Id
     active_member_days: int
+    forecast_volume: Quantity | None = None
+    forecast_spend: Quantity | None = None
     totals: Contribution | None
     campaigns: list[CampaignSpend]
     vs_no_offers: Decimal | None
@@ -87,6 +89,7 @@ class EconomicsReport(Contract):
             return "–" if value is None else f"{value:,.2f}"
 
         c = self.case
+        volume = c.policy and c.policy.objective == "maximize_volume"
         lines = [
             f"{c.country} {c.category} | amounts in {c.currency} | volume in {c.volume_unit} | {c.start} through {c.end}",
             f"Contribution without offers {fmt(self.no_offers.contribution if self.no_offers else None)}"
@@ -94,22 +97,25 @@ class EconomicsReport(Contract):
             "Spend includes funding on all active volume and one fee per offer window.",
             f"{'Calendar':<21} {'Spend':>11} {'Contribution':>14} {'vs no offers':>13} {'vs reference':>13}  Status",
         ]
+        if volume:
+            lines[-1] += f"  Volume ({c.volume_unit})"
         if self.response_method == "catboost":
             lines.insert(1, "Experimental CatBoost response.")
         if not self.reporting_coverage_checked:
             lines.insert(1, "Reporting coverage unchecked.")
         for r in self.results:
             t = r.totals
-            lines.append(f"{r.name:<21} {fmt(t.spend if t else None):>11} "
+            lines.append(f"{r.name:<21} {fmt(r.forecast_spend if not t else t.spend):>11} "
                          f"{fmt(t.contribution if t else None):>14} {fmt(r.vs_no_offers):>13} "
-                         f"{fmt(r.vs_reference):>13}  {r.status}")
+                         f"{fmt(r.vs_reference):>13}  {r.status}" + (f"  {fmt(r.forecast_volume)}" if volume else ""))
             if r.issues or r.warnings:
                 lines.append("  " + ", ".join(r.issues + r.warnings))
         if c.policy:
             lines.append(f"Forecast spend limit {fmt(c.policy.budget)} {c.currency}")
             if c.policy.max_active_member_days is not None:
                 lines.append(f"Active member-day limit {c.policy.max_active_member_days}")
-        lines.append("Highest feasible contribution | " + ", ".join(self.best_calendars)
+        metric = "volume" if volume else "contribution"
+        lines.append(f"Highest feasible {metric} | " + ", ".join(self.best_calendars)
                      if self.best_calendars else f"No selection | {self.selection}")
         return "\n".join(lines)
 
@@ -188,16 +194,16 @@ def _value(volumes, units, campaigns):
                         contribution=receipts - cost - funding - fees)
 
 
-def _status(policy, name, days, totals):
+def _status(policy, name, days, totals, spend):
     if not policy or name not in policy.candidates:
         return "comparison_only"
     if policy.max_active_member_days is not None and days > policy.max_active_member_days:
         return "over_day_limit"
-    if totals is None:
+    if spend is None or (policy.objective == "maximize_contribution" and totals is None):
         return "incomplete"
     if policy.budget is None:
         return "budget_unknown"
-    return "feasible" if totals.spend <= policy.budget else "over_budget"
+    return "feasible" if spend <= policy.budget else "over_budget"
 
 
 def _select(policy, results):
@@ -210,8 +216,14 @@ def _select(policy, results):
     feasible = [r for r in results if r.status == "feasible"]
     if not feasible:
         return "no_feasible_calendar", []
-    best = max(r.totals.contribution for r in feasible)
-    return "selected", sorted(r.name for r in feasible if r.totals.contribution == best)
+
+    def score(result):
+        if policy.objective == "maximize_volume":
+            return result.forecast_volume
+        return result.totals.contribution
+
+    best = max(map(score, feasible))
+    return "selected", sorted(r.name for r in feasible if score(r) == best)
 
 
 def evaluate_economics(report: SimulationReport, case: EconomicsCase) -> EconomicsReport:
@@ -235,11 +247,12 @@ def _evaluate(report, case):
             base_volume[key] += volume
         if sum(base_volume.values()) != report.baseline:
             raise ValueError("inconsistent simulation baseline total")
+    missing_rates = []
     for key in sorted(members):
         rate = units.get(key)
         if not rate or rate.receipt_before_funding is None or rate.variable_cost is None:
-            common.append(f"missing_unit_terms {key[0]}/{key[1]}")
-    ordinary = None if common else _value(base_volume, units, [])
+            missing_rates.append(f"missing_unit_terms {key[0]}/{key[1]}")
+    ordinary = None if common or missing_rates else _value(base_volume, units, [])
     results = []
     for r in report.results:
         calendar = calendars[r.name]
@@ -256,7 +269,7 @@ def _evaluate(report, case):
             else:
                 terms[pair, window.campaign_id] = term
         campaigns = []
-        totals = None
+        totals = spend = None
         if not issues:
             volumes = dict.fromkeys(members, Decimal(0))
             funded = dict.fromkeys(terms, Decimal(0))
@@ -269,12 +282,17 @@ def _evaluate(report, case):
                     retailer_id=term.retailer_id, sku_id=term.sku_id, campaign_id=term.campaign_id,
                     funded_volume=funded[key], funding=funded[key] * term.funding_per_unit,
                     fixed_fee=term.fixed_fee))
-            totals = _value(volumes, units, campaigns)
+            if missing_rates:
+                spend = sum((c.funding for c in campaigns), Decimal(0)) + sum(c.fixed_fee for c in campaigns)
+            else:
+                totals = _value(volumes, units, campaigns)
+                spend = totals.spend
         results.append(EconomicsResult(
             name=r.name, active_member_days=r.active_days, totals=totals, campaigns=campaigns,
+            forecast_volume=r.forecast, forecast_spend=spend,
             vs_no_offers=totals.contribution - ordinary.contribution if totals else None,
-            vs_reference=None, issues=issues, warnings=r.warnings,
-            status=_status(case.policy, r.name, r.active_days, totals)))
+            vs_reference=None, issues=issues + missing_rates, warnings=r.warnings,
+            status=_status(case.policy, r.name, r.active_days, totals, spend)))
     reference = next(r.totals for r in results if r.name == report.case.reference)
     if reference:
         results = [r.model_copy(update={"vs_reference": r.totals.contribution - reference.contribution})

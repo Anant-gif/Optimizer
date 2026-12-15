@@ -58,11 +58,15 @@ Version 0.16.0 adds a [two-category planner](BUSINESS_PLANNER.md#diapers-and-tis
 
 Version 0.17.0 adds [CatBoost and linear model comparisons](MODEL_COMPARISON.md), a quarterly scorecard, historical error bands and a breakdown of volume differences across products, retailers and later dates. The business planner compares supplied discounts under the same conditions. The demo uses synthetic histories for both categories. Keep CatBoost optional until real campaigns have been evaluated.
 
+## M12 · Country objectives and separate budgets
+
+Version 0.18.0 adds a [country planner](BUSINESS_PLANNER.md#country-objectives-and-category-budgets). The owner confirmed producer availability for both histories. The planner keeps category budgets separate and supports a volume or contribution objective per country. The demo includes an unknown cap. No company budgets, objective assignments or campaign records have been supplied here.
+
 ### Remaining work
 
 1. Reconcile one completed offer in each producer series using the confirmed dates and prices. Verify units, store coverage, offer revisions, company price basis and which information was known at booking.
 2. Run the existing quarterly holdouts on each category. Report campaign coverage, volume bias and forecast error against ordinary-day benchmarks. Use the matched CatBoost and linear comparison on authorized data before choosing a production model. Request additional producer features only for demonstrated gaps.
 3. Validate causal uplift with credible controls or experiments. Quantify switching between SKUs and retailers, sales pulled forward and uncertainty. Timing, duration and bonus mechanics need separate support.
-4. Confirm the planning objective by country and whether categories have separate budgets or a shared cap with explicit priorities. Reconcile Finance terms and budget policy against actual settlement. Confirm feasible starts, durations, gaps, price locks and retailer constraints, then compare the optimized plan with the current calendar on an authorized example.
+4. Obtain the objective for each pilot country and confirm availability and rules for the separate category allocations. Reconcile Finance terms and budget policy against actual settlement. Confirm feasible starts, durations, gaps, price locks and retailer constraints, then compare the optimized plan with the current calendar on an authorized example.
 
 Market-share optimization stays in the backlog.

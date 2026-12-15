@@ -150,3 +150,20 @@ aside .price{font-size:16px}.lines,.line,.line.total{padding:3px 0;margin:0}.lin
  #curve:not([hidden])~.columns aside{display:none}
  #curve:not([hidden])~.columns td{padding:3px 10px}
 }
+#countryLabel{display:flex;align-items:center;gap:10px;margin-left:auto}
+#country{width:auto;max-width:200px}
+#policy{margin:12px 4px 0;color:var(--green);font-size:13px;gap:5px}
+#budgetState{color:var(--muted)}
+@media screen and (max-width:650px){#countryLabel{margin-left:0}#country{max-width:155px}}
+@media print{
+ #countryLabel{display:none}
+ #policy{margin:4px;font-size:11px}
+ #detail{gap:4px 16px;padding:6px 12px}
+ #detail .offer{padding:2px 0;gap:3px 8px}
+ #detail .offer p,#detail .line{font-size:11px;margin:0}
+ #detail .offer h3,#detail .price{font-size:13px}
+ #detail .line,#detail .line.total{padding:1px 0}
+ #detail .hint{padding:6px 10px}
+ #rows td{padding:3px 10px}
+ #assumptions p{margin-top:2px}
+}

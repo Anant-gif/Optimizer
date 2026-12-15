@@ -1,7 +1,12 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const payload=JSON.parse($("prepared").textContent);
-let workspace=payload.categories?Object.values(payload.categories)[0]:payload;
+let categories=payload.countries?Object.values(payload.countries)[0]:payload.categories;
+let workspace=categories?Object.values(categories)[0]:payload;
+const byVolume=()=>data.objective==="maximize_volume";
+const objective=()=>!data.selection?"Comparison only":byVolume()?"Maximize volume":"Maximize contribution";
+const scenario=()=>data.selection&&(budget!==(data.budget==null?null:Number(data.budget))||limit!==data.day_limit);
+const budgetState=()=>!data.selection?"":budget==null?"Budget unconfirmed":scenario()?"What-if limits":"Supplied limits";
 const el=(tag,cls,...children)=>{const x=document.createElement(tag);x.className=cls;x.append(...children);return x};
 const div=(cls,...children)=>el("div",cls,...children);
 const p=t=>el("p","",t), b=t=>el("b","",t), small=t=>el("small","",t);
@@ -49,7 +54,9 @@ function reset(){
   choices("start",unique(windows.map(o=>o.start)).sort(),"Any date","2026-04-17",v=>fmtDate(v,true));
   choices("duration",unique(windows.map(o=>o.duration)).sort((a,b)=>a-b),"Any duration","3",v=>v+(v===1?" day":" days"));
   $("budget").value=data.budget??"";$("limit").value=data.day_limit??"";
-  $("budgetTitle").textContent=(shared?"Shared budget":"Budget")+" ("+data.currency+")";
+  $("budgetTitle").textContent=(shared?"Shared budget":categories?data.category[0].toUpperCase()+data.category.slice(1)+" budget":"Budget")+" ("+data.currency+")";
+  $("policy").hidden=!data.selection;
+  $("objective").textContent=objective();
   $("budgetLabel").hidden=$("limitLabel").hidden=$("switch").hidden=!data.selection;
   $("source").textContent=workspace.synthetic||payload.illustrative?"Synthetic example":"Prepared plans";
   $("impactBox").hidden=!workspace.synthetic;
@@ -67,12 +74,12 @@ function inScope(r){
 function status(r){
   if(!r.candidate)return "Compare only";
   if(limit!=null&&r.days>limit)return "Day limit";
-  if(r.contribution==null)return "Unknown";
-  if(budget==null)return "No budget";
+  if(r.rank==null||r.minimum_budget==null)return "Unknown";
+  if(budget==null)return "Budget pending";
   return Number(r.minimum_budget)>budget?"Over budget":"Eligible";
 }
 function rank(r){
-  if(best.includes(r))return best.length>1?"Tied best":"Best fit";
+  if(best.includes(r))return best.length>1?"Tied best":scenario()?"What-if best":"Best fit";
   return status(r);
 }
 function badge(r){
@@ -87,10 +94,13 @@ function headline(reason){
     return;
   }
   const win=best[0];
-  hero.replaceChildren(div("",div("label",best.length>1?best.length+" options tied · first shown":"Highest contribution within limits"),
+  const metric=byVolume()?"volume":"contribution";
+  const label=best.length>1?best.length+" options tied · first shown":"Highest "+metric+" within limits";
+  const volume=kpi("Extra volume",format(win.lift,false,true),units()+" · "+uplift(win));
+  const profit=kpi("Extra contribution",cash(win.contribution,true),win.contribution==null?"Terms pending":"vs. no promotion");
+  hero.replaceChildren(div("",div("label",(scenario()?"What-if · ":"")+label),
     el("h2","",titleOf(win)),small(subtitle(win))),
-    kpi("Extra contribution",cash(win.contribution,true),"vs. no promotion"),
-    kpi("Extra volume",format(win.lift,false,true),units()+" · "+uplift(win)),
+    ...(byVolume()?[volume,profit]:[profit,volume]),
     kpi("Promotion spend",cash(win.spend),"of "+cash(budget)));
 }
 function volumeHeadline(r){
@@ -108,6 +118,9 @@ function refresh(){
   limit=$("limit").value===""?null:Number($("limit").value);
   budget=$("budget").value===""?null:Number($("budget").value);
   page=0;best=[];
+  $("budgetState").textContent=invalid?"Check limits":budgetState()+" · "+data.category+" only";
+  $("feasible").disabled=budget==null;
+  if(budget==null)onlyEligible=false;
   $("live").textContent=invalid?"Enter a nonnegative budget with up to two decimals and a whole number of promotion days.":"";
   const matched=invalid?[]:data.options.filter(inScope);
   const eligible=matched.filter(r=>status(r)==="Eligible");
@@ -116,7 +129,7 @@ function refresh(){
   if(invalid)reason=["Check planning limits","Re-enter the limits to compare plans."];
   else if(!matched.length)reason=["No matching offers","Try a different product, date or duration."];
   else if(!data.selection)reason=["Compare the available plans",data.financial?"No selection objective is active.":"Volume forecasts only. No commercial terms were supplied."];
-  else if(budget==null)reason=["Set a budget to choose a plan","You can compare spend and contribution before setting a limit."];
+  else if(budget==null)reason=["Budget unconfirmed","Compare plans now or enter a what-if budget for "+data.category+"."];
   else if(incomplete)reason=["No recommendation yet","A candidate needs a complete forecast or commercial terms. Select it under All to see why."];
   else if(!eligible.length)reason=["No eligible plan","Check the budget, active days and available offers."];
   else best=eligible.filter(r=>r.rank===eligible[0].rank);
@@ -137,7 +150,7 @@ function refresh(){
     const button=el("button","","Try "+cash(higher.minimum_budget)+" budget");
     button.onclick=()=>{$("budget").value=higher.minimum_budget;refresh()};
     trial.append(div("",b("With a higher budget"),p(titleOf(higher)+" · "+subtitle(higher)),
-      p(cash(higher.contribution,true)+" extra contribution vs. no promotion")),button);
+      p(byVolume()?format(higher.lift,false,true)+" "+units()+" vs. no promotion":cash(higher.contribution,true)+" extra contribution vs. no promotion")),button);
   }
   paint();
   const notes=[];
@@ -145,11 +158,13 @@ function refresh(){
   else if(workspace.synthetic)notes.push(Number($("impact").value)?
     "Lost sales scenario. The other product at the same retailer loses 40 pieces per offer day. The promoted product loses 30 pieces on each of the next two days. Other effects are zero.":
     "The example assumes no impact on other products, retailers or later sales. Switch Other sales to test possible losses.");
-  if(data.selection)notes.push("Each retailer and product on offer uses one day of the cap per active date. Spending includes funding on all promoted units and one fee per offer.");
+  if(data.selection&&byVolume())notes.push("Volume is the objective. A qualifying plan can reduce contribution.");
+  if(data.selection)notes.push((limit==null?"":"Each retailer and product on offer uses one day of the cap per active date. ")+"Spending includes funding on all promoted units and one fee per offer.");
   if(workspace.synthetic)notes.push("Synthetic forecasts and terms only. Changing funding or demand may change the preferred offer.");
   notes.push("Volume uplift covers the full period and all included retailers and products, compared with no promotion."+
     (data.financial?"":" No financial ranking is applied."));
-  if(payload.illustrative)notes.push("Synthetic example. Each category uses its own sales and offer history. No additional sales shifts are assumed.");
+  if(payload.countries&&payload.illustrative)notes.push("Both demo countries use identical sales and terms. Category budgets are separate.");
+  else if(payload.illustrative)notes.push("Synthetic example. Each category uses its own sales and offer history. No additional sales shifts are assumed.");
   if(data.method==="catboost")notes.push("Experimental CatBoost estimates. Forecast differences do not establish causal uplift.");
   if(data.unchecked)notes.push("Store reporting coverage is unverified.");
   $("assumptions").replaceChildren(...notes.map(p));
@@ -394,12 +409,12 @@ function exportActions(ref,r){
   const rows=[["Reference plan","Reference status","Selected plan","Selected status","Action","Retailer","SKU","Campaign",
     ...columns.map(k=>"Reference "+k),...columns.map(k=>"Selected "+k),"Currency","Price unit","Volume unit",
     "Budget","Active day cap","Reference assumptions","Selected assumptions","Reference limitations",
-    "Selected limitations","As of","Country","Category","Source","Response model"]];
+    "Selected limitations","As of","Country","Category","Source","Response model","Objective","Limit status"]];
   for(const {action,prior,proposed} of r.review.actions){
     const o=proposed||prior;
     rows.push([ref.name,rank(ref),r.name,rank(r),action,o.retailer,o.sku,o.campaign,...offer(prior),...offer(proposed),
       data.currency,data.price_unit,data.unit,budget,limit,assumptionsFor(ref),assumptionsFor(r),
-      ref.limits.join(" "),r.limits.join(" "),data.as_of,data.country,data.category,$("source").textContent,data.method]);
+      ref.limits.join(" "),r.limits.join(" "),data.as_of,data.country,data.category,$("source").textContent,data.method,objective(),budgetState()]);
   }
   download(rows,"promotion-actions");
 }
@@ -411,7 +426,7 @@ function exportCsv(){
     "Discount %","Price unit","Funding per volume unit","Offer fee","Maximum break-even funding per unit",
     "Extra volume","Total volume","Spend","Extra contribution","Currency","Volume unit",
     "Reference plan","Change in volume","Change in spend","Change in contribution","Minimum budget","Budget","Active day cap","Other sales assumptions","Limitations","As of","Source",
-    "Country","Category","Period start","Period end","No promotion volume","Volume uplift %","Response model","Linear extra volume"];
+    "Country","Category","Period start","Period end","No promotion volume","Volume uplift %","Response model","Linear extra volume","Objective","Limit status"];
   const rows=[fields];
 
   const linear=new Map((data.curves||[]).flat().map(point=>[point.name,point.linear]));
@@ -423,7 +438,7 @@ function exportCsv(){
       r.minimum_budget,budget,limit,
       assumptionsFor(r),
       r.limits.join(" "),data.as_of,$("source").textContent,
-      data.country,data.category,data.start,data.end,decimal(data.baseline),decimal(r.uplift_pct),data.method,decimal(linear.get(r.name))]);
+      data.country,data.category,data.start,data.end,decimal(data.baseline),decimal(r.uplift_pct),data.method,decimal(linear.get(r.name)),objective(),budgetState()]);
   }
   download(rows,"promotion-options");
 }
@@ -435,7 +450,7 @@ function download(rows,prefix){
   };
   const blob=new Blob(["\ufeff"+rows.map(row=>row.map(clean).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
   const a=el("a",""),url=URL.createObjectURL(blob);
-  a.href=url;a.download=prefix+"-"+data.category+"-"+data.as_of+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  a.href=url;a.download=prefix+"-"+(payload.countries?data.country.replace(/[^a-zA-Z0-9_-]/g,"_")+"-":"")+data.category+"-"+data.as_of+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 for(const key of ["retailer","product","start","duration","impact","budget","limit"])$(key).oninput=refresh;
 $("single").onclick=()=>{shared=false;reset()};
@@ -445,10 +460,23 @@ $("all").onclick=()=>{onlyEligible=false;refresh()};
 $("feasible").onclick=()=>{onlyEligible=true;refresh()};
 $("print").onclick=()=>window.print();
 $("export").onclick=exportCsv;
-if(payload.categories&&Object.keys(payload.categories).length>1){
+if(payload.countries){
+  $("countryLabel").hidden=false;
+  const selector=$("country");
+  for(const name of Object.keys(payload.countries))selector.add(new Option(name,name));
+  selector.onchange=()=>{
+    categories=payload.countries[selector.value];
+    workspace=categories[data.category]||Object.values(categories)[0];
+    categoryButtons();
+    reset();
+  };
+}
+function categoryButtons(){
   const bar=$("categories");
-  bar.hidden=false;
-  for(const [name,category] of Object.entries(payload.categories)){
+  bar.replaceChildren();
+  bar.hidden=!categories||Object.keys(categories).length<2;
+  if(bar.hidden)return;
+  for(const [name,category] of Object.entries(categories)){
     const button=el("button","",name[0].toUpperCase()+name.slice(1));
     button.setAttribute("aria-pressed",String(workspace===category));
     button.onclick=()=>{
@@ -461,4 +489,5 @@ if(payload.categories&&Object.keys(payload.categories).length>1){
     bar.append(button);
   }
 }
+categoryButtons();
 reset();

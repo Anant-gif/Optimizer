@@ -125,9 +125,10 @@ function hero(best) {
   const idx=draft.calendars.findIndex(c=>c.name===best[0]);
   const r=report.economics.results[idx], volume=report.simulation.results[idx];
   const item=(name,value)=>box("",node("small","",name),node("b","",value));
-  const left=box("",box("eyebrow",best.length>1?"Tied for best contribution":"Highest feasible contribution"),
+  const metric=policy().objective==="maximize_volume"?"volume":"contribution";
+  const left=box("",box("eyebrow",(best.length>1?"Tied for best ":"Highest feasible ")+metric),
     title(best.join(" · ")),box("kpis",item("Extra contribution",fmt(r.vs_no_offers,true,true)),
-      item("Forecast spend",fmt(r.totals.spend,true)),item("Extra "+draft.volume_unit+(draft.volume_unit==="piece"?"s":""),fmt(volume.vs_no_offers,false,true))));
+      item("Forecast spend",fmt(r.forecast_spend,true)),item("Extra "+draft.volume_unit+(draft.volume_unit==="piece"?"s":""),fmt(volume.vs_no_offers,false,true))));
   const strip=box("strip");
   const active=new Set(daysFor(idx).filter(d=>d.campaign_id).map(d=>d.day));
   const dates=[...new Set(daysFor(idx).map(d=>d.day))];
@@ -172,11 +173,11 @@ function comparison(){
     const bar=node("meter");bar.max=max;bar.value=Math.abs(Number(f?.vs_no_offers||0));
     bar.setAttribute("aria-label","Absolute change in contribution");
     const gain=node("span",Number(f?.vs_no_offers)<0?"minus":"",bar,extra);
-    const missing=f?!f.totals:r.forecast==null;
+    const missing=f?f.status==="incomplete"||f.forecast_spend==null:r.forecast==null;
     const text=win?"Selected":missing?"Incomplete":f?statuses[f.status]:"Forecast";
     const cls=win?"winner":missing||f?.status?.startsWith("over")?"warn":f?.status==="feasible"?"good":"";
     const row=[link,r.active_days,delta(r.vs_no_offers),
-      ...(finance?[fmt(f.totals?.spend,true),f.totals?gain:"—"]:[fmt(r.direct_change),fmt(r.forecast)]),
+      ...(finance?[fmt(f.forecast_spend,true),f.totals?gain:"—"]:[fmt(r.direct_change),fmt(r.forecast)]),
       node("span","tag "+cls,text)];
     if(win)row.style="selected";
     rows.push(row);
@@ -309,13 +310,15 @@ function economics(){
     content.append(panel(title("Volume only"),note("Import an economics case with your planning files to value the calendars.")));
     return;
   }
-  const toggle=check("Maximize contribution among named candidates",!!policy(),enabled=>{
+  const toggle=check("Select among named candidates",!!policy(),enabled=>{
     if(enabled)terms.policy=state.savedPolicy||{objective:"maximize_contribution",budget:null,max_active_member_days:null,candidates:[]};
     else{state.savedPolicy=terms.policy;terms.policy=null;}
     toolbar();render();
   });
   const policyCard=panel(title("Selection policy"),toggle,note("The budget covers funding and fees across the full horizon. Blank means unknown. An empty active day limit leaves days unrestricted."));
   if(policy()){
+    policyCard.append(select("Country objective",[["maximize_contribution","Maximize contribution"],
+      ["maximize_volume","Maximize volume"]],policy().objective,v=>{policy().objective=v;changed();}));
     const choices=box("grid2");
     draft.calendars.forEach(c=>choices.append(check(c.name,policy().candidates.includes(c.name),yes=>{
       if(yes)policy().candidates.push(c.name);

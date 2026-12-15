@@ -272,6 +272,40 @@
           "title": "Active Member Days",
           "type": "integer"
         },
+        "forecast_volume": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Forecast Volume"
+        },
+        "forecast_spend": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Forecast Spend"
+        },
         "totals": {
           "anyOf": [
             {
@@ -431,7 +465,10 @@
       "additionalProperties": false,
       "properties": {
         "objective": {
-          "const": "maximize_contribution",
+          "enum": [
+            "maximize_contribution",
+            "maximize_volume"
+          ],
           "title": "Objective",
           "type": "string"
         },

@@ -60,16 +60,24 @@ def build_workspace(data, prepare, synthetic=False, *, combine=False, response_m
 
 def build_categories(inputs, prepare, *, combine=False, illustrative=False, response_method="linear"):
     """Fit each category separately, preserving its units, history, terms and policy."""
-    categories = {}
+    countries = {}
+    objectives = {}
     for data in inputs:
         workspace = build_workspace(data, prepare, combine=combine, response_method=response_method)
-        category = workspace["views"][0]["category"]
+        view = workspace["views"][0]
+        country, category = view["country"], view["category"]
+        categories = countries.setdefault(country, {})
+        objective = view["objective"]
+        if objective and objectives.setdefault(country, objective) != objective:
+            raise ValueError("Use one planning objective per country. Omit the policy when unconfirmed.")
         if category in categories:
-            raise ValueError("Supply only one prepared folder per category.")
+            raise ValueError("Supply only one prepared folder per country and category.")
         categories[category] = workspace
-    if not categories:
+    if not countries:
         raise ValueError("Supply a prepared category.")
-    return dict(categories=categories, illustrative=illustrative)
+    if len(countries) == 1:
+        return dict(categories=next(iter(countries.values())), illustrative=illustrative)
+    return dict(countries=countries, illustrative=illustrative)
 
 
 def html_bytes(workspace):

@@ -281,6 +281,7 @@ def main():
     mode.add_argument("--workbench", action="store_true", help="Run the separate analyst tools")
     mode.add_argument("--inputs", type=Path, action="append", help="Prepared folder. Repeat once per category")
     mode.add_argument("--volume-demo", action="store_true", help="Compare diaper and tissue volume forecasts")
+    mode.add_argument("--country-demo", action="store_true", help="Compare country objectives and separate budgets")
     mode.add_argument("--curve-demo", action="store_true", help="Compare CatBoost and linear discount response")
     parser.add_argument("--response", choices=("linear", "catboost"),
                         help="Use an experimental CatBoost response for prepared plans or the volume demo")
@@ -298,7 +299,10 @@ def main():
     if not args.workbench:
         from business_app import build_categories, build_workspace, business_handler, html_bytes, prepared
         try:
-            if args.volume_demo or args.curve_demo:
+            if args.country_demo:
+                from scripts.country_example import country_cases
+                payload = build_categories(country_cases(volume_demo), _prepare_run, illustrative=True)
+            elif args.volume_demo or args.curve_demo:
                 datasets = [volume_demo(c, extended=args.curve_demo) for c in ("diapers", "tissues")]
                 payload = build_categories(datasets, _prepare_run, illustrative=True,
                                            response_method="catboost" if args.curve_demo else (args.response or "linear"))

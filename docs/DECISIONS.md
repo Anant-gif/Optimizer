@@ -26,6 +26,9 @@
 | M10 volume comparison | Fit each category independently and preserve its declared physical unit | Report percentage change against that category’s own no-promotion volume over identical member dates. Do not add pieces to kilograms. |
 | M11 pilot | Keep linear as the default and compare optional CatBoost on the same held-out campaigns | The synthetic response flattens by design. Choose a model only after checking real coverage, bias and errors by quarter and retailer. |
 | M11 pilot | Treat changes for other products, retailers and later dates as descriptive | Count each member-date once. Require explicit scenario assumptions for secondary effects until causal evidence is available. |
+| M12 owner guidance | Objectives vary by country. Keep diaper and tissue budgets separate. | Confirm each country’s goal, budget availability and allocation rules. Do not borrow unused budget or infer the cap from historical spend. |
+| M12 pilot | Support volume and manufacturer contribution as alternative objectives | Volume selection needs complete forecast spend. Missing receipts or costs withhold contribution. No country has been assigned a real objective. |
+| M12 data | Producer can supply both historical series | Reconcile the authorized records before reporting accuracy or business results. |
 | Deferred by owner | Market-share optimization | Retain country objectives. No share denominator or market model is required for discovery. |
 
 The examples use DEMO, INR, packs, diaper pieces and tissue kilograms for illustration. No real mapping or causal estimate has been verified.

@@ -54,7 +54,8 @@ def _limits(result, value):
     if result.forecast is None and not reasons:
         reasons.append("A complete sales forecast is unavailable for these dates.")
     if value and value.totals is None and not reasons:
-        reasons.append("Commercial terms are incomplete.")
+        reasons.append("Contribution unavailable. Check receipts and costs." if value.forecast_spend is not None
+                       else "Commercial terms are incomplete.")
     if "unseen_start_or_duration" in result.warnings:
         reasons.append("This start day or duration was absent from past offers. Treat the forecast with caution.")
     return reasons
@@ -72,12 +73,13 @@ def _option(calendar, result, value, ordinary, terms):
                             duration=(o.end-o.day).days+1, listing=o.list_price, price=o.company_promo_price,
                             discount=depth*100 if depth is not None else None,
                             funding=term.funding_per_unit if term else None, fee=term.fixed_fee if term else None))
-    if value and value.totals:
+    if value and value.forecast_spend is not None:
         spends = {(c.key, c.campaign_id): c.funding + c.fixed_fee for c in value.campaigns}
         for window, offer in zip(windows, calendar.offers):
             window["spend"] = spends[((offer.retailer_id, offer.sku_id), offer.campaign_id)]
     totals = value.totals if value else None
-    minimum = totals.spend.quantize(CENT, rounding=ROUND_CEILING) if totals else None
+    spend = value.forecast_spend if value else None
+    minimum = spend.quantize(CENT, rounding=ROUND_CEILING) if spend is not None else None
     bridge = ceiling = None
     if totals and ordinary:
         bridge = dict(receipts=totals.receipts_before_funding - ordinary.receipts_before_funding,
@@ -90,20 +92,22 @@ def _option(calendar, result, value, ordinary, terms):
     return dict(name=calendar.name, offers=windows, days=result.active_days,
                 direct=result.direct_change, other=result.adjustment, volume=result.forecast,
                 lift=result.vs_no_offers, contribution=value.vs_no_offers if value else None,
-                spend=totals.spend if totals else None, minimum_budget=minimum, bridge=bridge,
+                spend=spend, minimum_budget=minimum, bridge=bridge,
                 funding_ceiling=ceiling, limits=_limits(result, value),
                 assumed_zero="zero_spillover_assumption" in result.warnings,
                 adjustments="supplied_adjustments" in result.warnings)
 
 
 def business_options(sim, finance=None):
-    """Keep exact contribution ranks and minimum spend for filtering prepared choices."""
+    """Keep exact objective ranks and minimum spend for filtering prepared choices."""
     case = sim.case
     policy = finance.case.policy if finance else None
     values = {v.name: v for v in finance.results} if finance else {}
     terms = {(o.calendar, o.key, o.campaign_id): o for o in finance.case.offers} if finance else {}
     results = {r.name: r for r in sim.results}
-    if finance and (values.keys() != results.keys() or finance.reference != case.reference
+    scope = ("country", "category", "currency", "volume_unit", "as_of", "start", "end")
+    if finance and (any(getattr(finance.case, k) != getattr(case, k) for k in scope)
+                    or values.keys() != results.keys() or finance.reference != case.reference
                     or finance.response_method != sim.response_method):
         raise ValueError("Use economics from this simulation.")
     candidates = set(policy.candidates) if policy else set()
@@ -130,18 +134,21 @@ def business_options(sim, finance=None):
                                  contribution=values[name].vs_reference if finance else None,
                                  days=row["days"] - reference["days"],
                                  actions=offer_actions(reference, row))
+    objective = policy.objective if policy else None
+    metric = "volume" if objective == "maximize_volume" else "contribution"
     if policy:
-        options.sort(key=lambda r: (r["contribution"] is not None, r["contribution"] or 0), reverse=True)
+        options.sort(key=lambda r: (r[metric] is not None, r[metric] or 0), reverse=True)
     ranks = {}
     for row in options:
-        value = row["contribution"]
+        value = row[metric] if row["spend"] is not None else None
         row["rank"] = ranks.setdefault(value, len(ranks)+1) if policy and value is not None else None
     return dict(start=case.start, end=case.end, as_of=case.as_of, category=case.category,
                 reference=case.reference, country=case.country, baseline=sim.baseline,
                 method=sim.response_method, training_events=sim.response.training_events,
                 currency=case.currency, unit=case.volume_unit, price_unit=case.price_unit,
                 members=[dict(retailer=m.retailer_id, sku=m.sku_id, pack=m.pack_content) for m in case.members],
-                financial=finance is not None, selection=bool(policy), budget=policy.budget if policy else None,
+                financial=finance is not None, selection=bool(policy), objective=objective,
+                budget=policy.budget if policy else None,
                 day_limit=policy.max_active_member_days if policy else None,
                 unchecked=sim.settings.min_reporting_stores is None, options=options)
 

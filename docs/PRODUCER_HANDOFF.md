@@ -32,6 +32,8 @@ For C01 the observed 3,080 pieces exceed the historical weekday baseline of 2,48
 
 ## What the planner and Finance supply
 
+The producer can supply historical sales and offers for both categories. Start the historical check independently of budget discussions. The [budget checklist](ECONOMICS.md#budget-checklist-for-the-team) belongs with Planning and Finance.
+
 Planning supplies the current calendar, alternatives, an explicit no-promotion option, eligible products, dates and decision cutoff in simulation.json. Reuse a campaign ID for the same offer across alternatives. Finance supplies receipts before funding and variable cost per physical unit, funding per promoted unit, one fee per offer, budget and active day limit in economics.json. Confirm settlement covers all promoted units. Leave unconfirmed costs unknown. Omit economics.json for a volume-only review.
 
 The analyst checks the YAML header and unit mappings. Start with approve_list and unchecked_coverage both false in manifest.json. Confirm list and company prices are comparable before approving list price for planned discounts. Resolve missing store coverage or explicitly document any exception. Never copy sample approvals or rates to a live case.

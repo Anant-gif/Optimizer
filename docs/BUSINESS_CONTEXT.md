@@ -10,7 +10,7 @@ The first comparison is the company's planned promotion versus removing that pro
 
 ## Planning decisions confirmed by the owner
 
-- The owner wants both diapers and tissues modeled. The producer is expected to supply the input series. Request additional features only when a specific modeling need emerges.
+- The owner wants both diapers and tissues modeled. The owner confirms the producer can supply historical sales and promotion series for both categories. Request additional features only when a specific modeling need emerges.
 - The owner confirms historical company promotion start and end dates, approved prices and booking dates are available. Verify archived versions, timing, execution and identifier consistency in the authorized environment.
 - Company decisions are made for each SKU and retailer. Include country in the context and validate key uniqueness across countries. Brand and retailer totals support evaluation.
 - Prices typically change monthly or by campaign. Planning usually extends through next quarter. Daily observations support scoring the days within each candidate plan.
@@ -21,7 +21,7 @@ The first comparison is the company's planned promotion versus removing that pro
 Focus on historical incremental volume from manufacturer promotions. Check which comparisons the data supports across SKUs, retailers, campaign start days and discount depths. A Friday–Sunday event represents three active days and one start decision. Count both separately.
 
 - Market-share optimization is deferred. Countries may have different objectives. Do not substitute a profit objective for a country targeting share. Nielsen price indexes remain optional demand inputs.
-- Promotional budget policy is unknown. The owner will confirm with the business team. Leave this field unset. No assumption about spending limits is needed to measure historical uplift.
+- Plan with separate diaper and tissue budgets. The owner will check whether the team has approved allocations and how they are set. Leave missing budgets unset. No assumption about spending limits is needed to measure historical uplift.
 - Profit analysis remains a later step once manufacturer margins, funding and costs reconcile. Neither finance nor budget confirmation blocks the initial pilot.
 
 Pilot straight discounts first. Use the bonus pack flag and verify it against SKU mappings and effective pack contents. An unchanged pack price with extra pieces changes price per piece. Map to comparable units and check incremental cost. Flag ambiguous events separately. Avoid using them as clean baseline days.
