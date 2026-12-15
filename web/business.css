@@ -235,3 +235,22 @@ aside .price{font-size:16px}.lines,.line,.line.total{padding:3px 0;margin:0}.lin
  #summary .stat small{display:block;min-height:32px}
  #steps td button,.tools button,#trial button,#compareBudgets{min-height:40px}
 }
+
+.demos{display:flex;gap:1.25rem}
+.demos a{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--muted);font-size:1rem;font-weight:600;text-decoration:none;border-bottom:3px solid transparent}
+.demos a:hover,.demos [aria-current]{color:var(--green);border-color:var(--green)}
+@media screen{
+ :root{font-size:100%}
+ button,label,select,input,table,th,.inside p,aside p,#policy,#budgetText p,#budgetFoot p,.line,.switch button{font-size:.875rem}
+ .pill,.label,.days span,.days small,td small,#summary small,.stat div,#summary .stat small{font-size:.75rem}
+ select{appearance:none;padding-right:28px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23536e69' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center;background-size:12px}
+}
+@media screen and (max-width:650px){
+ .demos{gap:0}
+ .demos a{flex:1;font-size:.875rem}
+ .filters select,#country,#impact{padding-right:26px}
+ #impactBox label{flex-shrink:0}
+ #impactBox select{min-width:0}
+ #summary .stat small{min-height:36px}
+}
+@media print{.demos{display:none}}

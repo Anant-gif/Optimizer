@@ -10,6 +10,18 @@ If you see **Read-only preview**, the file viewer may have disabled scripts or t
 
 The preview covers the first scenario at its initial settings, with up to six plans per case. The single-offer example also includes the shared budget. Each country and category has its own results. An unconfirmed budget or incomplete estimates leave the decision open. Treat downloaded files as confidential whenever they contain company information.
 
+## Three connected demos
+
+Use the top navigation on the demo site to switch examples. Each page starts with its own demo settings. Changes stay in the current page. The example forecasts use synthetic histories and illustrative commercial terms.
+
+| Page | Try this |
+|---|---|
+| Offers | Select **Shared budget**. Compare the current ₹8,000 limit with the next improvement at ₹8,112.24. Open **Review changes** for the retailer and SKU actions. |
+| Countries | Compare the two objectives at the same diaper budget. Switch to tissues in Demo A and enter a what-if budget to see a recommendation. |
+| Discounts | Choose diapers or tissues and inspect how volume changes at each of five discounts. The chart compares CatBoost with the linear estimate. |
+
+Keep the three HTML files, two scripts and stylesheet together. The default single-file exports remain self-contained. The site generator uses only the bundled demos and accepts no company input folders.
+
 ## Country objectives and category budgets
 
 Run `python planner.py --country-demo --save-html countries.html` and open the saved file. The two synthetic countries share identical sales history, prices and commercial terms. Their diaper budgets are both ₹9,000.

@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import json
+from html import escape
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
@@ -64,14 +65,21 @@ def build_categories(inputs, *, combine=False, illustrative=False, response_meth
     return dict(countries=countries, illustrative=illustrative)
 
 
-def html_bytes(workspace):
+def html_bytes(workspace, *, navigation="", external_assets=False, title="Promotion planner · Promo Optimizer"):
     def text(name):
         return (WEB / name).read_text(encoding="utf-8")
     payload = json.dumps(workspace, default=str, ensure_ascii=True, separators=(",", ":"))
     payload = payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
-    template = text("business.html").replace("/*STYLES*/", text("business.css"))
-    before, after = template.split("<!--SNAPSHOT-->")
-    after = after.replace("/*CODE*/", text("budget.js") + "\n" + text("business.js"))
+    template = text("business.html").replace("<!--TITLE-->", escape(title))
+    template = template.replace("<!--NAV-->", navigation)
+    if external_assets:
+        style = '<link rel="stylesheet" href="./business.css">'
+        scripts = '<script src="./budget.js"></script><script src="./business.js"></script>'
+    else:
+        style = "<style>" + text("business.css") + "</style>"
+        scripts = '<script id="planner-code">' + text("budget.js") + "\n" + text("business.js") + "</script>"
+    before, after = template.replace("<!--STYLES-->", style).split("<!--SNAPSHOT-->")
+    after = after.replace("<!--CODE-->", scripts)
     return (before + snapshot(workspace) + after.replace("/*DATA*/", payload)).encode()
 
 

@@ -74,6 +74,10 @@ Version 0.22.0 adds [budget comparisons](BUSINESS_PLANNER.md#compare-budgets), a
 
 Version 0.23.0 shows prepared results in [phone and file previews](BUSINESS_PLANNER.md#phone-and-file-previews) even when scripts cannot run. Interactive controls appear after startup. Tests cover touch interactions and restricted previews in Chromium mobile emulation. Physical devices and individual attachment viewers still need field verification.
 
+## M18 · Connected demos
+
+Version 0.24.0 builds a [three-page site](BUSINESS_PLANNER.md#three-connected-demos) from the synthetic examples. The standalone business planner still runs locally with prepared inputs. The site has no data upload or storage service. Each demo starts with its own settings.
+
 ### Remaining work
 
 1. Once an authorized sample arrives, compare the combined columns and their timing with the model's existing checks. Agree on a minimal producer contract and fill any validation gaps. Reconcile one completed offer in each producer series using the confirmed dates and prices. Verify units, store coverage, offer revisions, company price basis and which information was known at booking.

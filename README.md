@@ -1,4 +1,4 @@
-# Promo Optimizer | 0.23.0
+# Promo Optimizer | 0.24.0
 
 Compare promotion calendars by expected volume, spend and manufacturer contribution. Choose a country and category, compare discounts and print the decision or export a retailer and SKU action list.
 
@@ -20,6 +20,16 @@ Choose **Compare budgets** to see the smallest spending limit that improves the 
 ## On a phone
 
 Open the hosted planner link in Safari or Chrome to use the controls. Some file viewers block scripts. In that case a saved HTML file shows a [read-only preview](docs/BUSINESS_PLANNER.md#phone-and-file-previews) with the initial forecasts and alternative plans.
+
+## Three connected demos
+
+The [demo site](docs/BUSINESS_PLANNER.md#three-connected-demos) brings Offers, Countries and Discounts together. Build the static files with the optional ML package installed.
+
+```sh
+python -m scripts.planner_site outputs/demo-site
+```
+
+Use a new folder and open its index.html in a browser. This command generates synthetic examples only. For private company planning use the separate local workflow below.
 
 ## Use producer data
 
