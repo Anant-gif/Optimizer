@@ -29,6 +29,8 @@ def compare():
                    shared_days=sum(e.count for e in matched),
                    weekday_mae=weighted_mae(s.ordinary_errors["weekday"] for s in groups),
                    pooled_mae=weighted_mae(matched),
+                   recent_mae=weighted_mae(s.ordinary_errors["recent"] for s in groups),
+                   recent_supported_days=sum(q.recent_supported_days for q in report.quarters),
                    placebos=sum(len(s.placebos) for s in groups),
                    placebo_mae=weighted_mae(s.placebo_errors for s in groups),
                    scored_events=sum(e.count for e in campaigns),

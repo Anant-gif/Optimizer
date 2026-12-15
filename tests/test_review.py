@@ -1,5 +1,3 @@
-import csv
-import io
 import json
 import unittest
 from decimal import Decimal
@@ -39,8 +37,8 @@ class PlanReviewTests(unittest.TestCase):
             data = prepared(folder)
             with self.assertRaises(FileExistsError):
                 write_example(folder)
-        sales = list(csv.DictReader(io.StringIO(data.sales)))
-        plans = list(csv.DictReader(io.StringIO(data.plans)))
+        self.assertIsNone(data.plans)
+        sales, plans, _ = data.records()
         self.assertEqual((len(sales), len(plans)), (604, 12))
         self.assertTrue(all(r["date"] <= "2026-03-31" for r in sales + plans))
         self.assertTrue(all(r["decision_date"] < r["date"] for r in plans))

@@ -407,6 +407,18 @@
           },
           "title": "Series",
           "type": "array"
+        },
+        "ordinary_errors": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Errors"
+          },
+          "title": "Ordinary Errors",
+          "type": "object"
+        },
+        "recent_supported_days": {
+          "default": 0,
+          "title": "Recent Supported Days",
+          "type": "integer"
         }
       },
       "required": [
@@ -732,6 +744,27 @@
         "weekday_count": {
           "title": "Weekday Count",
           "type": "integer"
+        },
+        "recent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recent"
+        },
+        "recent_supported": {
+          "default": false,
+          "title": "Recent Supported",
+          "type": "boolean"
         }
       },
       "required": [

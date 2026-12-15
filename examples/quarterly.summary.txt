@@ -2,43 +2,46 @@ DEMO diapers | volume unit piece | 3 calendar quarters
 Forecast comparisons on shared dates. Modeled differences are observational.
 
 2026-01-01 through 2026-03-31 | 0 earlier events | response slope –
-R1/D1 | shared 80/80 | ordinary / weekday / pooled MAE 98.00 / 54.75 / 51.92 | missing dates 0
+Recent history available on 320 of 320 shared ordinary days
+R1/D1 | shared 80/80 | ordinary / weekday / pooled / recent MAE 98.00 / 54.75 / 51.92 / 51.92 | missing dates 0
   11 placebo weekends | total-volume MAE 52.85 | unmatched plan days 0
   C01 2026-01-16 | insufficient_training_events | comparison retailers 1
-R1/D2 | shared 80/80 | ordinary / weekday / pooled MAE 150.00 / 80.25 / 78.99 | missing dates 0
+R1/D2 | shared 80/80 | ordinary / weekday / pooled / recent MAE 150.00 / 80.25 / 78.99 / 78.96 | missing dates 0
   11 placebo weekends | total-volume MAE 80.61 | unmatched plan days 0
   C03 2026-02-20 | insufficient_training_events | comparison retailers 1
-R2/D1 | shared 80/80 | ordinary / weekday / pooled MAE 97.00 / 52.25 / 51.49 | missing dates 0
+R2/D1 | shared 80/80 | ordinary / weekday / pooled / recent MAE 97.00 / 52.25 / 51.49 / 51.49 | missing dates 0
   11 placebo weekends | total-volume MAE 52.83 | unmatched plan days 0
   C02 2026-02-06 | insufficient_training_events | comparison retailers 1
-R2/D2 | shared 80/80 | ordinary / weekday / pooled MAE 149.25 / 76.50 / 74.65 | missing dates 0
+R2/D2 | shared 80/80 | ordinary / weekday / pooled / recent MAE 149.25 / 76.50 / 74.65 / 74.87 | missing dates 0
   11 placebo weekends | total-volume MAE 74.24 | unmatched plan days 0
   C04 2026-03-13 | insufficient_training_events | comparison retailers 1
 
 2026-04-01 through 2026-06-30 | 4 earlier events | response slope 2.63
-R1/D1 | shared 81/81 | ordinary / weekday / pooled MAE 97.53 / 54.32 / 53.61 | missing dates 0
+Recent history available on 243 of 324 shared ordinary days
+R1/D1 | shared 81/81 | ordinary / weekday / pooled / recent MAE 97.53 / 54.32 / 53.61 / 53.61 | missing dates 0
   11 placebo weekends | total-volume MAE 53.21 | unmatched plan days 0
   C05 2026-04-17 | baseline 2458.25 | plan 3426.48 | modeled difference 968.23 | actual 3280.00 | comparison retailers 1
-R1/D2 | shared 81/81 | ordinary / weekday / pooled MAE 142.96 / 81.11 / 78.54 | missing dates 0
+R1/D2 | shared 81/81 | ordinary / weekday / pooled / recent MAE 142.96 / 81.11 / 78.54 / 78.45 | missing dates 0
   11 placebo weekends | total-volume MAE 76.49 | unmatched plan days 0
   C07 2026-05-15 | baseline 4258.57 | plan 6495.00 | modeled difference 2236.42 | actual 6900.00 | comparison retailers 1
-R2/D1 | shared 81/81 | ordinary / weekday / pooled MAE 100.25 / 55.06 / 52.36 | missing dates 0
+R2/D1 | shared 81/81 | ordinary / weekday / pooled / recent MAE 100.25 / 55.06 / 52.36 / 52.37 | missing dates 0
   11 placebo weekends | total-volume MAE 47.36 | unmatched plan days 0
   C06 2026-05-01 | baseline 3199.70 | plan 4039.87 | modeled difference 840.17 | actual 3760.00 | comparison retailers 1
-R2/D2 | shared 81/81 | ordinary / weekday / pooled MAE 146.67 / 75.56 / 75.74 | missing dates 0
+R2/D2 | shared 81/81 | ordinary / weekday / pooled / recent MAE 146.67 / 75.56 / 75.74 / 75.74 | missing dates 0
   11 placebo weekends | total-volume MAE 81.07 | unmatched plan days 0
   C08 2026-06-05 | baseline 5377.27 | plan 7495.21 | modeled difference 2117.94 | actual 7860.00 | comparison retailers 1
 
 2026-07-01 through 2026-09-30 | 8 earlier events | response slope 2.68
-R1/D1 | shared 82/82 | ordinary / weekday / pooled MAE 99.02 / 53.66 / 52.21 | missing dates 0
+Recent history available on 328 of 328 shared ordinary days
+R1/D1 | shared 82/82 | ordinary / weekday / pooled / recent MAE 99.02 / 53.66 / 52.21 / 52.23 | missing dates 0
   11 placebo weekends | total-volume MAE 56.97 | unmatched plan days 0
   C09 2026-07-17 | unsupported_depth | comparison retailers 0
-R1/D2 | shared 82/82 | ordinary / weekday / pooled MAE 147.80 / 75.00 / 73.85 | missing dates 0
+R1/D2 | shared 82/82 | ordinary / weekday / pooled / recent MAE 147.80 / 75.00 / 73.85 / 73.98 | missing dates 0
   11 placebo weekends | total-volume MAE 88.65 | unmatched plan days 0
   C11 2026-08-14 | baseline 4214.94 | plan 5346.58 | modeled difference 1131.64 | actual 5580.00 | comparison retailers 1
-R2/D1 | shared 82/82 | ordinary / weekday / pooled MAE 95.61 / 54.63 / 51.76 | missing dates 0
+R2/D1 | shared 82/82 | ordinary / weekday / pooled / recent MAE 95.61 / 54.63 / 51.76 / 51.76 | missing dates 0
   11 placebo weekends | total-volume MAE 47.78 | unmatched plan days 0
   C10 2026-07-17 | baseline 3201.84 | plan 4491.31 | modeled difference 1289.46 | actual 4240.00 | comparison retailers 0
-R2/D2 | shared 82/82 | ordinary / weekday / pooled MAE 144.88 / 83.05 / 81.43 | missing dates 0
+R2/D2 | shared 82/82 | ordinary / weekday / pooled / recent MAE 144.88 / 83.05 / 81.43 / 81.22 | missing dates 0
   11 placebo weekends | total-volume MAE 78.93 | unmatched plan days 0
   C12 2026-09-04 | baseline 5368.25 | plan 8250.82 | modeled difference 2882.57 | actual 8580.00 | comparison retailers 1

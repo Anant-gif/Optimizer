@@ -2,6 +2,14 @@
 
 Version 0.5.0 adds `backtest_quarters` and the [BacktestReport schema](../schemas/BacktestReport.json). The v1 daily contracts are unchanged. This is a retrospective diagnostic for one country, category and currency. Source snapshots, the company's actual promotion rule and causal identification still require independent verification.
 
+## Combined series
+
+For the [combined example](PRODUCER_HANDOFF.md#synthetic-example-only), run the following after generating the folder. The synthetic prices are explicitly comparable. Confirm the price basis before approving list price on a company series. Use a longer history for multiple complete quarters.
+
+```sh
+promo-check outputs/pilot/series.json outputs/pilot/sales.csv --backtest text --approved-reference list_price
+```
+
 ## Reproduce the example
 
 After installing the package, run these commands from the project root. Use a fresh output directory each time to preserve existing files.
@@ -38,13 +46,17 @@ Before scoring, review executed campaigns using the [campaign checks](CAMPAIGNS.
 
 A plan must match the batch context, units and price basis. Use a single plan snapshot per day and series. Only approved list-based price cuts with a matching ID, active dates, mechanic, offer and list prices can enter the response analysis. Every decision must precede the quarter. Missing, late or conflicting evidence withholds a response. The unmatched day count checks planned offer days against observations. The current commercial plan or final realized prices cannot stand in for dated snapshots. The contracts cannot prove when historical sellout or corrections arrived. This evaluation is conditional on executed offers matching the plan, so it omits the impact of nonexecution.
 
-## Three ordinary-demand forecasts
+## Four ordinary-demand forecasts
 
 1. Calculate the local median of eligible daily volume in the preceding 56 calendar days. Require 14 days.
 2. Calculate each local weekday median. Require four occurrences per weekday. Observed zeros count. Keep prior offers and their seven-day post-periods outside the ordinary sample. Also exclude known planned offers and their protected dates.
 3. Pool weekday patterns within the category. For each supported series, divide each weekday median by the mean of its seven medians. Take the median normalized value across series for each weekday. Multiply it by the local mean to restore local units. Blend that estimate with the local weekday median, weighting the local median by its observation count and the pooled estimate by the weekday minimum. Require two series with complete supported weeks and positive means.
 
-The thresholds are pilot settings. Pooling shares relative patterns and preserves each retailer and SKU's scale. Monday is index zero. The report records method-specific support, then scores all methods on dates where all three are available. Signed bias averages forecast minus actual. MAE is the mean absolute error. WAPE divides the total absolute error by total actual volume. A zero denominator or missing support yields null.
+4. Test a recent sales adjustment. Within the same eligible history take the last 21 calendar days before the cutoff. Require two observations for each weekday. Average the seven recent weekday medians and divide by the longer-window average of weekday medians. Multiply the pooled forecast by the midpoint between this ratio and 1. A 20% recent increase raises the comparison forecast by 10%. Sparse recent history falls back to pooled. A missing pooled forecast remains missing.
+
+The planner and campaign models continue to use pooled forecasts. The recent adjustment is for backtesting only. The quarterly JSON includes ordinary_errors across the matched retailer, SKU and day observations, plus recent_supported_days to distinguish fallback coverage. With the [synthetic historical pilot](HISTORICAL_PILOT.md), the adjustment lowered WAPE in four of nine quarters per category. This does not establish a benefit on company data.
+
+The thresholds are pilot settings. Pooling shares relative patterns and preserves each retailer and SKU's scale. Monday is index zero. The report records method-specific support, then scores all methods on dates where the pooled baseline is available. Signed bias averages forecast minus actual. MAE is the mean absolute error. WAPE divides the total absolute error by total actual volume. A zero denominator or missing support yields null.
 
 For placebo checks, apply the pooled baseline to every complete ordinary Friday–Sunday window within the quarter. No day selection depends on the size of forecast errors. The placebo error describes how much apparent excess could occur on ordinary weekends. It cannot establish an untreated counterfactual for a particular promotion.
 

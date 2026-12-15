@@ -1,26 +1,28 @@
-# Promotion planning pilot · data request
+# Working example for the producer
 
-Please prepare two UTF-8 CSV files using the existing reporting pipeline. Start with one country, currency and category, two retailers and two SKUs. Use the sample headers. Supply several months of history including ordinary weeks and completed promotions at different discounts, ending at the agreed planning cutoff. Keep company data in the authorized work environment.
-
-For both categories in one run, follow the [historical pilot guide](HISTORICAL_PILOT.md). The analyst handles dashboard reconciliation and list-price approval separately from the daily exports.
+The optimizer consumes **one daily series** with sales, promotions and available features together. Use the existing producer pipeline. The sample layout illustrates what the model can read today. Review the actual columns, timing, units and data quality together before agreeing on a final contract or additional validation rules. Keep company data in the authorized work environment.
 
 ## Standard producer folder
 
-Copy the [header templates](../examples/producer) into one folder per country and category. Replace the example scope and units before use. The producer handles joins, daily aggregation, returns, unit conversions, campaign identifiers, calculated regular prices and realized shopper discounts. Use the fixed headers below. Keep these identifiers and units consistent across both files. The application never guesses aliases or fills missing dates.
+The [synthetic example](../examples/producer) uses one country, currency and category per folder. There is one observation per retailer, SKU and local date in **sales.csv**. The producer handles joins, overlapping channels, returns, aggregation, unit conversions, campaign identifiers, calculated regular prices and shopper discounts. The optimizer leaves source files unchanged.
 
-**sales.csv**
+| In the same row | How the optimizer uses it |
+|---|---|
+| Date, retailer, SKU, country, currency, category | Identify the day and product. Preserve text IDs and leading zeros. |
+| Sales, brand, segment, pack content, reporting stores | Model volume and check evidence for ordinary days. Supply quantity, amount and total physical volume. |
+| Company offer flags, list price, promo price and campaign ID | Describe the executed company offer. A discount observed at checkout alone cannot establish company funding. |
+| Optional planned fields and decision_date | Describe the offer as booked, even where execution differs. Share only the daily key with sales. Leave the entire block blank if the original decision is unknown. |
+| Other features | Channel, billed stores, sellout price, discounts, margin, gross price, indexes and macro indicators can travel in this file. Unused columns stay out of forecasts and the business page. Confirm timing before modeling with any added field. |
+
+For example, a three-day booking appears on three daily rows. An approved price of 450, executed price of 445 and average shopper price of 440 have different meanings. Keep the first two values in planned_company_promo_price and company_promo_price respectively. Shopper price is amount divided by quantity on positive sales. A mismatch remains visible and can disqualify a campaign from training.
+
+The [example header](../examples/producer/sales.csv) uses these names.
 
 ```csv
-country,currency,category,date,retailer,sku,company_price_promo,bonus_pack_flag,list_price,company_promo_price,campaign_id,brand,segment,sellout_quantity,sellout_amount,sellout_volume,regular_price,pack_content,reporting_stores
+country,currency,category,date,retailer,sku,company_price_promo,bonus_pack_flag,list_price,company_promo_price,campaign_id,brand,segment,sellout_quantity,sellout_amount,sellout_volume,regular_price,pack_content,reporting_stores,planned_company_price_promo,planned_bonus_pack_flag,planned_list_price,planned_company_promo_price,planned_campaign_id,decision_date
 ```
 
-**plans.csv**
-
-```csv
-country,currency,category,date,retailer,sku,company_price_promo,bonus_pack_flag,list_price,company_promo_price,campaign_id,decision_date
-```
-
-**series.json** declares scope and units for both files. Here is a synthetic example.
+**series.json** holds the optimizer settings for scope and units. Here is a synthetic example.
 
 ```json
 {
@@ -34,15 +36,15 @@ country,currency,category,date,retailer,sku,company_price_promo,bonus_pack_flag,
 }
 ```
 
-Use the actual country and three-letter currency. For tissues use `tissues` with extended `kg` or `g`. The company price basis can be `consumer`, `manufacturer` or `unknown`. See the [schema](../schemas/SeriesSpec.json). Leave uncertain prices and flags blank. Optional historical fields such as segment and regular_price may be absent. Extra sales fields are ignored. Archived plans reject extra fields to keep outcomes out of forecasts.
+Use the actual country and three-letter currency. For tissues use `tissues` with extended `kg` or `g`. The company price basis can be `consumer`, `manufacturer` or `unknown`. See the [schema](../schemas/SeriesSpec.json). Leave uncertain prices and flags blank. Optional historical fields such as segment and regular_price may be absent. Only explicitly named booking fields and the daily key enter the archived decision.
 
-The standard headers correspond to [contract fields](DATA_CONTRACT.md). In particular, date means day, retailer and sku preserve text IDs, and the three sellout columns supply sold_quantity, sales_amount and volume respectively. Existing folders using sellout.yaml and plan.yaml can continue to use them. Choose one declaration format per folder.
+The standard headers correspond to [contract fields](DATA_CONTRACT.md). In particular, date means day, retailer and sku preserve text IDs, and the three sellout columns supply sold_quantity, sales_amount and volume respectively. Earlier folders with separate plans.csv and either series.json or YAML mappings remain supported. Use only one source of archived decisions.
 
 ## First check with one completed offer
 
 For the first check, one retailer and SKU are enough. Pick a completed straight discount with a reliable company campaign ID, no bonus and stable pack size. Include the preceding 56 calendar days and at least the following day to check boundaries. Keep actual missing days missing. Supply the independent dashboard totals for the same retailer, SKU and active dates in this order — quantity, amount and physical volume.
 
-Start with sales.csv and series.json. Add plans.csv when dated decisions exist. Without an archive the analyst can check executed sales, but cannot verify what was planned. A calculated retail discount alone does not identify a company offer. No future calendar, Finance inputs or budget are needed for this step.
+Start with sales.csv and series.json. Include any available booking terms on their corresponding rows. Without an archive the analyst can check executed sales, but cannot verify what was planned. A calculated retail discount alone does not identify a company offer. No future calendar, Finance inputs or budget are needed for this step.
 
 From the project root, run this example against the synthetic folder generated below.
 
@@ -54,17 +56,12 @@ Replace the folder, retailer, SKU, campaign and optional dashboard totals locall
 
 For C01 the observed 3,080 pieces exceed the historical weekday baseline of 2,480 by 600 pieces. That difference includes other influences. Retail discount is 1 − 440 / 490, or 10.20%. Company offer and list prices are 450 and 500 per pack. Verify the comparability of these price bases separately. If reporting counts are unknown or pack conversions conflict, the default check withholds the baseline comparison.
 
-## Files for the data producer
+## Reading the example
 
-| File | One row per retailer, SKU and local date | What to include |
-|---|---|---|
-| sales.csv | Observed day | Total sellout quantity in packs, retail sales amount, total volume in pieces for diapers or kg for tissues, actual pack contents, brand and segment. Include historical list price, calculated regular price and company offer terms where known. |
-| plans.csv | Archived offer day | Offer terms as recorded at the time, including the decision date and campaign ID. For a three-day offer supply three rows with the same ID. Exclude realized sales, consumer prices and calculated discounts. |
-
-- Use YYYY-MM-DD dates and text IDs with leading zeros intact. Reconcile overlapping channels before totaling. Use consistent units, currency and tax basis. Report observed zero sales as zero. Leave unobserved days out and unknown optional fields blank.
+- Use YYYY-MM-DD dates and text IDs with leading zeros intact. Reconcile overlapping channels before totaling. Use consistent units, currency and tax basis. Report observed zero sales as zero. Leave unobserved days out unless a booking exists. For a booking with missing sales leave all three sellout measures blank. A zero in each of those fields represents an observed zero. Leave unknown optional fields blank.
 - Use 1 for a confirmed company price cut or bonus and 0 for a confirmed absence in their respective columns. Unknown history flags stay blank. Archived decisions require known flags, the price for a planned cut, and a decision date on or before the offer. For model training use decisions recorded before the forecast quarter. Flag missing archives separately.
 - Keep **company** offers separate from the retail discount. The observed discount uses 1 − sellout price / regular price. Sellout price comes from total amount / total quantity when quantity is positive. Keep the calculated regular price separate from the historical list price. Do not use a retail discount flag as evidence of company funding.
-- Reporting stores include stores reporting zero sales. Billed stores count only stores that sold this SKU. If only billed counts exist, leave reporting_stores blank and tell the analyst. Keep billed counts, indexes and macro data upstream for this pilot.
+- Reporting stores include stores reporting zero sales. Billed stores count only stores that sold this SKU. If only billed counts exist, leave reporting_stores blank and tell the analyst. No extra feature engineering is required for this pilot.
 
 ## What the planner and Finance supply
 
@@ -76,7 +73,7 @@ Planning checks the declared scope and units. Start with approve_list and unchec
 
 ## Synthetic example only
 
-The sample contains 604 sales rows and 12 archived offer days through 31 March 2026. All terms, list-price approval and assumptions about other sales are illustrative. From the Optimizer project root generate a fresh folder and run the example with
+The sample contains 604 daily rows, including 12 with archived decisions, through 31 March 2026. All terms, list-price approval and assumptions about other sales are illustrative. From the Optimizer project root generate a fresh folder and run the example with
 
 ```sh
 python -m scripts.producer_example outputs/pilot

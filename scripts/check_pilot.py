@@ -7,21 +7,22 @@ from pathlib import Path
 import yaml
 
 from promo_optimizer import DemandSettings
-from promo_optimizer.config import producer_config
+from promo_optimizer.inputs import read_history
 from promo_optimizer.backtest import _plans
 from promo_optimizer.campaigns import _days, _events
 from promo_optimizer.events import _active
-from promo_optimizer.validation import _csv_records, _validated_sellout
+from promo_optimizer.validation import _validated_sellout
 
 
-def load_archive(folder, cfg):
-    path, mapping = folder / "plans.csv", folder / "plan.yaml"
-    if not path.exists() and not mapping.exists():
-        return None, None
-    if not path.is_file() or not (mapping.is_file() or (folder / "series.json").is_file()):
-        raise ValueError("Provide both plans.csv and plan.yaml, or omit both.")
-    plan_cfg = producer_config(folder, "plan")
-    return _plans(_csv_records(path, plan_cfg), plan_cfg, cfg)
+def load_history(folder, category=None):
+    source = read_history(folder)
+    cfg = source.sales_mapping
+    if category is not None and cfg.category != category:
+        raise ValueError("The folder name and sellout category must agree.")
+    records, archive, plan_cfg = source.records()
+    sales, rows = _validated_sellout(records, cfg)
+    plans, calendar = _plans(archive, plan_cfg, cfg)
+    return cfg, sales, rows, plans, calendar if plans else None
 
 
 def archive_check(plans, pair, campaign, active):
@@ -87,8 +88,7 @@ def _totals(active, cfg, dashboard):
 
 
 def check_pilot(folder, retailer, sku, campaign, dashboard=None):
-    cfg = producer_config(folder, "sellout")
-    _, history = _validated_sellout(_csv_records(folder / "sales.csv", cfg), cfg)
+    cfg, _, history, _, plans = load_history(folder)
     pair = retailer, sku
     rows = [r for r in history if (r.retailer_id, r.sku_id) == pair]
     active = [r for r in rows if r.campaign_id == campaign and _active(r)]
@@ -98,7 +98,6 @@ def check_pilot(folder, retailer, sku, campaign, dashboard=None):
     days = list(_days(rows, cfg, settings))
     event = next(e for e in _events(rows, days, settings) if e.campaign_id == campaign)
     evidence = {d.day: d for d in days}
-    _, plans = load_archive(folder, cfg)
     _, archive_lines = archive_check(plans, pair, campaign, active)
     lines = [f"{cfg.country} | {cfg.category} | {retailer} / {sku} | {campaign}",
              f"{event.first_observed} to {event.last_observed} | {event.active_days} observed active days",

@@ -13,6 +13,8 @@ class WeekForecast(Contract):
     weekday: Decimal | None
     pooled: Decimal | None
     weekday_count: int
+    recent: Decimal | None = None
+    recent_supported: bool = False
 
 
 class ResponseModel(Contract):
@@ -47,11 +49,23 @@ def fit_response(samples):
                          maximum_depth=max(depths, default=None), slope=slope)
 
 
+def _recent_factor(samples, cutoff, scale):
+    """Blend the local level with the latest three weeks, weighting weekdays equally."""
+    buckets = [[] for _ in range(7)]
+    for day, volume in samples:
+        if (cutoff - day).days <= 21:
+            buckets[day.weekday()].append(volume)
+    if any(len(bucket) < 2 for bucket in buckets):
+        return None
+    recent = mean(median(bucket) for bucket in buckets)
+    return (1 + recent / scale) / 2
+
+
 def fit_weeks(training, cutoff: date, settings):
     """Pool normalized weekly shapes. Keep volume levels local to each retailer and SKU."""
     histories = {}
     shapes = defaultdict(list)
-    scales = {}
+    scales, factors = {}, {}
     for key, days in training.items():
         history = DemandHistory(settings.lookback_days, settings.min_ordinary_days,
                                 settings.min_weekdays)
@@ -72,12 +86,14 @@ def fit_weeks(training, cutoff: date, settings):
             continue
         scale = mean(values)
         scales[key] = scale
+        factors[key] = _recent_factor(history.samples, cutoff, scale)
         for weekday, estimate in week.items():
             shapes[weekday].append(estimate.weekday_median / scale)
 
     forecasts = {}
     for key, week in histories.items():
         forecasts[key] = {}
+        factor = factors.get(key)
         for weekday, estimate in week.items():
             pooled = None
             if key in scales and len(scales) >= 2:
@@ -88,5 +104,7 @@ def fit_weeks(training, cutoff: date, settings):
             forecasts[key][weekday] = WeekForecast(
                 ordinary=estimate.ordinary_median, weekday=estimate.weekday_median,
                 pooled=pooled, weekday_count=estimate.same_weekday_days,
+                recent=pooled * factor if pooled is not None and factor is not None else pooled,
+                recent_supported=pooled is not None and factor is not None,
             )
     return forecasts

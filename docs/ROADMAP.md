@@ -62,9 +62,13 @@ Version 0.19.0 adds a [local pilot](HISTORICAL_PILOT.md) for the two producer hi
 
 Version 0.20.0 uses standard CSV headers and a shared series.json for each country and category. Existing YAML folders remain supported. The mapping wizard, analyst workbench, standalone profiling and price reconstruction were removed. The active product covers modeling, backtesting, optimization and the business planner. See the [handoff](PRODUCER_HANDOFF.md).
 
+## M15 · Combined daily series and baseline comparison
+
+Version 0.21.0 consumes one daily series with sales, promotions and features. The [example](PRODUCER_HANDOFF.md) is provisional. The historical pilot also compares recent and pooled demand on matched ordinary days. Both categories have synthetic tests. The planning model is unchanged.
+
 ### Remaining work
 
-1. Reconcile one completed offer in each producer series using the confirmed dates and prices. Verify units, store coverage, offer revisions, company price basis and which information was known at booking.
+1. Once an authorized sample arrives, compare the combined columns and their timing with the model's existing checks. Agree on a minimal producer contract and fill any validation gaps. Reconcile one completed offer in each producer series using the confirmed dates and prices. Verify units, store coverage, offer revisions, company price basis and which information was known at booking.
 2. Run the existing quarterly holdouts on each category. Report campaign coverage, volume bias and forecast error against ordinary-day benchmarks. Use the matched CatBoost and linear comparison on authorized data before choosing a production model. Request additional producer features only for demonstrated gaps.
 3. Validate causal uplift with credible controls or experiments. Quantify switching between SKUs and retailers, sales pulled forward and uncertainty. Timing, duration and bonus mechanics need separate support.
 4. Obtain the objective for each pilot country and confirm availability and rules for the separate category allocations. Reconcile Finance terms and budget policy against actual settlement. Confirm feasible starts, durations, gaps, price locks and retailer constraints, then compare the optimized plan with the current calendar on an authorized example.

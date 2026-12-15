@@ -5,6 +5,8 @@ from decimal import Decimal
 from itertools import groupby
 from statistics import mean
 
+from pydantic import Field
+
 from .campaigns import DemandSettings, _days, _events
 from .config import Config
 from .contracts import Contract, Id, Report
@@ -13,6 +15,7 @@ from .events import Reference, _active, _company_depth
 from .validation import InvalidBatch, _validate_rows, _validated_sellout
 
 DAY = timedelta(days=1)
+BASELINES = ("ordinary", "weekday", "pooled", "recent")
 
 
 class Errors(Contract):
@@ -68,6 +71,8 @@ class Quarter(Contract):
     end: date
     response: ResponseModel
     series: list[SeriesResult]
+    ordinary_errors: dict[str, Errors] = Field(default_factory=dict)
+    recent_supported_days: int = 0
 
 
 class BacktestReport(Contract):
@@ -94,11 +99,14 @@ class BacktestReport(Contract):
         for q in self.quarters:
             lines.append(f"\n{q.start} through {q.end} | {q.response.training_events} earlier events"
                          f" | response slope {fmt(q.response.slope)}")
+            if q.ordinary_errors:
+                lines.append(f"Recent history available on {q.recent_supported_days} of "
+                             f"{q.ordinary_errors['pooled'].count} shared ordinary days")
             for s in q.series:
                 metrics = s.ordinary_errors
-                errors = " / ".join(fmt(metrics[name].mae) for name in ("ordinary", "weekday", "pooled"))
+                errors = " / ".join(fmt(score.mae) for score in metrics.values())
                 lines.append(f"{s.retailer_id}/{s.sku_id} | shared {metrics['pooled'].count}/{s.ordinary_days}"
-                             f" | ordinary / weekday / pooled MAE {errors}"
+                             f" | {' / '.join(metrics)} MAE {errors}"
                              f" | missing dates {s.missing_days}")
                 lines.append(f"  {len(s.placebos)} placebo weekends | total-volume MAE "
                              f"{fmt(s.placebo_errors.mae)} | unmatched plan days {s.unmatched_plan_days}")
@@ -274,7 +282,7 @@ def _training_days(days, protected, cutoff):
 def _fold(groups, plans, config, settings, reference, start, end, samples):
     model = fit_response(samples)
     settings = settings.model_copy(update={"history_before": start})
-    series = []
+    series, ordinary_pairs = [], []
     histories, targets, training = {}, {}, {}
     eligible = {}
     for key in sorted(groups.keys() | plans.keys()):
@@ -293,11 +301,11 @@ def _fold(groups, plans, config, settings, reference, start, end, samples):
         retailer, sku = key
         week, index = forecasts[key], targets[key]
         ordinary = eligible[key]
-        methods = ("ordinary", "weekday", "pooled")
         shared = sorted(d for d in ordinary if week[d.weekday()].pooled is not None)
-        metrics = {method: _errors((getattr(week[d.weekday()], method), index[d][1].volume)
-                                   for d in shared) for method in methods}
-        supported = {m: sum(getattr(week[d.weekday()], m) is not None for d in ordinary) for m in methods}
+        pairs = [(week[d.weekday()], index[d][1].volume) for d in shared]
+        ordinary_pairs.extend(pairs)
+        metrics = _ordinary_errors(pairs)
+        supported = {m: sum(getattr(week[d.weekday()], m) is not None for d in ordinary) for m in BASELINES}
         controls = {other: eligible[other, item] for other, item in targets
                     if item == sku and other != retailer}
         calendar = plans.get(key, {})
@@ -329,7 +337,14 @@ def _fold(groups, plans, config, settings, reference, start, end, samples):
                              for name in ("baseline", "predicted_plan")},
             unmatched_plan_days=unmatched,
         ))
-    return Quarter(start=start, end=end, response=model, series=series)
+    return Quarter(start=start, end=end, response=model, series=series,
+                   ordinary_errors=_ordinary_errors(ordinary_pairs),
+                   recent_supported_days=sum(w.recent_supported for w, _ in ordinary_pairs))
+
+
+def _ordinary_errors(pairs):
+    return {name: _errors((getattr(week, name), actual) for week, actual in pairs)
+            for name in BASELINES}
 
 
 def _fit_quarters(rows, calendar, config, settings, reference):

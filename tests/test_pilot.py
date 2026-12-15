@@ -46,6 +46,14 @@ class PilotTests(unittest.TestCase):
         for path in list(self.folder.iterdir()):
             if path.name not in ("sales.csv", "series.json"):
                 path.unlink()
+        path = self.folder / "sales.csv"
+        with path.open(newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        with path.open("w", newline="") as stream:
+            columns = [k for k in rows[0] if not k.startswith("planned_") and k != "decision_date"]
+            writer = csv.DictWriter(stream, fieldnames=columns, extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(rows)
         self.change("sales.csv", sellout_amount=11770, regular_price="")
         report = self.review()
         self.assertIn("Archive unavailable", report)
@@ -62,12 +70,12 @@ class PilotTests(unittest.TestCase):
         self.assertNotIn("Observed excess", report)
 
     def test_detached_or_late_archive(self):
-        self.change("plans.csv", decision_date="2026-01-01", company_promo_price=445)
+        self.change("sales.csv", decision_date="2026-01-01", planned_company_promo_price=445)
         report = self.review()
         self.assertIn("company_promo_price differs", report)
         self.assertIn("quarterly cutoff", report)
         self.assertNotIn("Archive matches", report)
-        self.change("plans.csv", campaign_id="X")
+        self.change("sales.csv", planned_campaign_id="X")
         self.assertIn("1 observed only", self.review())
         (self.folder / "plan.yaml").write_text("unexpected: mapping")
         with self.assertRaisesRegex(ValueError, "legacy YAML"):

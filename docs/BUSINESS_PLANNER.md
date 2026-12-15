@@ -58,7 +58,7 @@ For prepared calendars set the reference in simulation.json. The [producer hando
 Run `python planner.py --inputs FOLDER` or add `--save-html offers.html`. Keep private files in an authorized environment. Use the [producer example](PRODUCER_HANDOFF.md#synthetic-example-only) as a working folder.
 
 - Include sales.csv, series.json and simulation.json. Optional manifest.json accepts the booleans approve_list and unchecked_coverage. Both default to false.
-- Supply plans.csv for learning historical offer response. Earlier folders may use sellout.yaml and plan.yaml in place of series.json.
+- Keep archived terms and decision_date on the corresponding sales.csv row for learning historical offer response. Earlier folders can still supply plans.csv separately and use YAML mappings.
 - Include economics.json for financial comparison. Without it the planner compares volume only. Selection requires a volume or contribution policy, named candidates, forecast spend and a budget. Contribution also requires unit receipts and costs. Changing a limit explores a scenario and leaves source files unchanged.
 
 Input checks, [forecasts](SIMULATION.md) and [economics](ECONOMICS.md) run in Python at startup. Only supplied calendars and rates are used for a prepared case. Include an empty calendar as a policy candidate to make no promotion selectable. Filters identify calendars containing a matching offer. Forecasts and costs cover the entire calendar. Missing estimates for a candidate within the active day cap prevent a recommendation. Minimum sufficient budgets round up to cover unrounded forecast spend.

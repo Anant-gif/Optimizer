@@ -12,15 +12,14 @@ import yaml
 from pydantic import StrictBool, field_validator
 
 from promo_optimizer import BacktestReport, DemandSettings
-from promo_optimizer.config import producer_config
 from promo_optimizer.backtest import _fit_quarters
 from promo_optimizer.benchmark import benchmark
 from promo_optimizer.campaigns import _days, _events
 from promo_optimizer.contracts import Contract, Id, Quantity
 from promo_optimizer.events import _active
-from promo_optimizer.validation import InvalidBatch, _csv_records, _validated_sellout
+from promo_optimizer.validation import InvalidBatch
 from scripts.benchmark_example import write_scorecard
-from scripts.check_pilot import archive_check, load_archive, sales_totals
+from scripts.check_pilot import archive_check, load_history, sales_totals
 
 CATEGORIES = ("diapers", "tissues")
 MEASURES = ("quantity", "amount", "volume")
@@ -91,13 +90,9 @@ def _audit(rows, cfg, archive, sample):
 
 
 def inspect(folder, category, compare=False):
-    cfg = producer_config(folder, "sellout")
-    if cfg.category != category:
-        raise ValueError("The folder name and sellout category must agree.")
+    cfg, sales, rows, plans, calendar = load_history(folder, category)
     path = folder / "pilot.json"
     options = Settings.model_validate(json.loads(path.read_bytes(), parse_float=Decimal)) if path.exists() else Settings()
-    sales, rows = _validated_sellout(_csv_records(folder / "sales.csv", cfg), cfg)
-    plans, calendar = load_archive(folder, cfg)
     audit = _audit(rows, cfg, calendar, options.sample)
     result = dict(country=cfg.country, currency=cfg.currency, unit=cfg.volume_unit,
                   quantity_unit=cfg.quantity_unit, start=min(r.day for r in rows), end=max(r.day for r in rows),
@@ -138,7 +133,8 @@ def inspect(folder, category, compare=False):
             return result
         result["benchmark"] = scores
         result["ordinary_days"] = [
-            dict(start=q.start, end=q.end, series=[
+            dict(start=q.start, end=q.end, recent_supported_days=q.recent_supported_days,
+                 scores={k: v.model_dump() for k, v in q.ordinary_errors.items()}, series=[
                 dict(retailer=s.retailer_id, sku=s.sku_id, eligible=s.ordinary_days,
                      scores={k: v.model_dump() for k, v in s.ordinary_errors.items()},
                      placebo=s.placebo_errors.model_dump()) for s in q.series])
@@ -212,6 +208,19 @@ def save(folder, source, results):
     if reports:
         with (folder / "quarterly.csv").open("x", encoding="utf-8-sig", newline="") as stream:
             write_scorecard(stream, reports, source=source)
+        with (folder / "baselines.csv").open("x", encoding="utf-8-sig", newline="") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(["Source", "Category", "Unit", "Quarter", "Shared days", "Recent fallback days",
+                             "Method", "Mean bias", "Mean absolute error", "WAPE (%)"])
+            for category, report in reports.items():
+                for q in results[category]["ordinary_days"]:
+                    for method in ("pooled", "recent"):
+                        score = q["scores"][method]
+                        fallback = score["count"] - q["recent_supported_days"] if method == "recent" else None
+                        writer.writerow([source, category, report["unit"], q["start"], score["count"], fallback,
+                                         method, *[round(score[k], 3) if score[k] is not None else None
+                                                   for k in ("bias", "mae")],
+                                         round(100 * score["wape"], 4) if score["wape"] is not None else None])
 
 
 def demo_files(root):

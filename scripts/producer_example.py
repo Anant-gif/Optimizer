@@ -9,24 +9,33 @@ import planner
 from promo_optimizer import EconomicsCase, SimulationCase
 from promo_optimizer.allocation import weekend_review
 from promo_optimizer.config import HEADERS, SeriesSpec
-
-
-def _history(folder, name, mapping, source, cutoff):
-    old = mapping.columns
-    headers = {field: HEADERS.get(field, field) for field in old}
-    with (folder / name).open("x", newline="", encoding="utf-8") as stream:
-        writer = csv.writer(stream)
-        writer.writerow(headers.values())
-        for row in csv.DictReader(io.StringIO(source)):
-            if row[old["day"]] <= cutoff:
-                writer.writerow(row[key] for key in old.values())
+from promo_optimizer.inputs import BOOKING, KEYS
 
 
 def write_history(folder, data, cutoff):
+    """Make a combined synthetic source from the demo's independently generated decisions."""
     scope = data.sales_mapping.model_dump(include=set(SeriesSpec.model_fields))
     (folder / "series.json").write_text(json.dumps(scope, indent=2) + "\n", encoding="utf-8")
-    _history(folder, "sales.csv", data.sales_mapping, data.sales, cutoff)
-    _history(folder, "plans.csv", data.plan_mapping, data.plans, cutoff)
+
+    def key(row, mapping):
+        return tuple(row[mapping[k]] for k in KEYS)
+
+    booked = {}
+    mapping = data.plan_mapping.columns
+    for row in csv.DictReader(io.StringIO(data.plans)):
+        if row[mapping["day"]] <= cutoff:
+            booked[key(row, mapping)] = {name: row[mapping[field]] for field, name in BOOKING.items()}
+    sales = data.sales_mapping.columns
+    headers = {HEADERS.get(k, k): name for k, name in sales.items()}
+    with (folder / "sales.csv").open("x", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=[*headers, *BOOKING.values()])
+        writer.writeheader()
+        for row in csv.DictReader(io.StringIO(data.sales)):
+            if row[sales["day"]] <= cutoff:
+                observed = {k: row[name] for k, name in headers.items()}
+                writer.writerow(observed | booked.pop(key(row, sales), {}))
+        for values, decision in booked.items():
+            writer.writerow(dict(zip(KEYS.values(), values, strict=True)) | decision)
 
 
 def write_example(folder):

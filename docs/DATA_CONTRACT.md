@@ -1,10 +1,10 @@
 # Contract v1
 
-One batch covers one country, category, currency and dataset. A history row or a plan row is unique by country, retailer_id, sku_id and day. A plan is a separate proposed calendar. Submit archived plans in a single batch. Use a separate [simulation case](SIMULATION.md) for named alternative calendars. The [producer handoff](PRODUCER_HANDOFF.md) defines the CSV names and series.json declaration. Legacy YAML aliases remain supported. Field names below are the internal contract names.
+This page describes the existing internal model records. Finalize the external data contract and validation rules after reviewing an authorized sample. The [combined series](PRODUCER_HANDOFF.md) carries observed sales and optional archived decisions on one row. The reader passes them to the models as separate records, each unique by country, retailer_id, sku_id and day. One batch covers one country, category and currency. Use a separate [simulation case](SIMULATION.md) for named alternative calendars. The [producer handoff](PRODUCER_HANDOFF.md) defines the CSV names and series.json declaration. Legacy YAML aliases remain supported. Field names below are the internal contract names.
 
 The optional [economics case](ECONOMICS.md) supplies separate manufacturer terms per physical unit and fees per offer window. Keep these fields outside the sellout and daily plan contracts.
 
-## Required fields shared by both inputs
+## Required fields shared by both internal records
 
 | Field | Interpretation |
 |---|---|
@@ -29,7 +29,7 @@ Optional shared fields are list_price and company_promo_price (positive in confi
 | regular_price | No | Existing regular price, in price_unit. Verify its source before use. |
 | reporting_stores | No | Distinct stores reporting for this observation |
 
-Reporting stores can include stores that reported zero sales. Billed stores only count stores with sales. If only billed counts are available, omit the optional `reporting_stores` mapping. Keep billed counts upstream for separate analysis. A missing reporting count leaves coverage unknown.
+Reporting stores can include stores that reported zero sales. Billed stores only count stores with sales. If only billed counts are available, omit the optional `reporting_stores` mapping. Billed counts can travel as unused features. A missing reporting count leaves coverage unknown.
 
 For a discount-derived promotion flag, verify the reference, compared price, threshold and missing-value rules before mapping it to `company_price_promo`. A discount based on realized sellout price alone cannot establish a manufacturer offer. Keep unresolved history flags blank.
 

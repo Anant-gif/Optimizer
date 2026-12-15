@@ -8,8 +8,9 @@ from pathlib import Path
 import yaml
 
 from . import (EconomicsCase, evaluate_economics, DemandSettings, assess_campaigns, backtest_quarters, load_config,
-               SimulationCase, simulate_calendars, validate_csv)
+               SimulationCase, simulate_calendars, validate_rows)
 from .config import producer_config
+from .inputs import project_series
 from .validation import InvalidBatch, _csv_records
 
 
@@ -51,8 +52,8 @@ def main():
         parser.error("--json requires --simulate")
     if args.plans and not (args.backtest or args.benchmark or args.simulate):
         parser.error("--plans requires --benchmark, --backtest or --simulate")
-    if args.approved_reference and not args.plans:
-        parser.error("--approved-reference requires --plans")
+    if args.approved_reference and not (args.backtest or args.benchmark or args.simulate):
+        parser.error("--approved-reference requires --benchmark, --backtest or --simulate")
     if args.history_before and not args.campaigns:
         parser.error("--history-before requires --campaigns")
     if args.allow_unknown_coverage and not (args.campaigns or args.backtest or args.benchmark or args.simulate):
@@ -62,12 +63,16 @@ def main():
         output = args.campaigns or args.backtest or args.benchmark
         if args.simulate:
             output = "json" if args.json else "text"
+        rows = _csv_records(args.csv, cfg)
+        plan_cfg = _config(args.plans[0], "plan", args.plans[1]) if args.plans else None
+        plans = _csv_records(args.plans[1], plan_cfg) if args.plans else None
+        if Path(args.config).name == "series.json":
+            rows, plans, plan_cfg = project_series(rows, cfg, plans=plans, plan_config=plan_cfg)
+        if args.approved_reference and plans is None:
+            parser.error("--approved-reference requires embedded decisions or --plans")
         if output:
-            rows = _csv_records(args.csv, cfg)
             min_stores = None if args.allow_unknown_coverage else 1
             if args.backtest or args.benchmark or args.simulate:
-                plan_cfg = _config(args.plans[0], "plan", args.plans[1]) if args.plans else None
-                plans = _csv_records(args.plans[1], plan_cfg) if args.plans else None
                 options = dict(plans=plans, plan_config=plan_cfg,
                                approved_reference=args.approved_reference,
                                settings=DemandSettings(min_reporting_stores=min_stores))
@@ -90,7 +95,7 @@ def main():
                 report = assess_campaigns(rows, cfg, settings=settings)
             print(report.summary() if output == "text" else report.model_dump_json(indent=2))
             return 0
-        result = validate_csv(args.csv, cfg)
+        result = validate_rows(rows, cfg)
     except InvalidBatch as error:
         print(error.report.model_dump_json(indent=2), file=sys.stderr)
         return 1

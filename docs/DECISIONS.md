@@ -1,4 +1,4 @@
-# Decision log | 14 December 2026
+# Decision log | 15 December 2026
 
 | Status | Decision | Reason and implications |
 |---|---|---|
@@ -26,8 +26,10 @@
 | M12 pilot | Support volume and manufacturer contribution as alternative objectives | Volume selection needs complete forecast spend. Missing receipts or costs withhold contribution. No country has been assigned a real objective. |
 | M12 data | Producer can supply both historical series | Reconcile the authorized records before reporting accuracy or business results. |
 | M13 pilot | Keep historical reconciliation independent of finance and future calendars | The default run checks both producer histories without model training. An explicit benchmark request compares eligible categories independently after sample reconciliation and price approval. |
-| M14 owner decision | The producer prepares the two daily series and declares scope and units once | Use the standard headers in the [handoff](PRODUCER_HANDOFF.md). Keep prior YAML mappings for compatibility. The business UI only presents planning decisions. |
+| M14 initial design, superseded by M15 | The producer prepares the two daily series and declares scope and units once | Use the standard headers in the [handoff](PRODUCER_HANDOFF.md). Keep prior YAML mappings for compatibility. The business UI only presents planning decisions. |
 | M14 model inputs | Keep time, unit, coverage and offer checks | Derive scenario depth from approved planned prices. The producer owns regular prices and realized discounts. Never infer company funding or complete coverage from shopper outcomes. |
+| M15 owner guidance | Consume one producer series with sales, promotions and other features | Keep archived booking terms distinct from observed outcomes in memory. Review the real sample before agreeing on a producer contract or adding business checks. |
+| M15 model comparison | Keep the pooled weekday model for planning | Compare the recent adjustment on matched ordinary days. Results varied across synthetic quarters. |
 | Deferred by owner | Market-share optimization | Retain country objectives. No share denominator or market model is required for discovery. |
 
 The examples use DEMO, INR, packs, diaper pieces and tissue kilograms for illustration. No real mapping or causal estimate has been verified.

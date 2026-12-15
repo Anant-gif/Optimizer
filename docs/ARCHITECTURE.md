@@ -10,7 +10,7 @@
 
 ## Code path
 
-1. `promo_optimizer/config.py` reads the shared unit declaration. `promo_optimizer/inputs.py` loads the supplied files and scenario settings. Legacy YAML aliases remain available.
+1. `promo_optimizer/config.py` reads the shared unit declaration. `promo_optimizer/inputs.py` reads one combined sales series and scenario settings. Only the daily key and archived booking columns enter the plan record. Other producer features stay outside the model until their timing and value are established. Legacy YAML aliases remain available.
 2. `validation.py` checks the daily contract as part of modeling. `events.py` groups producer IDs and checks price depth. `campaigns.py` excludes ambiguous evidence. The engine never fills missing sales dates or repairs source records.
 3. `backtest.py`, `demand.py` and `benchmark.py` evaluate earlier-quarter fits. `simulation.py` applies a common fit to the candidate calendars. Observed shopper prices and contemporaneous billed stores are excluded from forward planning.
 4. `portfolio.py`, `economics.py` and `allocation.py` account for changes, value offers and compare feasible combinations. Preserve unknown secondary effects and financial terms.

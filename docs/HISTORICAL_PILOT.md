@@ -1,6 +1,6 @@
 # Historical validation for diapers and tissues
 
-Use one country per run. A budget, commercial terms and a future calendar are unnecessary. The producer supplies the existing two daily exports per category. The producer declares units in series.json. An analyst supplies the dashboard comparison and any approval to use list price. No new upstream transformations are required.
+Use one country per run. A budget, commercial terms and a future calendar are unnecessary. The producer supplies one combined daily series per category. Declare units in series.json. An analyst supplies the dashboard comparison and any approval to use list price. No new upstream transformations are required.
 
 ## Run locally
 
@@ -17,17 +17,15 @@ Keep company files and reports in the authorized workspace. The script reads inp
 data/
   diapers/
     sales.csv
-    plans.csv
     series.json
     pilot.json
   tissues/
     sales.csv
-    plans.csv
     series.json
     pilot.json
 ```
 
-Start with sales.csv and series.json. Use the [producer guide](PRODUCER_HANDOFF.md) for the row definitions, zero-sales days and store counts. Declare scope and units once per folder. Billed stores count stores with a sale and cannot establish reporting coverage. If the archive is unavailable, omit plans.csv. Existing YAML folder pairs remain supported. The first run works without pilot.json.
+Start with sales.csv and series.json. Use the [producer guide](PRODUCER_HANDOFF.md) for the row definitions, zero-sales days and store counts. Declare scope and units once per folder. Billed stores count stores with a sale and cannot establish reporting coverage. Leave the booking fields blank when the archive is unavailable. Earlier folders with separate plans and YAML mappings remain supported. The first run works without pilot.json.
 
 ```sh
 python -m scripts.historical_pilot --inputs data --out outputs/first-check
@@ -74,6 +72,7 @@ The combined runner compares models only for a category with a complete sample c
 |---|---|
 | summary.txt | Coverage, sample status, aggregate differences and any pending checks. Keep this local because totals can be sensitive. |
 | report.json | Detailed diagnostics, IDs, dates, archive discrepancies, dashboard differences, day issues and, when available, event forecasts, retailer errors and ordinary-day scores. |
+| baselines.csv | Quarterly errors on shared ordinary days for the pooled and recent forecasts. Fallback days use the pooled forecast because recent history was sparse. |
 | quarterly.csv | One row per category, quarter and method when a benchmark runs. Read WAPE as a percentage and bias as forecast minus actual in the category unit. |
 
 Exit code 1 signals pending work. Check the follow-up messages and the affected category in report.json. Exit code 2 signals a command or output path problem. Exit code 0 means the requested checks completed without pending items. Review warnings and exclusions even after a successful run.

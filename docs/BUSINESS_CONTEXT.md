@@ -10,7 +10,7 @@ The first comparison is the company's planned promotion versus removing that pro
 
 ## Planning decisions confirmed by the owner
 
-- The owner wants both diapers and tissues modeled. The owner confirms the producer can supply historical sales and promotion series for both categories. Request additional features only when a specific modeling need emerges.
+- The owner wants both diapers and tissues modeled. The producer supplies a combined daily series with sales, promotions and features. The examples keep categories separate because their volume units differ. Request additional features only when a specific modeling need emerges.
 - The owner confirms historical company promotion start and end dates, approved prices and booking dates are available. Verify archived versions, timing, execution and identifier consistency in the authorized environment.
 - Company decisions are made for each SKU and retailer. Include country in the context and validate key uniqueness across countries. Brand and retailer totals support evaluation.
 - Prices typically change monthly or by campaign. Planning usually extends through next quarter. Daily observations support scoring the days within each candidate plan.

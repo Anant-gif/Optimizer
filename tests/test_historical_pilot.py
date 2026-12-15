@@ -71,7 +71,7 @@ class HistoryPilotTests(unittest.TestCase):
         self.assertNotIn("benchmark", r)
         self.sample["dashboard"][2] = 3080
         self.configure()
-        self.change("plans.csv", lambda rows: next(r for r in rows if r["campaign_id"] == "C01")
+        self.change("sales.csv", lambda rows: next(r for r in rows if r["campaign_id"] == "C01")
                     .update(decision_date="2026-01-01"))
         r = inspect(self.folder, "diapers", True)
         self.assertEqual(r["sample"]["archive"], "review")
@@ -126,4 +126,11 @@ class HistoryPilotTests(unittest.TestCase):
         with (self.root / "out" / "quarterly.csv").open(encoding="utf-8-sig") as f:
             rows = list(csv.DictReader(f))
         self.assertEqual(len(rows), 27)
+        with (self.root / "out" / "baselines.csv").open(encoding="utf-8-sig") as f:
+            scores = list(csv.DictReader(f))
+        self.assertEqual(len(scores), 18)
+        self.assertEqual({s["Method"] for s in scores}, {"pooled", "recent"})
+        for pooled, recent in zip(scores[::2], scores[1::2], strict=True):
+            self.assertEqual(pooled["Shared days"], recent["Shared days"])
+            self.assertLessEqual(int(recent["Recent fallback days"]), int(recent["Shared days"]))
         self.assertEqual({(r["Category"], r["Source"]) for r in rows}, {("tissues", "Local files")})

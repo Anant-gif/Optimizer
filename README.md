@@ -1,4 +1,4 @@
-# Promo Optimizer | 0.20.0
+# Promo Optimizer | 0.21.0
 
 Compare promotion calendars by expected volume, spend and manufacturer contribution. Choose a country and category, compare discounts and print the decision or export a retailer and SKU action list.
 
@@ -17,7 +17,7 @@ Open [the local planner](http://127.0.0.1:8765/). The synthetic countries use th
 
 ## Use producer data
 
-The producer prepares one daily sales series and a separate archive of company offers. Use a folder per country and category. Each folder contains **sales.csv**, **plans.csv** and **series.json** declaring scope and units. No column wizard is needed. [Existing YAML folders](docs/DATA_CONTRACT.md) still work.
+Use **one combined daily series** per country and category. The [working example](examples/producer/sales.csv) puts sales, executed promotions, dated bookings and other features on the same retailer–SKU–day row in **sales.csv**. The optimizer reads only the fields it uses. A small **series.json** setting declares scope and units. The [handoff](docs/PRODUCER_HANDOFF.md) is provisional until the first real sample. Existing split files and YAML folders still work.
 
 Planning supplies **simulation.json** with the forecast horizon, reference calendar and alternatives. Supply **manifest.json** to record list-price approval and **economics.json** for budgets, funding, fees and any contribution calculations. The [producer example](docs/PRODUCER_HANDOFF.md#synthetic-example-only) generates a complete synthetic folder.
 

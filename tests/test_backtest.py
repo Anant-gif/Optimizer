@@ -148,6 +148,37 @@ class QuarterlyTests(unittest.TestCase):
         self.assertFalse(group.placebos)
         self.assertIn("insufficient_pooled_history", group.events[0].issues)
 
+    def test_recent_level_on_identical_ordinary_days(self):
+        # Two equal series, constant demand, with a persistent change 21 days before January.
+        for level in (0, 10, 16):
+            sales = []
+            for r in self.sales:
+                if r["date"] > "2026-03-31" or r["item"] != "D1":
+                    continue
+                packs = 10 if r["date"] < "2025-12-11" else level
+                sales.append(dict(r, packs=packs, pieces=40*packs, amount=490*packs,
+                                  price_cut=0, offer="", event=""))
+            q, = backtest_quarters(sales, self.cfg).quarters
+            self.assertEqual(q.recent_supported_days, 180)
+            self.assertEqual({score.count for score in q.ordinary_errors.values()}, {180})
+            current, recent = (q.ordinary_errors[k] for k in ("pooled", "recent"))
+            self.assertEqual(current.bias, (10-level)*40)
+            self.assertEqual(recent.bias, (10-level)*20)
+            self.assertEqual(recent.mae, current.mae/2)
+            self.assertEqual(recent.wape, recent.mae/(level*40) if level else None)
+
+    def test_recent_uses_only_eligible_history_and_falls_back(self):
+        # An unexecuted planned cut and its protected week remove two recent Fridays.
+        booking = dict(self.plans[0], date="2025-12-19", planned_on="2025-12-01", event="EARLY")
+        q = self.run_demo(plans=self.plans + [booking]).quarters[0]
+        series = q.series[0]
+        for forecast in series.forecast_by_weekday.values():
+            self.assertIsNotNone(forecast.pooled)
+            self.assertEqual(forecast.recent, forecast.pooled)
+            self.assertFalse(forecast.recent_supported)
+        self.assertEqual(q.ordinary_errors["recent"].count - q.recent_supported_days, series.ordinary_days)
+        self.assertEqual(series.ordinary_errors["pooled"], series.ordinary_errors["recent"])
+
     def test_fit_and_extrapolation_guard(self):
         a, b = Decimal(".1"), Decimal(".2")
         one = ("R1", date(2025, 2, 1), a, a * 2)
