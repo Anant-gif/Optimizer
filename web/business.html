@@ -16,6 +16,7 @@
   <div class="flex title"><div><h1>Promotion planner</h1><p id="scope"></p></div>
     <div class="flex" id="impactBox"><label for="impact">Other sales</label><select id="impact"><option value="0">Assume no change</option><option value="1">Assume lost sales</option></select></div>
   </div>
+  <div id="modes" class="switch" hidden><button id="single">Single offer</button><button id="shared">Shared budget</button></div>
   <section class="filters card" aria-label="Planning options">
     <label>Retailer<select id="retailer"></select></label>
     <label>Product<select id="product"></select></label>
@@ -27,9 +28,10 @@
   </section>
   <div id="live" aria-live="polite"></div>
   <section id="summary" aria-live="polite" aria-label="Plan recommendation"></section>
+  <section id="allocation" class="card inside" hidden></section>
   <div class="columns">
     <section class="card comparison">
-      <div class="flex inside"><div><h2>Compare offers</h2><p id="count"></p></div>
+      <div class="flex inside"><div><h2 id="compareTitle">Compare offers</h2><p id="count"></p></div>
         <div class="switch" id="switch"><button id="all">All</button><button id="feasible">Within limits</button></div>
       </div>
       <div id="rows"></div>

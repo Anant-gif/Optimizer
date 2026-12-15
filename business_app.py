@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from promo_optimizer import EconomicsCase, evaluate_economics, simulate_calendars
+from promo_optimizer.allocation import combine_offers, weekend_demo
 from promo_optimizer.business import business_options, demo_choices
 
 WEB = Path(__file__).resolve().parent / "web"
@@ -29,16 +30,28 @@ def prepared(folder, input_type):
                       unchecked_coverage=settings.get("unchecked_coverage", False))
 
 
-def build_workspace(data, prepare, synthetic=False):
+def build_workspace(data, prepare, synthetic=False, *, combine=False):
     sales, cfg, case, options, _, _ = prepare(data)
     terms = EconomicsCase.model_validate_json(data.economics) if data.economics is not None else None
+    if combine:
+        if synthetic or terms is None:
+            raise ValueError("Provide a prepared offer menu and economics for independent combinations.")
+        case, terms = combine_offers(case, terms, assume_independent=True)
     views = []
     for losses in ([False, True] if synthetic else [False]):
         proposed, rates = demo_choices(case, terms, losses) if synthetic else (case, terms)
         sim = simulate_calendars(sales, cfg, proposed, **options)
         finance = evaluate_economics(sim, rates) if rates else None
         views.append(business_options(sim, finance))
-    return dict(synthetic=synthetic, views=views)
+    workspace = dict(synthetic=synthetic, views=views)
+    if synthetic:
+        shared = []
+        for losses in (False, True):
+            joint, prices = weekend_demo(case, terms, losses=losses)
+            sim = simulate_calendars(sales, cfg, joint, **options)
+            shared.append(business_options(sim, evaluate_economics(sim, prices)))
+        workspace["shared"] = shared
+    return workspace
 
 
 def html_bytes(workspace):

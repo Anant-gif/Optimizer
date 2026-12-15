@@ -266,7 +266,11 @@ def main():
     mode.add_argument("--workbench", action="store_true", help="Run the separate analyst tools")
     mode.add_argument("--inputs", type=Path, help="Folder of prepared data, calendars and terms")
     parser.add_argument("--save-html", type=Path, help="Create a standalone business planner and exit")
+    parser.add_argument("--combine-independent-offers", action="store_true",
+                        help="Generate joint calendars from an approved independent menu in --inputs")
     args = parser.parse_args()
+    if args.combine_independent_offers and not args.inputs:
+        parser.error("--combine-independent-offers requires --inputs")
     handler = PlannerHandler
     if args.workbench and args.save_html:
         parser.error("--save-html is available for the business planner only")
@@ -274,7 +278,8 @@ def main():
         from business_app import build_workspace, business_handler, html_bytes, prepared
         try:
             data = prepared(args.inputs, Inputs) if args.inputs else demo()
-            payload = build_workspace(data, _prepare_run, synthetic=args.inputs is None)
+            payload = build_workspace(data, _prepare_run, synthetic=args.inputs is None,
+                                      combine=args.combine_independent_offers)
             page = html_bytes(payload)
             if args.save_html:
                 with args.save_html.open("xb") as stream:

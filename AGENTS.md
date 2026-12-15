@@ -4,7 +4,7 @@ Start with README.md and docs/ROADMAP.md. Read docs/BUSINESS_CONTEXT.md, docs/DE
 
 ## Current checkpoint
 
-M0 through M7 have synthetic examples. See docs/SIMULATION.md and docs/ECONOMICS.md. See docs/BUSINESS_PLANNER.md for the default UI. Keep analyst tools separate. Next verify commercial terms and candidate calendars on an authorized example. Keep assumptions explicit and leave company finance definitions and budget policy open. See docs/PORTFOLIO.md. See docs/BACKTEST.md for interpretation and outstanding source checks. See docs/CAMPAIGNS.md for interpretation. See docs/PRICING.md for benchmark settings. See docs/ROADMAP.md for scope. Company data discovery remains separate in docs/WORK_CODEX.md.
+M0 through M8 have synthetic examples. See docs/SIMULATION.md and docs/ECONOMICS.md. See docs/BUSINESS_PLANNER.md for the default UI. Keep analyst tools separate. Next verify commercial terms and candidate calendars on an authorized example. Keep assumptions explicit and leave company finance definitions and budget policy open. See docs/PORTFOLIO.md. See docs/BACKTEST.md for interpretation and outstanding source checks. See docs/CAMPAIGNS.md for interpretation. See docs/PRICING.md for benchmark settings. See docs/ROADMAP.md for scope. Company data discovery remains separate in docs/WORK_CODEX.md.
 
 ## Working rules
 

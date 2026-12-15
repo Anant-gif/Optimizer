@@ -64,3 +64,14 @@ aside .offer{display:flex;align-items:center;gap:6px 15px;flex-wrap:wrap;padding
 aside .price{font-size:16px}.lines,.line,.line.total{padding:3px 0;margin:0}.lines h3{margin:4px 0}
 #assumptions{margin:9px 0;font-size:10px}footer{padding:6px 0;font-size:10px}
 }
+
+#modes{width:fit-content;margin-bottom:14px;border:1px solid var(--line)}
+#modes button{font-size:14px;padding:7px 16px}
+#modes button[aria-pressed=true]{background:var(--green);color:white}
+.filters.joint{grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+#allocation{margin:0 0 16px}
+.mix{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}
+.slot{background:#f3f6f5;border-radius:9px;padding:12px}
+.slot.active{background:#e5f6ee;color:var(--green)}
+.slot b{display:block;font-size:19px;margin:4px 0}
+@media print{#modes,#allocation button{display:none}.mix{grid-template-columns:repeat(4,minmax(0,1fr))}.slot{padding:5px}}

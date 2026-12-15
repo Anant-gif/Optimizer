@@ -68,6 +68,10 @@ def _option(calendar, result, value, ordinary, terms):
                             duration=(o.end-o.day).days+1, listing=o.list_price, price=o.company_promo_price,
                             discount=depth*100 if depth is not None else None,
                             funding=term.funding_per_unit if term else None, fee=term.fixed_fee if term else None))
+    if value and value.totals:
+        spends = {(c.key, c.campaign_id): c.funding + c.fixed_fee for c in value.campaigns}
+        for window, offer in zip(windows, calendar.offers):
+            window["spend"] = spends[((offer.retailer_id, offer.sku_id), offer.campaign_id)]
     totals = value.totals if value else None
     minimum = totals.spend.quantize(CENT, rounding=ROUND_CEILING) if totals else None
     bridge = ceiling = None

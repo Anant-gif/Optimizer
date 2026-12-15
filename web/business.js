@@ -9,23 +9,32 @@ const date=s=>new Date(s+"T12:00:00Z");
 const fmtDate=(s,weekday=false)=>date(s).toLocaleDateString("en-GB",{timeZone:"UTC",weekday:weekday?"short":undefined,day:"numeric",month:"short"});
 const span=o=>fmtDate(o.start,true)+(o.start===o.end?"":" – "+fmtDate(o.end,true));
 const units=()=>data.unit==="piece"?"pieces":data.unit;
+let shared=false;
+const views=()=>shared?workspace.shared:workspace.views;
 let data,selected,page,onlyEligible,displayed,best,budget,limit;
 const format=(v,money=false,signed=false)=>v==null?"—":Number(v).toLocaleString("en-US",{
   style:money?"currency":"decimal",currency:data.currency,maximumFractionDigits:2,minimumFractionDigits:money?2:0,
   signDisplay:signed?"exceptZero":"auto"});
 const cash=(v,signed=false)=>format(v,true,signed);
 const color=v=>Number(v)<0?"minus":Number(v)>0?"plus":"";
-const titleOf=r=>!r.offers.length?"No promotion":workspace.synthetic?format(r.offers[0].discount)+"% off · "+r.offers[0].duration+" days":r.name;
-const subtitle=r=>!r.offers.length?"Sell at regular terms":r.offers.length>1?r.offers.length+" offers · "+r.days+" active days":
+const titleOf=r=>!r.offers.length?"No promotion":shared?r.offers.length+" offer"+(r.offers.length===1?"":"s")+" · "+unique(r.offers.map(o=>o.discount)).map(x=>format(x)+"%").join(" / "):workspace.synthetic?format(r.offers[0].discount)+"% off · "+r.offers[0].duration+" days":r.name;
+const subtitle=r=>shared&&r.offers.length?r.offers.map(o=>o.retailer+"/"+o.sku+" "+format(o.discount)+"%").join(" · "):!r.offers.length?"Sell at regular terms":r.offers.length>1?r.offers.length+" offers · "+r.days+" active days":
   r.offers[0].retailer+" / "+r.offers[0].sku+" · "+span(r.offers[0]);
 function choices(id,items,label,initial,pretty=x=>x){
   const target=$(id);
   target.replaceChildren(new Option(label,""));
   items.forEach(v=>target.add(new Option(pretty(v),v)));
-  target.value=workspace.synthetic?initial:"";
+  target.value=workspace.synthetic&&!shared?initial:"";
 }
 function reset(){
-  $("impact").value="0";data=workspace.views[0];
+  $("impact").value="0";data=views()[0];
+  $("modes").hidden=!workspace.shared;
+  $("single").setAttribute("aria-pressed",String(!shared));
+  $("shared").setAttribute("aria-pressed",String(shared));
+  $("compareTitle").textContent=shared?"Compare calendars":"Compare offers";
+  for(const id of ["retailer","product","start","duration"])$(id).parentElement.hidden=shared;
+  $("budget").closest(".filters").classList.toggle("joint",shared);
+  $("impact").options[1].textContent=shared?"Lose 60 pieces per offer":"Assume lost sales";
   const windows=data.options.flatMap(r=>r.offers);
   choices("retailer",unique(windows.map(o=>o.retailer)).sort(),"All retailers","R1");
   choices("product",unique(windows.map(o=>o.sku)).sort(),"All products","D1",sku=>{
@@ -35,15 +44,17 @@ function reset(){
   choices("start",unique(windows.map(o=>o.start)).sort(),"Any date","2026-04-17",v=>fmtDate(v,true));
   choices("duration",unique(windows.map(o=>o.duration)).sort((a,b)=>a-b),"Any duration","3",v=>v+(v===1?" day":" days"));
   $("budget").value=data.budget??"";$("limit").value=data.day_limit??"";
-  $("budgetTitle").textContent="Budget ("+data.currency+")";
+  $("budgetTitle").textContent=(shared?"Shared budget":"Budget")+" ("+data.currency+")";
   $("budgetLabel").hidden=$("limitLabel").hidden=$("switch").hidden=!data.selection;
   $("source").textContent=workspace.synthetic?"Synthetic example":"Prepared plans";
   $("impactBox").hidden=!workspace.synthetic;
   $("scope").textContent=data.category[0].toUpperCase()+data.category.slice(1)+"  ·  "+fmtDate(data.start)+" – "+fmtDate(data.end)+", "+data.end.slice(0,4)+"  ·  "+data.currency;
+  if(shared)$("scope").textContent="Diapers · 17–19 April 2026 · Two retailers · Two pack sizes · INR";
   $("date").textContent="Planned as of "+data.as_of;
   onlyEligible=false;refresh();
 }
 function inScope(r){
+  if(shared)return true;
   return !r.offers.length||r.offers.some(o=>(!$("retailer").value||o.retailer===$("retailer").value)&&
     (!$("product").value||o.sku===$("product").value)&&(!$("start").value||o.start===$("start").value)&&
     (!$("duration").value||String(o.duration)===$("duration").value));
@@ -78,7 +89,7 @@ function headline(reason){
     kpi("Promotion spend",cash(win.spend),"of "+cash(budget)));
 }
 function refresh(){
-  data=workspace.views[Number($("impact").value)];
+  data=views()[Number($("impact").value)];
   const invalid=!$("limit").validity.valid||!$("budget").validity.valid;
   limit=$("limit").value===""?null:Number($("limit").value);
   budget=$("budget").value===""?null:Number($("budget").value);
@@ -102,9 +113,10 @@ function refresh(){
   $("all").setAttribute("aria-pressed",String(!onlyEligible));
   $("feasible").setAttribute("aria-pressed",String(onlyEligible));
   headline(reason);
+  allocation(best[0]);
   $("count").textContent=data.selection?eligible.length+" within limits · "+matched.length+" options":"Showing "+displayed.length+" alternatives";
   $("comparisonNote").textContent="Changes are relative to no promotion. Select an offer for details."+
-   (data.options.some(r=>r.offers.length>1)?" Filters find plans containing the selected offer. Totals include the whole plan.":"");
+   (!shared&&data.options.some(r=>r.offers.length>1)?" Filters find plans containing the selected offer. Totals include the whole plan.":"");
   const higher=best.length&&matched.find(r=>status(r)==="Over budget"&&r.rank<best[0].rank);
   const trial=$("trial");trial.replaceChildren();
   if(higher){
@@ -115,7 +127,8 @@ function refresh(){
   }
   paint();
   const notes=[];
-  if(workspace.synthetic)notes.push(Number($("impact").value)?
+  if(shared)notes.push(Number($("impact").value)?"Each promoted product loses 30 pieces at its retailer on each of the next two days. All other secondary effects are zero.":"Each retailer and pack can take 10%, 15%, 20% or no discount. No sales shifts across products, retailers or later dates are assumed.");
+  else if(workspace.synthetic)notes.push(Number($("impact").value)?
     "Lost sales scenario. The other product at the same retailer loses 40 pieces per offer day. The promoted product loses 30 pieces on each of the next two days. Other effects are zero.":
     "The example assumes no impact on other products, retailers or later sales. Switch Other sales to test possible losses.");
   if(data.selection)notes.push("Each retailer and product on offer uses one day of the cap per active date. Spending includes funding on all promoted units and one fee per offer.");
@@ -123,8 +136,23 @@ function refresh(){
   if(data.unchecked)notes.push("Store reporting coverage is unverified.");
   $("assumptions").replaceChildren(...notes.map(p));
 }
+function allocation(win){
+  const panel=$("allocation");
+  panel.hidden=!shared||!win;
+  panel.replaceChildren();
+  if(panel.hidden)return;
+  const slots=div("mix");
+  for(const m of data.members){
+    const o=win.offers.find(w=>w.retailer===m.retailer&&w.sku===m.sku);
+    slots.append(div("slot"+(o?" active":""),small(m.retailer+" / "+m.sku+" · "+m.pack+" pieces"),
+      b(o?format(o.discount)+"% off":"No promotion"),small(o?cash(o.spend)+" spend":"No spend")));
+  }
+  const trial=el("button","",budget===9000?"Compare ₹8,000 budget":"Compare ₹9,000 budget");
+  trial.onclick=()=>{$("budget").value=budget===9000?8000:9000;refresh()};
+  panel.append(div("flex",el("h2","","Recommended weekend calendar"),trial),slots);
+}
 function paint(){
-  const columns=["Offer","Extra "+units(),...(data.financial?["Spend","Extra contribution"]:["Direct lift","Total volume"]),"Status"];
+  const columns=[shared?"Calendar":"Offer","Extra "+units(),...(data.financial?["Spend","Extra contribution"]:["Direct lift","Total volume"]),"Status"];
   const table=el("table","",el("thead","",el("tr","",...columns.map(t=>el("th","",t)))));
   const body=el("tbody","");
   for(const r of displayed.slice(page*6,page*6+6)){
@@ -214,7 +242,7 @@ function detail(){
   if(Number(r.contribution)<0)panel.append(div("hint","This option earns less contribution than running no promotion."));
 }
 function exportCsv(){
-  const fields=["Plan","Status","Inspected","Retailer","Product","Start","End","List price","Offer price",
+  const fields=["Mode","Spend per offer","Plan","Status","Inspected","Retailer","Product","Start","End","List price","Offer price",
     "Discount %","Price unit","Funding per volume unit","Offer fee","Maximum break-even funding per unit",
     "Extra volume","Total volume","Spend","Extra contribution","Currency","Volume unit",
     "Minimum budget","Budget","Active day cap","Other sales assumptions","Limitations","As of","Source"];
@@ -227,7 +255,7 @@ function exportCsv(){
   const decimal=v=>v==null?"":Number(v).toFixed(2);
   for(const r of displayed){
     const join=(k,fmt=v=>v??"")=>r.offers.map(o=>fmt(o[k])).join(" | ");
-    rows.push([r.name,rank(r),r===selected?"Yes":"",join("retailer"),join("sku"),join("start"),join("end"),join("listing"),join("price"),
+    rows.push([shared?"Shared budget":workspace.synthetic?"Single offer":"Prepared plans",join("spend",decimal),r.name,rank(r),r===selected?"Yes":"",join("retailer"),join("sku"),join("start"),join("end"),join("listing"),join("price"),
       join("discount",decimal),data.price_unit,join("funding"),join("fee"),Number(r.funding_ceiling)<0?"Loss at zero":r.funding_ceiling,
       decimal(r.lift),decimal(r.volume),decimal(r.spend),decimal(r.contribution),data.currency,data.unit,r.minimum_budget,budget,limit,
       workspace.synthetic?$("impact").selectedOptions[0].textContent:[r.adjustments?"Supplied changes":"",r.assumed_zero?"Other effects set to zero":""].filter(Boolean).join(" / "),
@@ -238,6 +266,8 @@ function exportCsv(){
   a.href=url;a.download="promotion-options-"+data.as_of+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 for(const key of ["retailer","product","start","duration","impact","budget","limit"])$(key).oninput=refresh;
+$("single").onclick=()=>{shared=false;reset()};
+$("shared").onclick=()=>{shared=true;reset()};
 $("reset").onclick=reset;
 $("all").onclick=()=>{onlyEligible=false;refresh()};
 $("feasible").onclick=()=>{onlyEligible=true;refresh()};

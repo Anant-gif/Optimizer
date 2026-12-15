@@ -1,6 +1,10 @@
-# Promo Optimizer | 0.13.0
+# Promo Optimizer | 0.14.0
 
 Choose a promotion by comparing incremental sales, expected spend and manufacturer contribution against running no promotion. Sample prices, currencies and units are synthetic.
+
+[Download the 54-second executive demo](docs/demo/Promo-Optimizer.mp4?raw=true) · [Decision and assumptions](docs/demo/README.md)
+
+Select **Shared budget** in the example to optimize a weekend across two retailers and two SKUs. Change the cap from ₹8,000 to ₹9,000 and test lower sales after the promotion.
 
 ## Launch the planner
 
