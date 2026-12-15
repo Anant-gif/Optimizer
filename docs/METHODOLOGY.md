@@ -35,4 +35,6 @@ Evaluate substitution across sizes and brands, retailer switching, complementary
 
 The [calendar simulator](SIMULATION.md) applies the pooled discount response to each supported active day. It keeps secondary changes as scenario inputs and reports timing combinations absent from training.
 
+The separate [portfolio study](PORTFOLIO_PILOT.md) fits secondary responses and historical error ranges for isolated offers. Its larger budget exercise requires explicitly independent groups.
+
 The [economics pilot](ECONOMICS.md) values every complete calendar using explicit manufacturer receipts before promotion funding, variable costs, per-unit funding and fixed fees. It compares joint outcomes by enumeration under a supplied objective, forecast spend limit and optional active day limit. Confirm actual settlement, eligibility and cost definitions before using business data. No company budget or profit formula has been approved.

@@ -78,6 +78,10 @@ Version 0.23.0 shows prepared results in [phone and file previews](BUSINESS_PLAN
 
 Version 0.24.0 builds a [three-page site](BUSINESS_PLANNER.md#three-connected-demos) from the synthetic examples. The standalone business planner still runs locally with prepared inputs. The site has no data upload or storage service. Each demo starts with its own settings.
 
+## M19 · Portfolio effects and larger menus
+
+Version 0.25.0 adds a [synthetic study](PORTFOLIO_PILOT.md) of cross-product changes, retailer shifts, post-offer demand and historical error ranges. An exact optimizer selects among independent groups under budget and optional active-day limits. Pause feature development until authorized histories arrive.
+
 ### Remaining work
 
 1. Once an authorized sample arrives, compare the combined columns and their timing with the model's existing checks. Agree on a minimal producer contract and fill any validation gaps. Reconcile one completed offer in each producer series using the confirmed dates and prices. Verify units, store coverage, offer revisions, company price basis and which information was known at booking.

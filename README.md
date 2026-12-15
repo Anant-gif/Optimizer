@@ -1,4 +1,4 @@
-# Promo Optimizer | 0.24.0
+# Promo Optimizer | 0.25.0
 
 Compare promotion calendars by expected volume, spend and manufacturer contribution. Choose a country and category, compare discounts and print the decision or export a retailer and SKU action list.
 
@@ -30,6 +30,10 @@ python -m scripts.planner_site outputs/demo-site
 ```
 
 Use a new folder and open its index.html in a browser. This command generates synthetic examples only. For private company planning use the separate local workflow below.
+
+## Synthetic portfolio study
+
+Run `python -m scripts.portfolio_pilot --out outputs/portfolio-pilot` in a new folder to compare direct gains with [portfolio changes and forecast ranges](docs/PORTFOLIO_PILOT.md). The study also allocates separate example budgets across 100 independent markets per category. These experimental estimates are separate from the interactive planner.
 
 ## Use producer data
 

@@ -4,7 +4,7 @@ Start with README.md and docs/ROADMAP.md. Read docs/BUSINESS_CONTEXT.md, docs/DE
 
 ## Current checkpoint
 
-M0 through M18 have synthetic examples. The producer supplies one combined daily series. Review a real sample before finalizing producer validation. See docs/PRODUCER_HANDOFF.md and docs/ARCHITECTURE.md. Keep the business planner separate from the optional historical checks in docs/HISTORICAL_PILOT.md. Preserve country objectives and separate category budgets. Keep unknowns explicit. Next evaluate authorized histories for both categories. See docs/ROADMAP.md.
+M0 through M19 have synthetic examples. The producer supplies one combined daily series. Review a real sample before finalizing producer validation. See docs/PRODUCER_HANDOFF.md and docs/ARCHITECTURE.md. Keep the business planner separate from the optional historical checks in docs/HISTORICAL_PILOT.md. Preserve country objectives and separate category budgets. Keep unknowns explicit. Next evaluate authorized histories for both categories. See docs/ROADMAP.md.
 
 ## Working rules
 

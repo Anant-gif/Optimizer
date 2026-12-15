@@ -33,6 +33,7 @@
 | M16 budget scenarios | Show each minimum budget that strictly improves the chosen objective | Filter by country, category, scope and day cap. For equal outcomes show the cheapest example first and preserve every tied winner. A missing budget still leaves selection open. |
 | M17 mobile access | Render the initial results in the document and reveal interactive controls after startup | A restricted viewer can still display prepared results. Reuse the existing objective ranks, eligibility rules and minimum budgets. Keep source histories out of both views. |
 | M18 mobile delivery | Provide one private site for the three synthetic demos | A workspace preview can stop between sessions. Keep the static examples separate from company workflows and retain the single-file export. |
+| M19 portfolio pilot | Fit secondary responses on isolated offers and use earlier quarterly errors for ranges. Optimize disjoint groups under explicit independence. | Keep these estimates experimental. Validate switching, follow-up length, coverage and budget rules before changing planner defaults. |
 | Deferred by owner | Market-share optimization | Retain country objectives. No share denominator or market model is required for discovery. |
 
 The examples use DEMO, INR, packs, diaper pieces and tissue kilograms for illustration. No real mapping or causal estimate has been verified.
