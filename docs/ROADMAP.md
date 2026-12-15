@@ -48,6 +48,8 @@ Version 0.14.0 adds bounded independent offer combinations, shared spending and 
 
 Version 0.15.0 compares each selected calendar with a named reference, summarizes volume, spend and contribution changes, and exports actions by retailer, SKU and campaign. The [producer handoff](PRODUCER_HANDOFF.md) includes a runnable synthetic import with historical sales and archived offers ending at the decision cutoff.
 
+Version 0.15.1 adds a [single historical offer check](PRODUCER_HANDOFF.md#first-check-with-one-completed-offer). It compares historical sales with supplied dashboard totals and optional archived terms. The synthetic check is reproducible without a budget, a future calendar or Finance.
+
 Next reconcile an authorized pilot with the producer and Finance. Check one archived offer against sales, pack conversions and coverage. Compare one reference and one alternative against an independently costed plan. Confirm unit funding, fees and discount bases against an authorized example before relying on financial recommendations. Keep forecast evaluation in the analytical workflow.
 
 Market-share optimization stays in the backlog.

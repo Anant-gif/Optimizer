@@ -21,6 +21,7 @@
 | M8 shared budget | Combine one option per retailer and SKU only for an explicitly independent menu | Replay complete calendars and charge funding and fees once. Use prepared joint cases when effects interact. |
 | M9 plan review | Compare the selected alternative with the explicit reference, including when it falls outside filters or the budget | Preserve the no-promotion benchmark for the headline and the commercial reference for proposed changes. Match by retailer, SKU and campaign ID. |
 | Pilot handoff | Prepare company-specific transformations upstream, with header mappings in YAML | A producer or the existing reporting process can provide two extracts. Keep candidate calendars and commercial terms separate. Ownership and actual column names remain open. |
+| First historical check | Allow a sales-only check of a confirmed company campaign before requesting Finance inputs | Show archive discrepancies and dashboard differences separately. The observed weekday comparison cannot validate a prior planning decision or establish causal uplift. |
 | Deferred by owner | Market-share optimization | Retain country objectives. No share denominator or market model is required for discovery. |
 
 The examples use DEMO, INR, packs, diaper pieces and tissue kilograms for illustration. No real mapping or causal estimate has been verified.

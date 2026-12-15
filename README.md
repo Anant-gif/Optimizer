@@ -1,4 +1,4 @@
-# Promo Optimizer | 0.15.0
+# Promo Optimizer | 0.15.1
 
 Choose a promotion by comparing incremental sales, expected spend and manufacturer contribution against running no promotion. Sample prices, currencies and units are synthetic.
 
@@ -7,6 +7,8 @@ Choose a promotion by comparing incremental sales, expected spend and manufactur
 Select **Shared budget** in the example to optimize a weekend across two retailers and two SKUs. Change the cap from ₹8,000 to ₹9,000 and test lower sales after the promotion.
 
 Select **Review changes** to compare a proposed calendar with the reference plan. Download the retailer and SKU action list or print the comparison. Use the [producer handoff](docs/PRODUCER_HANDOFF.md) for the two daily exports and a runnable sample.
+
+For a first historical check, start with a single completed price cut. The [pilot instructions](docs/PRODUCER_HANDOFF.md#first-check-with-one-completed-offer) compare exported sales with dashboard totals. No future plan, financial terms or budget are required.
 
 ## Launch the planner
 

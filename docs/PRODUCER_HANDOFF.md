@@ -2,6 +2,22 @@
 
 Please prepare two UTF-8 CSV files using the existing reporting pipeline. Start with one country, currency and category, two retailers and two SKUs. Use the sample headers. Supply several months of history including ordinary weeks and completed promotions at different discounts, ending at the agreed planning cutoff. Keep company data in the authorized work environment.
 
+## First check with one completed offer
+
+For the first check, one retailer and SKU are enough. Pick a completed straight discount with a reliable company campaign ID, no bonus and stable pack size. Include the preceding 56 calendar days and at least the following day to check boundaries. Keep actual missing days missing. Supply the independent dashboard totals for the same retailer, SKU and active dates in this order — quantity, amount and physical volume.
+
+Start with sales.csv and sellout.yaml. Add plans.csv and plan.yaml if dated decisions exist. Without an archive the analyst can check executed sales, but cannot verify what was planned. A calculated retail discount alone does not identify a company offer. No future calendar, Finance inputs or budget are needed for this step.
+
+From the project root, run this example against the synthetic folder generated below.
+
+```sh
+python -m scripts.check_pilot outputs/pilot R1 D1 C01 --dashboard 77 33880 3080
+```
+
+Replace the folder, retailer, SKU, campaign and optional dashboard totals locally. The sample dashboard values are illustrative. A match means the supplied totals agree exactly. The report shows any export minus dashboard differences, archived discrepancies, pack conversions and store evidence. Review every discrepancy before using the comparison. Output stays local and can contain sensitive identifiers.
+
+For C01 the observed 3,080 pieces exceed the historical weekday baseline of 2,480 by 600 pieces. That difference includes other influences. Retail discount is 1 − 440 / 490, or 10.20%. Company offer and list prices are 450 and 500 per pack. Verify the comparability of these price bases separately. If reporting counts are unknown or pack conversions conflict, the default check withholds the baseline comparison.
+
 ## Files for the data producer
 
 | File | One row per retailer, SKU and local date | What to include |
