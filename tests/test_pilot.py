@@ -44,7 +44,7 @@ class PilotTests(unittest.TestCase):
 
     def test_execution_only_and_weighted_price(self):
         for path in list(self.folder.iterdir()):
-            if path.name not in ("sales.csv", "sellout.yaml"):
+            if path.name not in ("sales.csv", "series.json"):
                 path.unlink()
         self.change("sales.csv", sellout_amount=11770, regular_price="")
         report = self.review()
@@ -69,8 +69,8 @@ class PilotTests(unittest.TestCase):
         self.assertNotIn("Archive matches", report)
         self.change("plans.csv", campaign_id="X")
         self.assertIn("1 observed only", self.review())
-        (self.folder / "plan.yaml").unlink()
-        with self.assertRaisesRegex(ValueError, "both"):
+        (self.folder / "plan.yaml").write_text("unexpected: mapping")
+        with self.assertRaisesRegex(ValueError, "legacy YAML"):
             self.review()
 
     def test_unknown_company_flags_cannot_be_replaced_by_retail_discount(self):

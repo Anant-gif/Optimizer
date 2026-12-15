@@ -2,8 +2,6 @@
 from datetime import date
 from decimal import Decimal
 
-import yaml
-
 from scripts.quarterly_example import example
 
 
@@ -50,9 +48,3 @@ def volume_case(category):
                 calendars=calendars, reference=calendars[0]["name"])
     return ([r for r in sales if r["date"] <= case["as_of"]],
             [r for r in plans if r["date"] <= case["as_of"]], case)
-
-
-def category_mapping(mapping, case):
-    cfg = yaml.safe_load(mapping)
-    cfg.update(category=case["category"], volume_unit=case["volume_unit"])
-    return yaml.safe_dump(cfg, sort_keys=False)

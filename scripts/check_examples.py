@@ -11,31 +11,29 @@ from quarterly_example import write_example
 root = Path(__file__).resolve().parents[1]
 
 
-def check(name, config, report="report", *options):
+def check(name):
     result = subprocess.run(
         [sys.executable, "-m", "promo_optimizer.cli",
-         f"configs/{config}.yaml", f"examples/{name}.csv", *options],
+         f"configs/{name}.yaml", f"examples/{name}.csv"],
         cwd=root, check=True, capture_output=True, text=True
     )
-    expected = json.loads((root / f"examples/{name}.{report}.json").read_text())
+    expected = json.loads((root / f"examples/{name}.report.json").read_text())
     if json.loads(result.stdout) != expected:
-        raise SystemExit(f"{name} {report} differs from expected output")
+        raise SystemExit(f"{name} report differs from expected output")
     print(f"{name} passed")
 
 
 for name in ("diapers", "tissues", "plan"):
-    check(name, name)
-check("weekend", "diapers", "profile", "--profile", "json", "--approved-reference", "list_price")
+    check(name)
 
-for name, options in [("prices", ["--approved-reference", "list_price"]), ("campaigns", [])]:
-    result = subprocess.run(
-        [sys.executable, "-m", "promo_optimizer.cli", "configs/diapers.yaml",
-         f"examples/{name}.csv", f"--{name}", "text", *options],
-        cwd=root, check=True, capture_output=True, text=True,
-    )
-    if result.stdout != (root / f"examples/{name}.summary.txt").read_text(encoding="utf-8"):
-        raise SystemExit(f"{name} summary differs from expected output")
-    print(f"{name} passed")
+result = subprocess.run(
+    [sys.executable, "-m", "promo_optimizer.cli", "configs/diapers.yaml",
+     "examples/campaigns.csv", "--campaigns", "text"],
+    cwd=root, check=True, capture_output=True, text=True,
+)
+if result.stdout != (root / "examples/campaigns.summary.txt").read_text(encoding="utf-8"):
+    raise SystemExit("campaigns summary differs from expected output")
+print("campaigns passed")
 
 with TemporaryDirectory() as tmp:
     folder = Path(tmp)

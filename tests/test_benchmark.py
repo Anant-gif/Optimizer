@@ -18,12 +18,12 @@ class HistoricalTests(unittest.TestCase):
     def test_optional_backend(self):
         with patch.dict("sys.modules", {"catboost": None}):
             data = planner.volume_demo("diapers")
-            view, = build_workspace(data, planner._prepare_run)["views"]
+            view, = build_workspace(data)["views"]
             self.assertEqual(view["method"], "linear")
             with self.assertRaisesRegex(ValueError, "optional model"):
-                build_workspace(data, planner._prepare_run, response_method="catboost")
+                build_workspace(data, response_method="catboost")
             with self.assertRaisesRegex(ValueError, "response method"):
-                build_workspace(data, planner._prepare_run, response_method="unknown")
+                build_workspace(data, response_method="unknown")
 
     def test_historical_rank(self):
         self.assertIsNone(_radius(list(range(8))))
@@ -31,7 +31,7 @@ class HistoricalTests(unittest.TestCase):
         self.assertEqual(_radius(list(range(19))), 17)
 
     def test_overlap_and_missing_rows(self):
-        rows, cfg, _, opts, *_ = planner._prepare_run(planner.demo())
+        rows, cfg, _, opts = planner.demo().model_inputs()
         report = backtest_quarters(rows, cfg, **opts)
         first, second, third = historical_shifts(rows, cfg, report)
         self.assertEqual(first["overlapping_days"], 0)
@@ -55,7 +55,7 @@ class HistoricalTests(unittest.TestCase):
 class BenchmarkTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rows, cls.cfg, cls.case, cls.opts, *_ = planner._prepare_run(planner.demo())
+        cls.rows, cls.cfg, cls.case, cls.opts = planner.demo().model_inputs()
         cls.original = benchmark_records(cls.rows, cls.cfg, **cls.opts)
 
     def replay(self, **opts):
@@ -126,7 +126,7 @@ class BenchmarkTests(unittest.TestCase):
 
     def test_extended_tissue_history_and_error_bands(self):
         data = planner.volume_demo("tissues", extended=True)
-        rows, cfg, _, opts, *_ = planner._prepare_run(data)
+        rows, cfg, _, opts = data.model_inputs()
         result = benchmark_records(rows, cfg, **opts)
         self.assertEqual(result["unit"], "kg")
         self.assertEqual(result["shared_events"], 64)
@@ -139,7 +139,7 @@ class BenchmarkTests(unittest.TestCase):
                     self.assertLessEqual(0, event["lower"])
                     self.assertLessEqual(event["lower"], event["catboost"])
                     self.assertGreaterEqual(event["upper"], event["catboost"])
-        view, = build_workspace(data, planner._prepare_run, response_method="catboost")["views"]
+        view, = build_workspace(data, response_method="catboost")["views"]
         self.assertEqual(view["training_events"], 72)
         self.assertEqual([p["depth"] for p in view["curves"][0]], [5, 10, 15, 20, 25])
         self.assertFalse(view["selection"])

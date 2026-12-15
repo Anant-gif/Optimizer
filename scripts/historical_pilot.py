@@ -11,12 +11,13 @@ from tempfile import TemporaryDirectory
 import yaml
 from pydantic import StrictBool, field_validator
 
-from promo_optimizer import BacktestReport, DemandSettings, load_config
+from promo_optimizer import BacktestReport, DemandSettings
+from promo_optimizer.config import producer_config
 from promo_optimizer.backtest import _fit_quarters
 from promo_optimizer.benchmark import benchmark
 from promo_optimizer.campaigns import _days, _events
 from promo_optimizer.contracts import Contract, Id, Quantity
-from promo_optimizer.profiling import _active
+from promo_optimizer.events import _active
 from promo_optimizer.validation import InvalidBatch, _csv_records, _validated_sellout
 from scripts.benchmark_example import write_scorecard
 from scripts.check_pilot import archive_check, load_archive, sales_totals
@@ -90,7 +91,7 @@ def _audit(rows, cfg, archive, sample):
 
 
 def inspect(folder, category, compare=False):
-    cfg = load_config(folder / "sellout.yaml")
+    cfg = producer_config(folder, "sellout")
     if cfg.category != category:
         raise ValueError("The folder name and sellout category must agree.")
     path = folder / "pilot.json"
@@ -215,14 +216,13 @@ def save(folder, source, results):
 
 def demo_files(root):
     import planner
-    from scripts.producer_example import _history
+    from scripts.producer_example import write_history
     for category, sku, totals in [("diapers", "D1", [71, 33512, 2840]), ("tissues", "T1", [70, 7770, "17.50"])]:
         data = planner.volume_demo(category, extended=True)
         folder = root / category
         folder.mkdir(parents=True)
         cutoff = json.loads(data.simulation)["as_of"]
-        _history(folder, "sales.csv", "sellout.yaml", data.sales_mapping, data.sales, cutoff)
-        _history(folder, "plans.csv", "plan.yaml", data.plan_mapping, data.plans, cutoff)
+        write_history(folder, data, cutoff)
         sample = dict(retailer="R1", sku=sku, campaign="Q1-1-1", dashboard=totals)
         (folder / "pilot.json").write_text(json.dumps(dict(approve_list=True, sample=sample)), encoding="utf-8")
 

@@ -1,6 +1,6 @@
 # Historical validation for diapers and tissues
 
-Use one country per run. A budget, commercial terms and a future calendar are unnecessary. The producer supplies the existing two daily exports per category. An analyst supplies the column mappings, dashboard comparison and any approval to use list price. No new upstream transformations are required.
+Use one country per run. A budget, commercial terms and a future calendar are unnecessary. The producer supplies the existing two daily exports per category. The producer declares units in series.json. An analyst supplies the dashboard comparison and any approval to use list price. No new upstream transformations are required.
 
 ## Run locally
 
@@ -17,19 +17,17 @@ Keep company files and reports in the authorized workspace. The script reads inp
 data/
   diapers/
     sales.csv
-    sellout.yaml
     plans.csv
-    plan.yaml
+    series.json
     pilot.json
   tissues/
     sales.csv
-    sellout.yaml
     plans.csv
-    plan.yaml
+    series.json
     pilot.json
 ```
 
-Start with sales.csv and sellout.yaml. Use the [producer guide](PRODUCER_HANDOFF.md) for the row definitions, zero-sales days and store counts. Adapt each YAML mapping to its own country, currency, units and headers. Billed stores count stores with a sale and cannot establish reporting coverage. If the archive is unavailable, omit both plans.csv and plan.yaml. The first run works without pilot.json.
+Start with sales.csv and series.json. Use the [producer guide](PRODUCER_HANDOFF.md) for the row definitions, zero-sales days and store counts. Declare scope and units once per folder. Billed stores count stores with a sale and cannot establish reporting coverage. If the archive is unavailable, omit plans.csv. Existing YAML folder pairs remain supported. The first run works without pilot.json.
 
 ```sh
 python -m scripts.historical_pilot --inputs data --out outputs/first-check

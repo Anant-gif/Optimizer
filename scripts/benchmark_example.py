@@ -32,7 +32,7 @@ def main():
     results = {}
     for category in ("diapers", "tissues"):
         source = planner.volume_demo(category, extended=True)
-        rows, cfg, _, options, *_ = planner._prepare_run(source)
+        rows, cfg, _, options = source.model_inputs()
         result = benchmark_records(rows, cfg, **options)
         results[category] = result
         print("Synthetic example only")

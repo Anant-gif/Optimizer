@@ -56,7 +56,7 @@ These names describe business concepts. For the first task, skip finance and ext
 
 If 10 packs of 40 diapers sell for 4,000 currency units, that is 400 per pack and 10 per diaper. Compare a per-pack promo price with the per-pack ASP. For tissue, 10 packs of 0.5 kg represent 5 kg. Skip conversion when the source already provides total weight. Calculate retailer ASP from summed amount divided by summed corresponding quantity, handling zero denominators explicitly.
 
-## Proposed future library structure
+## Responsibilities
 
 | Module | Responsibility |
 |---|---|

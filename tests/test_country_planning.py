@@ -19,8 +19,8 @@ class CountryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.cases = list(country_cases(planner.volume_demo))
-        cls.bundle = build_categories(cls.cases, planner._prepare_run, illustrative=True)
-        rows, cfg, case, opts, *_ = planner._prepare_run(cls.cases[0])
+        cls.bundle = build_categories(cls.cases, illustrative=True)
+        rows, cfg, case, opts = cls.cases[0].model_inputs()
         cls.sim = simulate_calendars(rows, cfg, case, **opts)
 
     def setUp(self):
@@ -49,7 +49,7 @@ class CountryTests(unittest.TestCase):
 
     def test_unknown_objective_does_not_inherit_from_another_category(self):
         other = with_terms(self.cases[1], lambda t: t.pop("policy"))
-        view, = build_categories([self.cases[0], other], planner._prepare_run)["categories"]["tissues"]["views"]
+        view, = build_categories([self.cases[0], other])["categories"]["tissues"]["views"]
         self.assertIsNone(view["objective"])
         self.assertFalse(view["selection"])
         self.assertTrue(all(r["rank"] is None for r in view["options"]))
@@ -57,7 +57,7 @@ class CountryTests(unittest.TestCase):
     def test_conflicting_objective_and_wrong_country(self):
         other = with_terms(self.cases[1], lambda t: t["policy"].update(objective="maximize_contribution"))
         with self.assertRaisesRegex(ValueError, "one planning objective"):
-            build_categories([self.cases[0], other], planner._prepare_run)
+            build_categories([self.cases[0], other])
         finance = self.evaluate()
         foreign = finance.case.model_copy(update={"country": "Demo B"})
         with self.assertRaisesRegex(ValueError, "this simulation"):

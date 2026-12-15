@@ -14,7 +14,7 @@ class SharedBudgetTests(unittest.TestCase):
         cls.data = planner.demo()
         cls.case = SimulationCase.model_validate_json(cls.data.simulation)
         cls.terms = EconomicsCase.model_validate_json(cls.data.economics)
-        cls.normal, cls.stress = build_workspace(cls.data, planner._prepare_run, synthetic=True)["shared"]
+        cls.normal, cls.stress = build_workspace(cls.data, synthetic=True)["shared"]
 
     def best(self, view, budget, days=12):
         return next(row for row in view["options"]

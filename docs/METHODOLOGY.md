@@ -15,7 +15,7 @@ Example in diaper pieces. Actual sales are 1,800, fitted plan sales 1,750 and pr
 - Preserve list, approved promo price, existing regular price and sellout ASP. Compare only matching currency, unit, tax and price bases. ASP equals summed amount divided by summed selling quantity. Shifting store mix can move ASP without any shelf-price change.
 - If list is the approved reference, planned depth is 1 − promo / list. Consumer discount relative to ordinary selling price is 1 − ASP / regular. A gap between planned and realized prices does not identify party funding. Never infer company treatment from realized ASP.
 - A 50-piece pack upgraded to 60 at the same price lowers price per piece by 16.67%. Keep bonus mechanics separate. Exclude mixed and ambiguous days from clean comparisons.
-- Follow the regular price experiment in BUSINESS_CONTEXT.md. Use only historical data available at each cutoff. Flag persistent shifts and sparse support. The 56-day window and 14 eligible days are test settings.
+- Have the producer verify the regular price definition upstream. Use only historical data available at each cutoff. Flag persistent shifts and sparse support. The 56-day window and 14 eligible days are test settings.
 
 ## Modeling sequence
 

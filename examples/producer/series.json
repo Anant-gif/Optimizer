@@ -1,0 +1,9 @@
+{
+  "country": "DEMO",
+  "currency": "INR",
+  "category": "diapers",
+  "volume_unit": "piece",
+  "quantity_unit": "pack",
+  "price_unit": "pack",
+  "company_price_basis": "consumer"
+}

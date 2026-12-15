@@ -7,7 +7,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import planner
-from business_app import build_workspace, prepared
+from business_app import build_workspace
+from promo_optimizer.inputs import prepared
 from promo_optimizer.review import offer_actions
 from scripts.producer_example import write_example
 
@@ -35,7 +36,7 @@ class PlanReviewTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             folder = Path(tmp) / "pilot"
             write_example(folder)
-            data = prepared(folder, planner.Inputs)
+            data = prepared(folder)
             with self.assertRaises(FileExistsError):
                 write_example(folder)
         sales = list(csv.DictReader(io.StringIO(data.sales)))
@@ -45,7 +46,7 @@ class PlanReviewTests(unittest.TestCase):
         self.assertTrue(all(r["decision_date"] < r["date"] for r in plans))
         self.assertIn("sellout_quantity", sales[0])
         self.assertNotIn("sellout_quantity", plans[0])
-        view, = build_workspace(data, planner._prepare_run)["views"]
+        view, = build_workspace(data)["views"]
         run = planner.calculate(data)
         self.assertEqual(len(view["options"]), 3)
         self.assertEqual(view["budget"], 9000)
@@ -73,7 +74,7 @@ class PlanReviewTests(unittest.TestCase):
         next(o for o in terms["offers"] if o["calendar"] == ref)["fixed_fee"] = None
         for rates in (None, json.dumps(terms)):
             case = data.model_copy(update={"economics": rates})
-            view, = build_workspace(case, planner._prepare_run)["views"]
+            view, = build_workspace(case)["views"]
             rows = {r["name"]: r["review"] for r in view["options"]}
             self.assertLess(rows["No offers"]["volume"], 0)
             self.assertIsNone(rows["Unknown spillovers"]["volume"])

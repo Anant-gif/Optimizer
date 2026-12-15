@@ -6,10 +6,11 @@ from pathlib import Path
 
 import yaml
 
-from promo_optimizer import DemandSettings, load_config
+from promo_optimizer import DemandSettings
+from promo_optimizer.config import producer_config
 from promo_optimizer.backtest import _plans
 from promo_optimizer.campaigns import _days, _events
-from promo_optimizer.profiling import _active
+from promo_optimizer.events import _active
 from promo_optimizer.validation import _csv_records, _validated_sellout
 
 
@@ -17,9 +18,9 @@ def load_archive(folder, cfg):
     path, mapping = folder / "plans.csv", folder / "plan.yaml"
     if not path.exists() and not mapping.exists():
         return None, None
-    if not path.is_file() or not mapping.is_file():
+    if not path.is_file() or not (mapping.is_file() or (folder / "series.json").is_file()):
         raise ValueError("Provide both plans.csv and plan.yaml, or omit both.")
-    plan_cfg = load_config(mapping)
+    plan_cfg = producer_config(folder, "plan")
     return _plans(_csv_records(path, plan_cfg), plan_cfg, cfg)
 
 
@@ -86,7 +87,7 @@ def _totals(active, cfg, dashboard):
 
 
 def check_pilot(folder, retailer, sku, campaign, dashboard=None):
-    cfg = load_config(folder / "sellout.yaml")
+    cfg = producer_config(folder, "sellout")
     _, history = _validated_sellout(_csv_records(folder / "sales.csv", cfg), cfg)
     pair = retailer, sku
     rows = [r for r in history if (r.retailer_id, r.sku_id) == pair]

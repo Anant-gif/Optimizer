@@ -9,7 +9,7 @@ from pydantic import Field
 from .baselines import DemandEstimate, DemandHistory, DemandScore, score
 from .config import Config
 from .contracts import Contract, Id, Report, Sellout, VolumeUnit
-from .profiling import Event, _active, _event_rows
+from .events import Event, _active, _event_rows
 from .validation import _validated_sellout
 
 

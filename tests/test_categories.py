@@ -20,8 +20,8 @@ def change_units(data, factor):
     for m in case["members"]:
         m["pack_content"] = str(Decimal(m["pack_content"]) * factor)
     return data.model_copy(update=dict(sales=planner._csv(sales), simulation=json.dumps(case),
-                                       sales_mapping=data.sales_mapping.replace("volume_unit: kg", "volume_unit: g"),
-                                       plan_mapping=data.plan_mapping.replace("volume_unit: kg", "volume_unit: g")))
+                                       sales_mapping=data.sales_mapping.model_copy(update={"volume_unit": "g"}),
+                                       plan_mapping=data.plan_mapping.model_copy(update={"volume_unit": "g"})))
 
 
 class CategoryTests(unittest.TestCase):
@@ -29,7 +29,7 @@ class CategoryTests(unittest.TestCase):
     def setUpClass(cls):
         cls.diapers = planner.volume_demo("diapers")
         cls.tissues = planner.volume_demo("tissues")
-        cls.bundle = build_categories([cls.diapers, cls.tissues], planner._prepare_run, illustrative=True)
+        cls.bundle = build_categories([cls.diapers, cls.tissues], illustrative=True)
         cls.groups = cls.bundle["categories"]
 
     def test_independent_fits_and_denominators(self):
@@ -54,7 +54,7 @@ class CategoryTests(unittest.TestCase):
 
     def test_weight_conversion_preserves_relative_uplift(self):
         kg, = self.groups["tissues"]["views"]
-        grams, = build_workspace(change_units(self.tissues, 1000), planner._prepare_run)["views"]
+        grams, = build_workspace(change_units(self.tissues, 1000))["views"]
         self.assertEqual(grams["unit"], "g")
         for before, after in zip(kg["options"], grams["options"], strict=True):
             self.assertEqual(round(before["volume"] * 1000, 8), round(after["volume"], 8))
@@ -63,7 +63,7 @@ class CategoryTests(unittest.TestCase):
 
     def test_missing_history_does_not_borrow_from_other_category(self):
         missing = self.tissues.model_copy(update={"plans": None, "plan_mapping": None})
-        groups = build_categories([missing, self.diapers], planner._prepare_run)["categories"]
+        groups = build_categories([missing, self.diapers])["categories"]
         self.assertEqual(groups["diapers"], self.groups["diapers"])
         view, = groups["tissues"]["views"]
         self.assertIsNone(view["options"][0]["uplift_pct"])
@@ -72,10 +72,10 @@ class CategoryTests(unittest.TestCase):
 
     def test_invalid_pair_or_duplicate_cannot_replace_a_fit(self):
         with self.assertRaisesRegex(ValueError, "one prepared folder"):
-            build_categories([self.tissues, self.tissues], planner._prepare_run)
+            build_categories([self.tissues, self.tissues])
         mixed = self.diapers.model_copy(update={"simulation": self.tissues.simulation})
         with self.assertRaisesRegex(ValueError, "disagree on category"):
-            build_categories([mixed], planner._prepare_run)
+            build_categories([mixed])
 
     def test_unavailable_and_zero_baselines_have_no_percentage(self):
         sales = list(csv.DictReader(io.StringIO(self.tissues.sales)))
@@ -88,6 +88,6 @@ class CategoryTests(unittest.TestCase):
                 if all_zero or date.fromisoformat(r["date"]).weekday() == 0:
                     r.update(packs=0, total_kg=0, amount=0)
             case = self.tissues.model_copy(update={"sales": planner._csv(sales), "simulation": json.dumps(sim)})
-            view, = build_workspace(case, planner._prepare_run)["views"]
+            view, = build_workspace(case)["views"]
             self.assertEqual(view["baseline"], None if all_zero else 0)
             self.assertIsNone(view["options"][0]["uplift_pct"])

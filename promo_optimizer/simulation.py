@@ -14,7 +14,7 @@ from .config import Config
 from .contracts import Category, Contract, Currency, Id, Plan, Positive, VolumeUnit
 from .demand import ResponseModel, fit_response, fit_weeks
 from .portfolio import ForecastPair, Member, PortfolioCase, VolumeDelta, compare_portfolio
-from .profiling import Reference, _company_depth
+from .events import Reference, _company_depth
 from .validation import _validated_sellout
 
 DAY = timedelta(days=1)
@@ -134,7 +134,7 @@ def _fit(rows, calendar, config, settings, reference, cutoff, method):
         packs[key] = next((d.pack_content for d in reversed(days)
                            if d.mechanic in ("no_company_offer", "price_cut")
                            and "volume_mismatch" not in d.issues), None)
-    return fit_weeks(training, cutoff, settings), fit_response(samples), packs, timings, Counter(s[0] for s in samples), boosted
+    return fit_weeks(training, cutoff, settings), fit_response(samples), packs, timings, boosted
 
 
 def _expand(scenario, case, members, post_days, timings):
@@ -279,14 +279,6 @@ def simulate_calendars(records, config: Config, case: SimulationCase, *, plans=N
                        plan_config: Config | None = None, approved_reference: Reference | None = None,
                        settings: DemandSettings | None = None, response_method="linear") -> SimulationReport:
     """Simulate all alternatives from the same information through the end of as_of."""
-    return _simulate(records, config, case, plans=plans, plan_config=plan_config,
-                     approved_reference=approved_reference, settings=settings,
-                     response_method=response_method)[0]
-
-
-def _simulate(records, config, case, *, plans=None, plan_config=None, approved_reference=None, settings=None,
-              response_method="linear"):
-    """Also retain training evidence for the optional analyst report."""
     if response_method not in ("linear", "catboost"):
         raise ValueError("Choose the linear or catboost response method.")
     settings = settings or DemandSettings()
@@ -310,7 +302,7 @@ def _simulate(records, config, case, *, plans=None, plan_config=None, approved_r
     _, archive = _plans(plans, plan_config, config)
     archive = {k: {d: p for d, p in dates.items() if d <= case.as_of}
                for k, dates in archive.items()}
-    weeks, model, packs, timings, counts, boosted = _fit(
+    weeks, model, packs, timings, boosted = _fit(
         rows, archive, config, settings, approved_reference, case.as_of + DAY, response_method)
     base = {}
     for i in range((case.end - case.start).days + 1):
@@ -334,8 +326,8 @@ def _simulate(records, config, case, *, plans=None, plan_config=None, approved_r
         if ref is not None:
             results = [r.model_copy(update={"vs_reference": r.forecast - ref})
                        if r.forecast is not None else r for r in results]
-        report = SimulationReport(case=case, settings=settings, approved_reference=approved_reference,
-                                response_method=response_method,
-                                history_through=max(r.day for r in rows), training_rows=len(rows),
-                                response=model, baseline=_complete_sum(v for v, _ in base.values()), results=results)
-        return report, weeks, counts, base
+        return SimulationReport(
+            case=case, settings=settings, approved_reference=approved_reference, response_method=response_method,
+            history_through=max(r.day for r in rows), training_rows=len(rows), response=model,
+            baseline=_complete_sum(v for v, _ in base.values()), results=results,
+        )

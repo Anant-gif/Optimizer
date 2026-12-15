@@ -4,11 +4,45 @@ Please prepare two UTF-8 CSV files using the existing reporting pipeline. Start 
 
 For both categories in one run, follow the [historical pilot guide](HISTORICAL_PILOT.md). The analyst handles dashboard reconciliation and list-price approval separately from the daily exports.
 
+## Standard producer folder
+
+Copy the [header templates](../examples/producer) into one folder per country and category. Replace the example scope and units before use. The producer handles joins, daily aggregation, returns, unit conversions, campaign identifiers, calculated regular prices and realized shopper discounts. Use the fixed headers below. Keep these identifiers and units consistent across both files. The application never guesses aliases or fills missing dates.
+
+**sales.csv**
+
+```csv
+country,currency,category,date,retailer,sku,company_price_promo,bonus_pack_flag,list_price,company_promo_price,campaign_id,brand,segment,sellout_quantity,sellout_amount,sellout_volume,regular_price,pack_content,reporting_stores
+```
+
+**plans.csv**
+
+```csv
+country,currency,category,date,retailer,sku,company_price_promo,bonus_pack_flag,list_price,company_promo_price,campaign_id,decision_date
+```
+
+**series.json** declares scope and units for both files. Here is a synthetic example.
+
+```json
+{
+  "country": "DEMO",
+  "currency": "INR",
+  "category": "diapers",
+  "volume_unit": "piece",
+  "quantity_unit": "pack",
+  "price_unit": "pack",
+  "company_price_basis": "consumer"
+}
+```
+
+Use the actual country and three-letter currency. For tissues use `tissues` with extended `kg` or `g`. The company price basis can be `consumer`, `manufacturer` or `unknown`. See the [schema](../schemas/SeriesSpec.json). Leave uncertain prices and flags blank. Optional historical fields such as segment and regular_price may be absent. Extra sales fields are ignored. Archived plans reject extra fields to keep outcomes out of forecasts.
+
+The standard headers correspond to [contract fields](DATA_CONTRACT.md). In particular, date means day, retailer and sku preserve text IDs, and the three sellout columns supply sold_quantity, sales_amount and volume respectively. Existing folders using sellout.yaml and plan.yaml can continue to use them. Choose one declaration format per folder.
+
 ## First check with one completed offer
 
 For the first check, one retailer and SKU are enough. Pick a completed straight discount with a reliable company campaign ID, no bonus and stable pack size. Include the preceding 56 calendar days and at least the following day to check boundaries. Keep actual missing days missing. Supply the independent dashboard totals for the same retailer, SKU and active dates in this order — quantity, amount and physical volume.
 
-Start with sales.csv and sellout.yaml. Add plans.csv and plan.yaml if dated decisions exist. Without an archive the analyst can check executed sales, but cannot verify what was planned. A calculated retail discount alone does not identify a company offer. No future calendar, Finance inputs or budget are needed for this step.
+Start with sales.csv and series.json. Add plans.csv when dated decisions exist. Without an archive the analyst can check executed sales, but cannot verify what was planned. A calculated retail discount alone does not identify a company offer. No future calendar, Finance inputs or budget are needed for this step.
 
 From the project root, run this example against the synthetic folder generated below.
 
@@ -38,7 +72,7 @@ The producer can supply historical sales and offers for both categories. Start t
 
 Planning supplies the current calendar, alternatives, an explicit no-promotion option, eligible products, dates and decision cutoff in simulation.json. Reuse a campaign ID for the same offer across alternatives. Finance supplies receipts before funding and variable cost per physical unit, funding per promoted unit, one fee per offer, budget and active day limit in economics.json. Confirm settlement covers all promoted units. Leave unconfirmed costs unknown. Omit economics.json for a volume-only review.
 
-The analyst checks the YAML header and unit mappings. Start with approve_list and unchecked_coverage both false in manifest.json. Confirm list and company prices are comparable before approving list price for planned discounts. Resolve missing store coverage or explicitly document any exception. Never copy sample approvals or rates to a live case.
+Planning checks the declared scope and units. Start with approve_list and unchecked_coverage both false in manifest.json. Confirm list and company prices are comparable before approving list price for planned discounts. Resolve missing store coverage or explicitly document any exception. Never copy sample approvals or rates to a live case.
 
 ## Synthetic example only
 

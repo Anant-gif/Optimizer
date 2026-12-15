@@ -4,19 +4,11 @@
 
 Version 0.1.0 includes configuration, historical and planned daily contracts, validation, CLI, schemas, synthetic fixtures and tests. Real inputs and company rules remain unverified.
 
-## M1 · Complete on synthetic data
+## M1 and M2 · Campaign eligibility
 
-Version 0.2.0 adds `profile_sellout(records, config)` and `promo-check --profile text` or `--profile json`. The [weekend example](../examples/weekend.profile.json) covers a Friday–Sunday campaign with one verified start, overlapping retailers, an unverified start, an inferred streak, zero sales, a gap, a store count shift and missing flags. See [how to reproduce it](../README.md#profile-observed-sales) and the [counting rules](DATA_CONTRACT.md#sellout-profiles).
-
-The profiler rejects invalid batches and reports sales totals, ratio-of-sums ASP, weekday counts, event mechanics and depth support by retailer and SKU. The original validation examples are unchanged. Company data, pricing approval and campaign definitions remain unverified.
-
-## M2 · Pricing and campaign checks implemented on synthetic data
-
-Version 0.3.0 adds [daily pricing diagnostics](PRICING.md), three discount measures, rolling benchmarks and list revision lags. The [129-day fixture](../examples/prices.csv) and [summary](../examples/prices.summary.txt) exercise a campaign and a list increase. Tests cover sparse support, fixed cutoffs, pack changes and future sales isolation. No production pricing formula has been selected.
+Earlier releases included standalone profiling and rolling price diagnostics. The producer now owns those tasks. The model retains the [campaign boundary rules](DATA_CONTRACT.md#offers-and-starts).
 
 Version 0.4.0 checks campaign starts and ends, interrupted IDs, reporting shifts and price and pack changes. The [campaign fixture](../examples/campaigns.csv) includes an unresolved bonus-only SKU with inconsistent volume. Source checks remain open.
-
-In the authorized work environment, follow [WORK_CODEX.md](WORK_CODEX.md) to trace the existing pricing formula, check campaign boundaries and verify pack conversions. If the formula is unavailable, compare candidate averages of high prices over the preceding three months with the supplied regular price by retailer and SKU. Check dates when list and regular prices differ. Agreement helps identify the current rule. Evaluate benchmark quality separately on held-out ordinary days. Record only sanitized findings here.
 
 ## M3 · Synthetic quarterly evaluation implemented, causal validation open
 
@@ -38,7 +30,7 @@ Version 0.8.0 adds [manufacturer economics](ECONOMICS.md) for complete M5 calend
 
 ## M7 · Commercial planning interface
 
-Version 0.13.0 makes the [business planner](BUSINESS_PLANNER.md) the default. Compare timing, spend, volume and incremental contribution under a budget and active day cap. The demo includes no promotion, two assumptions about lost sales and a single-offer break-even funding rate. The [analyst workbench](PREPARATION.md) runs separately and includes mapping drafts, validated projections, baseline coverage and campaign counts at a chosen cutoff.
+Version 0.13.0 makes the [business planner](BUSINESS_PLANNER.md) the default. Compare timing, spend, volume and incremental contribution under a budget and active day cap. The demo includes no promotion, two assumptions about lost sales and a single-offer break-even funding rate.
 
 ## M8 · Shared budget pilot
 
@@ -65,6 +57,10 @@ Version 0.18.0 adds a [country planner](BUSINESS_PLANNER.md#country-objectives-a
 ## M13 · Historical validation runner
 
 Version 0.19.0 adds a [local pilot](HISTORICAL_PILOT.md) for the two producer histories. The default run checks the sample, boundaries, physical units and archive. The optional benchmark reuses the expanding-quarter models independently for each reconciled category. The synthetic run is reproducible. The producer exports and independent dashboard checks are still outstanding here.
+
+## M14 · Producer-prepared inputs
+
+Version 0.20.0 uses standard CSV headers and a shared series.json for each country and category. Existing YAML folders remain supported. The mapping wizard, analyst workbench, standalone profiling and price reconstruction were removed. The active product covers modeling, backtesting, optimization and the business planner. See the [handoff](PRODUCER_HANDOFF.md).
 
 ### Remaining work
 

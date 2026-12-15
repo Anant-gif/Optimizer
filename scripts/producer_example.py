@@ -5,28 +5,28 @@ import json
 import sys
 from pathlib import Path
 
-import yaml
-
 import planner
 from promo_optimizer import EconomicsCase, SimulationCase
 from promo_optimizer.allocation import weekend_review
-
-HEADERS = dict(day="date", retailer_id="retailer", sku_id="sku", sold_quantity="sellout_quantity",
-               sales_amount="sellout_amount", volume="sellout_volume")
+from promo_optimizer.config import HEADERS, SeriesSpec
 
 
-def _history(folder, name, mapping_name, mapping, source, cutoff):
-    config = yaml.safe_load(mapping)
-    old = config["columns"]
+def _history(folder, name, mapping, source, cutoff):
+    old = mapping.columns
     headers = {field: HEADERS.get(field, field) for field in old}
-    config["columns"] = headers
-    (folder / mapping_name).write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
     with (folder / name).open("x", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream)
         writer.writerow(headers.values())
         for row in csv.DictReader(io.StringIO(source)):
             if row[old["day"]] <= cutoff:
                 writer.writerow(row[key] for key in old.values())
+
+
+def write_history(folder, data, cutoff):
+    scope = data.sales_mapping.model_dump(include=set(SeriesSpec.model_fields))
+    (folder / "series.json").write_text(json.dumps(scope, indent=2) + "\n", encoding="utf-8")
+    _history(folder, "sales.csv", data.sales_mapping, data.sales, cutoff)
+    _history(folder, "plans.csv", data.plan_mapping, data.plans, cutoff)
 
 
 def write_example(folder):
@@ -53,8 +53,7 @@ def write_example(folder):
                          if o["calendar"] in selected]
     finance["policy"].update(candidates=list(selected.values()), budget=9000)
     folder.mkdir(parents=True, exist_ok=False)
-    _history(folder, "sales.csv", "sellout.yaml", data.sales_mapping, data.sales, sim["as_of"])
-    _history(folder, "plans.csv", "plan.yaml", data.plan_mapping, data.plans, sim["as_of"])
+    write_history(folder, data, sim["as_of"])
     manifest = dict(version=planner.VERSION, approve_list=True, unchecked_coverage=False)
     for name, payload in [("simulation", sim), ("economics", finance), ("manifest", manifest)]:
         (folder / f"{name}.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")

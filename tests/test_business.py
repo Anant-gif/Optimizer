@@ -1,20 +1,21 @@
-import io
 import json
 import unittest
 from decimal import Decimal, localcontext
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile
+
+import yaml
 
 import planner
-from business_app import build_workspace, html_bytes, prepared
+from business_app import build_workspace, html_bytes
+from promo_optimizer.inputs import prepared
 
 
 class BusinessPlannerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = planner.demo()
-        cls.workspace = build_workspace(cls.data, planner._prepare_run, synthetic=True)
+        cls.workspace = build_workspace(cls.data, synthetic=True)
         cls.normal, cls.losses = cls.workspace["views"]
 
     def default_options(self, view):
@@ -63,14 +64,20 @@ class BusinessPlannerTests(unittest.TestCase):
     def test_prepared_case_preserves_policy_and_unknowns(self):
         with TemporaryDirectory() as path:
             root = Path(path)
-            with ZipFile(io.BytesIO(planner.archive(self.data, None))) as bundle:
-                bundle.extractall(root)
-            case = prepared(root, planner.Inputs)
+            for name, content in {
+                "manifest.json": json.dumps({"approve_list": True}),
+                "sellout.yaml": yaml.safe_dump(self.data.sales_mapping.model_dump()),
+                "plan.yaml": yaml.safe_dump(self.data.plan_mapping.model_dump()),
+                "simulation.json": self.data.simulation, "economics.json": self.data.economics,
+                "sales.csv": self.data.sales, "plans.csv": self.data.plans,
+            }.items():
+                (root / name).write_bytes(content.encode())
+            case = prepared(root)
             self.assertEqual(case, self.data)
             (root / "plan.yaml").unlink()
             with self.assertRaisesRegex(ValueError, "plans.csv"):
-                prepared(root, planner.Inputs)
-        workspace = build_workspace(case, planner._prepare_run)
+                prepared(root)
+        workspace = build_workspace(case)
         self.assertFalse(workspace["synthetic"])
         view, = workspace["views"]
         rows = {r["name"]: r for r in view["options"]}
@@ -87,7 +94,7 @@ class BusinessPlannerTests(unittest.TestCase):
 
     def test_no_economics_no_selection(self):
         case = self.data.model_copy(update={"economics": None})
-        view, = build_workspace(case, planner._prepare_run)["views"]
+        view, = build_workspace(case)["views"]
         self.assertFalse(view["selection"])
         self.assertFalse(view["financial"])
         self.assertTrue(all(r["spend"] is None and r["rank"] is None for r in view["options"]))
@@ -97,7 +104,7 @@ class BusinessPlannerTests(unittest.TestCase):
         terms = json.loads(self.data.economics)
         terms["offers"][0]["funding_per_unit"] = None
         case = self.data.model_copy(update={"economics": json.dumps(terms)})
-        view, = build_workspace(case, planner._prepare_run)["views"]
+        view, = build_workspace(case)["views"]
         row = next(r for r in view["options"] if r["name"] == terms["offers"][0]["calendar"])
         self.assertTrue(row["candidate"])
         self.assertIsNone(row["rank"])
@@ -115,10 +122,3 @@ class BusinessPlannerTests(unittest.TestCase):
         self.assertNotIn(unsafe, html)
         payload = html.split('<script id="prepared" type="application/json">')[1].split("</script>")[0]
         self.assertEqual(json.loads(payload)["value"], unsafe)
-
-    def test_workbench_export_excludes_history(self):
-        with ZipFile(io.BytesIO(planner.archive(self.data, planner.calculate(self.data)))) as z:
-            self.assertNotIn("sales.csv", z.namelist())
-            self.assertNotIn("plans.csv", z.namelist())
-            self.assertIn("daily.csv", z.namelist())
-            self.assertFalse(json.loads(z.read("manifest.json"))["histories_included"])

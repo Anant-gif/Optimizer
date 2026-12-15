@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import json
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 from promo_optimizer import EconomicsCase, evaluate_economics, simulate_calendars
@@ -11,27 +12,8 @@ from promo_optimizer.business import business_options, demo_choices, discount_cu
 WEB = Path(__file__).resolve().parent / "web"
 
 
-def prepared(folder, input_type):
-    def read(name):
-        return (folder / name).read_bytes().decode("utf-8-sig")
-
-    settings = json.loads(read("manifest.json"))
-    if not isinstance(settings, dict):
-        raise ValueError("Expected a manifest object.")
-    with_plan = (folder / "plans.csv").is_file()
-    if with_plan != (folder / "plan.yaml").is_file():
-        raise ValueError("Supply plans.csv with plan.yaml, or omit both.")
-    return input_type(sales=read("sales.csv"), sales_mapping=read("sellout.yaml"),
-                      plans=read("plans.csv") if with_plan else None,
-                      plan_mapping=read("plan.yaml") if with_plan else None,
-                      simulation=read("simulation.json"),
-                      economics=read("economics.json") if (folder / "economics.json").is_file() else None,
-                      approve_list=settings.get("approve_list", False),
-                      unchecked_coverage=settings.get("unchecked_coverage", False))
-
-
-def build_workspace(data, prepare, synthetic=False, *, combine=False, response_method="linear"):
-    sales, cfg, case, options, _, _ = prepare(data)
+def build_workspace(data, *, synthetic=False, combine=False, response_method="linear"):
+    sales, cfg, case, options = data.model_inputs()
     terms = EconomicsCase.model_validate_json(data.economics) if data.economics is not None else None
     if combine:
         if synthetic or terms is None:
@@ -58,12 +40,12 @@ def build_workspace(data, prepare, synthetic=False, *, combine=False, response_m
     return workspace
 
 
-def build_categories(inputs, prepare, *, combine=False, illustrative=False, response_method="linear"):
+def build_categories(inputs, *, combine=False, illustrative=False, response_method="linear"):
     """Fit each category separately, preserving its units, history, terms and policy."""
     countries = {}
     objectives = {}
     for data in inputs:
-        workspace = build_workspace(data, prepare, combine=combine, response_method=response_method)
+        workspace = build_workspace(data, combine=combine, response_method=response_method)
         view = workspace["views"][0]
         country, category = view["country"], view["category"]
         categories = countries.setdefault(country, {})
@@ -89,13 +71,36 @@ def html_bytes(workspace):
             .replace("/*CODE*/", text("business.js")).replace("/*DATA*/", payload)).encode()
 
 
-def business_handler(base, page):
+def business_handler(page):
     script = page.split(b'<script id="planner-code">', 1)[1].split(b'</script>', 1)[0]
     digest = base64.b64encode(hashlib.sha256(script).digest()).decode()
 
-    class BusinessHandler(base):
+    class BusinessHandler(BaseHTTPRequestHandler):
         page_policy = (f"default-src 'none'; img-src data:; script-src 'sha256-{digest}'; "
                        "style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+
+        timeout = 30
+
+        def log_message(self, *args):
+            pass
+
+        def reply(self, content, mime="application/json", code=200):
+            if mime == "application/json":
+                content = json.dumps(content, ensure_ascii=True).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", mime)
+            self.send_header("Content-Length", str(len(content)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Content-Security-Policy", self.page_policy)
+            self.end_headers()
+            self.wfile.write(content)
+
+        def trusted(self):
+            host = self.headers.get("Host", "")
+            local = {f"{name}:{self.server.server_port}" for name in ("127.0.0.1", "localhost")}
+            return host in local and self.headers.get("Origin", "http://" + host) == "http://" + host
 
         def do_GET(self):
             if not self.trusted():

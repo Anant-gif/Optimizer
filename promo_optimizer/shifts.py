@@ -6,7 +6,7 @@ from itertools import groupby
 
 from .backtest import _targets
 from .campaigns import _days
-from .profiling import _active
+from .events import _active
 from .validation import _validated_sellout
 
 

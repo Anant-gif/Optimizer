@@ -9,7 +9,7 @@ from .campaigns import DemandSettings, _days, _events
 from .config import Config
 from .contracts import Contract, Id, Report
 from .demand import ResponseModel, WeekForecast, fit_response, fit_weeks
-from .profiling import Reference, _active, _company_depth
+from .events import Reference, _active, _company_depth
 from .validation import InvalidBatch, _validate_rows, _validated_sellout
 
 DAY = timedelta(days=1)

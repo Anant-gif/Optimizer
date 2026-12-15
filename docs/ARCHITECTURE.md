@@ -1,29 +1,19 @@
 # Architecture and ownership
 
-The reusable library accepts one country, category, currency and dataset per batch. Each work integration owns its dbt views and configuration. The dashboard semantic layer remains the reference for business metric definitions and filters.
+| Owner | Responsibility |
+|---|---|
+| Producer | Join sources, resolve duplicates and returns, standardize quantities, calculate regular prices and shopper discounts, identify manufacturer offers and preserve decision snapshots. Deliver the [daily series](PRODUCER_HANDOFF.md). |
+| Planning and Finance | Supply candidate calendars, price approvals, commercial terms, country objectives and separate category limits. |
+| Demand models | Check scope, units, coverage, campaign boundaries and timing. Fit weekday demand and linear or optional CatBoost responses. Measure held-out errors. |
+| Optimization | Replay supplied calendars under the same cutoff, account for portfolio changes and select feasible plans under the declared objective. |
+| Business UI | Show prepared choices, comparisons, scenario limits and action lists. Serve a read-only local page or export standalone HTML. |
 
-| Boundary | Owns | Returns |
-|---|---|---|
-| Work data project | BigQuery source ingestion, store coverage, product history, joins, returns, units, price bases | Daily sellout projection and dated plan snapshots |
-| Library today | Config, canonical records, validation, sellout profiling and price benchmarks | Typed rows, validation JSON, profiles and price reports in text and JSON |
-| Library today | Campaign boundaries, pack checks, prior volume medians and forecast errors | Campaign report with daily support and observed excess |
-| Library today | Quarterly cutoffs, placebo checks and pooled demand | Held-out forecasts, error metrics and modeled differences |
-| Library today | Reconciliation of paired portfolio forecasts | Cross-pack and post-event totals |
-| Library today | [Calendar replay](SIMULATION.md) from a common cutoff | Daily forecasts, assumptions and changes against a named reference |
-| Library today | [Manufacturer economics](ECONOMICS.md) and enumeration of supplied calendars | Contribution, spend, eligibility and tied choices under an explicit policy |
-| Research | Shared feature logic, demand models, evaluation | Versioned predictions, baselines, uncertainty and limitations |
-| Planning | Scenario generation, approved financial integrations, larger constrained search | Comparable campaign plans and outcomes |
-| Local planner | [Business view](BUSINESS_PLANNER.md) and separate analyst workbench | Precomputed decisions, printable brief, CSV and local run bundles |
-| Application | API, batch jobs, frontend, optional LLM | Consistent results for the same inputs and versions |
+## Code path
 
-## Data flow
+1. `promo_optimizer/config.py` reads the shared unit declaration. `promo_optimizer/inputs.py` loads the supplied files and scenario settings. Legacy YAML aliases remain available.
+2. `validation.py` checks the daily contract as part of modeling. `events.py` groups producer IDs and checks price depth. `campaigns.py` excludes ambiguous evidence. The engine never fills missing sales dates or repairs source records.
+3. `backtest.py`, `demand.py` and `benchmark.py` evaluate earlier-quarter fits. `simulation.py` applies a common fit to the candidate calendars. Observed shopper prices and contemporaneous billed stores are excluded from forward planning.
+4. `portfolio.py`, `economics.py` and `allocation.py` account for changes, value offers and compare feasible combinations. Preserve unknown secondary effects and financial terms.
+5. `business.py` and `review.py` prepare decisions and changes. `planner.py` launches `business_app.py` and `web/business.*`. The browser never receives the raw series.
 
-Historical observations enter Sellout. Proposed schedules enter Plan. A future feature builder will join only information available at the planning cutoff. Keep actual ASP, subsequent funding settlements and observed demand in evaluation outputs. Save the cutoff, plan revision, source snapshot, configuration, contract and model version with each run. Contract v1 does not enforce snapshot history.
-
-Keep training and scenario feature definitions shared. Rebuild features for all affected packs, retailers and days after changing a plan. Evaluate joint calendar effects before selecting a plan. Daily predictions can be summed into campaign and brand results within compatible units. Price and ROI ratios require recomputing from their components.
-
-## Deployment options for later
-
-Start with the Python interface. A future FastAPI service could expose profiling, baseline, uplift, simulation, comparison and optimization to a planning UI and scheduled jobs. Cloud Run and batch jobs are candidates in the existing GCP environment. Leave infrastructure decisions open.
-
-An optional LLM can query approved semantic metrics, retrieve dashboard filters, investigate anomalies, propose scenarios or experiments, explain trade-offs and retrieve decision history. Enforce user permissions in services. Use read-only aggregate access by default. Keep the calculations, pricing decisions and deployments under application control. No direct production writes are needed for investigation.
+The optional [historical pilot](HISTORICAL_PILOT.md) reconciles a completed offer and can run backtests without a future calendar or budget. Keep source snapshots, identifiers and financial details in the authorized environment.

@@ -10,7 +10,9 @@ def country_cases(volume_demo):
         for category, budget in zip(("diapers", "tissues"), caps, strict=True):
             source = volume_demo(category)
             fields = {key: getattr(source, key).replace("DEMO", country) for key in
-                      ("simulation", "sales", "plans", "sales_mapping", "plan_mapping")}
+                      ("simulation", "sales", "plans")}
+            for key in ("sales_mapping", "plan_mapping"):
+                fields[key] = getattr(source, key).model_copy(update={"country": country})
             case = json.loads(fields["simulation"])
             diapers = category == "diapers"
             terms = {key: case[key] for key in ("country", "category", "volume_unit", "currency", "as_of",

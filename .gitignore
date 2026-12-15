@@ -19,5 +19,7 @@ outputs/
 *.parquet
 *.csv
 !examples/*.csv
+!examples/producer/sales.csv
+!examples/producer/plans.csv
 .ipynb_checkpoints/
 .DS_Store

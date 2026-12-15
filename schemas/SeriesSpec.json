@@ -1,0 +1,74 @@
+{
+  "additionalProperties": false,
+  "description": "Scope and units shared by historical sales and archived plans.",
+  "properties": {
+    "country": {
+      "minLength": 1,
+      "title": "Country",
+      "type": "string"
+    },
+    "currency": {
+      "pattern": "^[A-Z]{3}$",
+      "title": "Currency",
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "diapers",
+        "tissues"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "volume_unit": {
+      "enum": [
+        "piece",
+        "pack",
+        "kg",
+        "g"
+      ],
+      "title": "Volume Unit",
+      "type": "string"
+    },
+    "quantity_unit": {
+      "enum": [
+        "piece",
+        "pack",
+        "kg",
+        "g"
+      ],
+      "title": "Quantity Unit",
+      "type": "string"
+    },
+    "price_unit": {
+      "enum": [
+        "piece",
+        "pack",
+        "kg",
+        "g"
+      ],
+      "title": "Price Unit",
+      "type": "string"
+    },
+    "company_price_basis": {
+      "enum": [
+        "consumer",
+        "manufacturer",
+        "unknown"
+      ],
+      "title": "Company Price Basis",
+      "type": "string"
+    }
+  },
+  "required": [
+    "country",
+    "currency",
+    "category",
+    "volume_unit",
+    "quantity_unit",
+    "price_unit",
+    "company_price_basis"
+  ],
+  "title": "SeriesSpec",
+  "type": "object"
+}
