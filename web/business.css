@@ -24,8 +24,7 @@ td:first-child,th:first-child{text-align:left;padding-left:20px}td:last-child,th
 tr.focus{background:#ebf8f2;box-shadow:inset 3px 0 var(--green)}tbody tr{cursor:pointer}tbody tr:hover{background:#f2faf7}
 td button{padding:0;border:0;background:none;min-height:auto;text-align:left;overflow-wrap:anywhere;color:#164e43}
 .plus,.minus{font-weight:600;color:var(--green)}.minus{color:var(--red)}
-#trial:not(:empty){background:#f4f9f7;padding:16px 20px;gap:10px;border-bottom:1px solid var(--line)}
-#trial p{font-size:12px}#trial button{color:var(--green)}#comparisonNote{padding:13px 20px}
+#comparisonNote{padding:13px 20px}
 .offer{margin:15px 0}.offer .flex{margin-top:4px}.price{font-size:22px;font-weight:700}.price del{font-weight:400;font-size:14px;margin-right:7px;color:var(--muted)}
 .days{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:2px;padding:6px 0}
 .days span{text-align:center;background:#f0f4f2;border-radius:5px;color:var(--muted);font-size:11px;padding:5px 0}
@@ -166,4 +165,35 @@ aside .price{font-size:16px}.lines,.line,.line.total{padding:3px 0;margin:0}.lin
  #detail .hint{padding:6px 10px}
  #rows td{padding:3px 10px}
  #assumptions p{margin-top:2px}
+}
+
+#budgets{margin-bottom:17px;overflow-wrap:anywhere}
+#budgetHead,#budgetFoot{padding:15px 20px}
+#budgetText,#budgetFoot p{flex:1 1 340px}
+#budgetText p,#budgetFoot p{font-size:13px}
+#budgetHead>.flex{gap:8px}
+#trial:empty{display:none}
+.gains{display:flex;flex-wrap:wrap;gap:3px 14px;margin-top:5px}
+#steps{position:relative;max-height:340px;overflow:auto;scroll-padding-top:46px}
+#steps th{position:sticky;top:0}
+#steps td:first-child{width:40%}
+#steps td:first-child b{display:block}
+#steps td button{padding:7px 10px;color:var(--green);border:1px solid #c6dbd5;background:white;min-height:34px}
+#steps td button:focus-visible{outline-offset:0}
+#steps td button:hover{background:#e5f6ee}
+#steps tr{cursor:auto}
+#steps .pill{display:block;width:fit-content;margin-bottom:4px}
+@media screen and (max-width:650px){
+ #budgetHead,#budgetFoot{padding:14px}
+ #steps td:first-child{width:auto}
+ #steps td:last-child::before{content:attr(data-label);display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+ #steps td button{padding:5px;text-align:center}
+}
+@media print{
+ #budgets:has(#budgetPanel[hidden]),#budgetHead button,#budgetFoot button,#budgetFoot span{display:none}
+ #budgets{break-inside:auto}
+ #steps{overflow:visible;max-height:none}
+ #steps tr{break-inside:avoid}
+ #steps td button{padding:0;min-height:auto;border:0}
+ #budgetHead,#budgetFoot{padding:8px 12px}
 }

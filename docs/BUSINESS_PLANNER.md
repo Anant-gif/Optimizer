@@ -65,6 +65,17 @@ Input checks, [forecasts](SIMULATION.md) and [economics](ECONOMICS.md) run in Py
 
 The HTML contains all prepared alternatives and commercial terms, including filtered plans. Treat it, exported comparisons and printed briefs as confidential when using company data. Raw sales and archived plan histories stay outside the page. The local business server serves only the prepared page on loopback.
 
+## Compare budgets
+
+Choose **Compare budgets** to see how the preferred calendar changes as spending limits rise. The first row shows the lowest feasible budget. Subsequent rows show the smallest increase that improves the country's objective under the current filters and active day cap. Select an amount to try it. **Reset** restores the supplied settings.
+
+In the synthetic **Shared budget** example, ₹8,000 selects two 15% offers with forecast spend of ₹7,497.79. The next improvement requires a budget of ₹8,112.24. The difference between that threshold and the current cap is ₹112.24. Forecast spend rises by ₹614.44 because the initial plan leaves part of its budget unused. The new plan adds 375.38 pieces and ₹327.98 of contribution compared with the current winner. Forecast spend displays as ₹8,112.23, while the minimum sufficient budget rounds up to the next cent.
+
+- The next improvement compares with the current best plan. Table gains compare with no promotion. **Review changes** uses the named reference plan.
+- The comparison shows one representative per improvement, using the least spend to display ties. The offer comparison still identifies all eligible tied winners. **Within limits** filters the offer list only. The budget comparison includes higher limits for exploration.
+- A blank cap leaves the recommendation open. Possible budgets remain visible until a limit is chosen. Incomplete candidates within the day cap block the comparison. No objective means no budget ranking.
+- **Download budgets** exports the thresholds, forecast results, assumptions and current limits. **Print brief** includes the table when expanded. All scenarios stay within the active country and category.
+
 ## Shared budget
 
 In the example choose **Shared budget**. Each of the four retailer and SKU pairs has four choices for 17–19 April. The planner evaluates all 256 calendars, including no promotion. At ₹8,000 with a 12-day cap it selects two 15% offers. Use **Compare ₹9,000 budget** to see three 10% offers. Each three-day offer consumes three days of the cap. Select **Lose 60 pieces per offer** to test lower sales at the same retailer after the weekend. The single-offer mode has a separate scenario for losses on other packs. See the [executive walkthrough](demo/README.md).

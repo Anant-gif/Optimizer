@@ -47,6 +47,22 @@ class CountryTests(unittest.TestCase):
             if expected is None:
                 self.assertEqual(report["selection"], "budget_unknown")
 
+    def test_equal_volume_first_shows_least_spend_without_breaking_ties(self):
+        # Same two offers with a higher fixed fee on the first calendar.
+        case = json.loads(self.cases[0].simulation)
+        template = case["calendars"][0]
+        case["calendars"].append(dict(template, name="Lower fees"))
+        self.policy.update(candidates=[template["name"], "Lower fees"], budget=9000)
+        self.terms["offers"].extend([dict(r, calendar="Lower fees", fixed_fee=0)
+                                    for r in self.terms["offers"] if r["calendar"] == template["name"]])
+        data = self.cases[0].model_copy(update=dict(simulation=json.dumps(case), economics=json.dumps(self.terms)))
+        view, = build_categories([data])["categories"]["diapers"]["views"]
+        first, second = [r for r in view["options"] if r["candidate"]]
+        self.assertEqual(first["name"], "Lower fees")
+        self.assertLess(first["spend"], second["spend"])
+        self.assertEqual(first["rank"], second["rank"])
+        self.assertCountEqual(planner.calculate(data)["economics"]["best_calendars"], self.policy["candidates"])
+
     def test_unknown_objective_does_not_inherit_from_another_category(self):
         other = with_terms(self.cases[1], lambda t: t.pop("policy"))
         view, = build_categories([self.cases[0], other])["categories"]["tissues"]["views"]

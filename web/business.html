@@ -31,6 +31,22 @@
   <div id="policy" class="flex" hidden><strong id="objective"></strong><span id="budgetState"></span></div>
   <div id="live" aria-live="polite"></div>
   <section id="summary" aria-live="polite" aria-label="Plan recommendation"></section>
+  <section id="budgets" class="card" aria-label="Budget scenarios" hidden>
+    <div class="flex" id="budgetHead">
+      <div id="budgetText"></div>
+      <div class="flex">
+        <button id="compareBudgets" aria-expanded="false" aria-controls="budgetPanel">Compare budgets</button>
+        <span id="trial"></span>
+      </div>
+    </div>
+    <div id="budgetPanel" hidden>
+      <div id="steps"></div>
+      <div class="flex" id="budgetFoot">
+        <p><span>Select a minimum budget to try it. </span>Minimum budgets round up to cover forecast spend. Gains compare with no promotion. Ties show the lowest spend.</p>
+        <button id="exportBudgets">Download budgets</button>
+      </div>
+    </div>
+  </section>
   <section id="allocation" class="card inside" hidden></section>
   <section id="curve" class="card inside" aria-label="Discount response" hidden></section>
   <section id="review" class="card inside" aria-label="Plan review" hidden></section>
@@ -41,7 +57,6 @@
       </div>
       <div id="rows"></div>
       <div id="pages" class="inside flex"></div>
-      <div id="trial" class="flex"></div>
       <div id="comparisonNote"></div>
     </section>
     <aside id="detail" class="card" aria-label="Offer details"></aside>

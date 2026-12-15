@@ -37,6 +37,7 @@ function choices(id,items,label,initial,pretty=x=>x){
 }
 function reset(){
   expanded=false;
+  showBudgets(false);
   $("impact").value="0";data=views()[0];
   $("modes").hidden=!workspace.shared;
   $("single").setAttribute("aria-pressed",String(!shared));
@@ -144,14 +145,7 @@ function refresh(){
   $("count").textContent=data.selection?eligible.length+" within limits · "+matched.length+" options":"Showing "+displayed.length+" alternatives";
   $("comparisonNote").textContent="Changes are relative to no promotion. Select an offer for details."+
    (!shared&&data.options.some(r=>r.offers.length>1)?" Filters find plans containing the selected offer. Totals include the whole plan.":"");
-  const higher=best.length&&matched.find(r=>status(r)==="Over budget"&&r.rank<best[0].rank);
-  const trial=$("trial");trial.replaceChildren();
-  if(higher){
-    const button=el("button","","Try "+cash(higher.minimum_budget)+" budget");
-    button.onclick=()=>{$("budget").value=higher.minimum_budget;refresh()};
-    trial.append(div("",b("With a higher budget"),p(titleOf(higher)+" · "+subtitle(higher)),
-      p(byVolume()?format(higher.lift,false,true)+" "+units()+" vs. no promotion":cash(higher.contribution,true)+" extra contribution vs. no promotion")),button);
-  }
+  budgetComparison(matched);
   paint();
   const notes=[];
   if(shared)notes.push(Number($("impact").value)?"Each promoted product loses 30 pieces at its retailer on each of the next two days. All other secondary effects are zero.":"Each retailer and pack can take 10%, 15%, 20% or no discount. No sales shifts across products, retailers or later dates are assumed.");
@@ -489,5 +483,91 @@ function categoryButtons(){
     bar.append(button);
   }
 }
+
+function showBudgets(open){
+  $("budgetPanel").hidden=!open;
+  $("compareBudgets").setAttribute("aria-expanded",String(open));
+  $("compareBudgets").textContent=open?"Hide budgets":"Compare budgets";
+  if(open)budgetComparison(data.options.filter(inScope));
+}
+function revealCurrentStep(){
+  const panel=$("steps"),row=panel.querySelector(".focus");
+  const first=row?.previousElementSibling||row;
+  panel.scrollTop=first?first.offsetTop-panel.querySelector("thead").offsetHeight:0;
+}
+function tryBudget(row){
+  $("budget").value=row.minimum_budget;
+  refresh();
+  $("budget").focus({preventScroll:true});
+  $("budget").closest(".filters").scrollIntoView({block:"nearest"});
+}
+function budgetComparison(matched){
+  const steps=data.selection?budgetSteps(matched,limit):[];
+  const box=$("budgets"),text=$("budgetText"),trial=$("trial");
+  box.hidden=!steps.length;
+  trial.replaceChildren();
+  text.replaceChildren();
+  $("steps").replaceChildren();
+  $("exportBudgets").onclick=null;
+  if(box.hidden)return;
+  const win=best[0],next=steps.find(r=>Number(r.minimum_budget)>budget);
+  if(budget==null){
+    text.append(b("Explore possible budgets"),p("Select a spending limit below to try a scenario. No budget is confirmed."));
+  }else if(next){
+    const button=el("button","accent","Try "+cash(next.minimum_budget)+" budget");
+    button.onclick=()=>tryBudget(next);
+    trial.append(button);
+    if(!win){
+      text.append(b("First feasible plan at "+cash(next.minimum_budget)),p(planName(next)));
+    }else{
+      const change=key=>next[key]==null||win[key]==null?null:Number(next[key])-Number(win[key]);
+      const delta=change("contribution");
+      text.append(b("Next improvement needs "+cash(Number(next.minimum_budget)-budget)+" more budget"),
+        p(planName(next)),div("gains",small(cash(change("spend"),true)+" spend"),
+          small(format(change("volume"),false,true)+" "+units()),
+          el("small",color(delta),delta==null?"Contribution pending":cash(delta,true)+" contribution"),
+          small("vs. current best")));
+    }
+  }else{
+    text.append(b("No higher budget needed"),p("The highest "+(byVolume()?"volume":"contribution")+
+      " among these plans is available at "+cash(win.minimum_budget)+"."));
+  }
+  if($("budgetPanel").hidden)return;
+  const table=el("table",""),body=el("tbody","");
+  table.setAttribute("aria-label","Minimum budgets for the available plans");
+  const columns=["Plan","Spend","Extra "+units(),"Extra contribution","Minimum budget"];
+  table.append(el("thead","",el("tr","",...columns.map(label=>el("th","",label)))),body);
+  for(const row of steps){
+    const button=el("button","",cash(row.minimum_budget));
+    button.setAttribute("aria-label","Try budget "+cash(row.minimum_budget)+" for "+planName(row));
+    button.onclick=()=>tryBudget(row);
+    const name=div("",b(titleOf(row)),small(subtitle(row)));
+    if(row===win)name.prepend(el("span","pill ok","Current best"));
+    const tr=el("tr",row===win?"focus":"");
+    const cells=[name,cash(row.spend),format(row.lift,false,true),cash(row.contribution,true),button];
+    cells.forEach((v,i)=>{
+      const td=el("td",i===3?color(row.contribution):"",v);
+      td.dataset.label=columns[i];tr.append(td);
+    });
+    body.append(tr);
+  }
+  $("steps").append(table);
+  revealCurrentStep();
+  $("exportBudgets").onclick=()=>exportBudgets(steps,win);
+}
+function exportBudgets(steps,current){
+  const rows=[["Country","Category","Currency","Volume unit","Objective","Plan","Minimum budget",
+    "Forecast spend","Extra volume","Extra contribution","Active days","Current best","Current budget",
+    "Active day cap","Limit status","Period start","Period end","Retailer filter","SKU filter",
+    "Start filter","Duration filter","Other sales assumptions","Limitations","Source","As of","Response model"]];
+  for(const r of steps){
+    rows.push([data.country,data.category,data.currency,data.unit,objective(),r.name,r.minimum_budget,
+      decimal(r.spend),decimal(r.lift),decimal(r.contribution),r.days,r===current?"Yes":"",budget,
+      limit,budgetState(),data.start,data.end,...["retailer","product","start","duration"].map(k=>$(k).value),
+      assumptionsFor(r),r.limits.join(" "),$("source").textContent,data.as_of,data.method]);
+  }
+  download(rows,"promotion-budgets");
+}
+$("compareBudgets").onclick=()=>showBudgets($("budgetPanel").hidden);
 categoryButtons();
 reset();

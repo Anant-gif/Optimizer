@@ -68,7 +68,7 @@ def html_bytes(workspace):
     payload = json.dumps(workspace, default=str, ensure_ascii=True, separators=(",", ":"))
     payload = payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     return (text("business.html").replace("/*STYLES*/", text("business.css"))
-            .replace("/*CODE*/", text("business.js")).replace("/*DATA*/", payload)).encode()
+            .replace("/*CODE*/", text("budget.js") + "\n" + text("business.js")).replace("/*DATA*/", payload)).encode()
 
 
 def business_handler(page):

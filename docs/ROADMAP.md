@@ -66,6 +66,10 @@ Version 0.20.0 uses standard CSV headers and a shared series.json for each count
 
 Version 0.21.0 consumes one daily series with sales, promotions and features. The [example](PRODUCER_HANDOFF.md) is provisional. The historical pilot also compares recent and pooled demand on matched ordinary days. Both categories have synthetic tests. The planning model is unchanged.
 
+## M16 · Budget scenarios
+
+Version 0.22.0 adds [budget comparisons](BUSINESS_PLANNER.md#compare-budgets), an export and the next affordable improvement under the selected objective. The planner uses the existing calendar forecasts and commercial terms. Synthetic tests compare the thresholds with complete enumeration. Actual limits, eligible spend and country objectives remain open.
+
 ### Remaining work
 
 1. Once an authorized sample arrives, compare the combined columns and their timing with the model's existing checks. Agree on a minimal producer contract and fill any validation gaps. Reconcile one completed offer in each producer series using the confirmed dates and prices. Verify units, store coverage, offer revisions, company price basis and which information was known at booking.

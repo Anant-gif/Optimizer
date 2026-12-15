@@ -137,6 +137,8 @@ def business_options(sim, finance=None):
     objective = policy.objective if policy else None
     metric = "volume" if objective == "maximize_volume" else "contribution"
     if policy:
+        # Show the least costly representative first without breaking objective ties.
+        options.sort(key=lambda r: (r["spend"] is None, r["spend"] or 0, r["name"]))
         options.sort(key=lambda r: (r[metric] is not None, r[metric] or 0), reverse=True)
     ranks = {}
     for row in options:

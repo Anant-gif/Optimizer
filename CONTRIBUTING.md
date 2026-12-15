@@ -9,6 +9,8 @@ python scripts/check_examples.py
 git diff --check
 ```
 
+The offline budget tests also use Node.js when available. They compare the browser's suggested thresholds against exhaustive selection from the prepared plans.
+
 The constraints reproduce the schema generator versions used here. The library itself accepts the ranges in pyproject.toml. Test dependency changes against all schema snapshots.
 
 Use focused changes and synthetic regression tests. In a pull request, describe the business question, changed assumptions, commands run and remaining limitations. Update the decision log if a contract or business interpretation changes. For breaking changes, preserve a versioned migration path and update the schema exports and example reports together.

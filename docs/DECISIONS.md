@@ -30,6 +30,7 @@
 | M14 model inputs | Keep time, unit, coverage and offer checks | Derive scenario depth from approved planned prices. The producer owns regular prices and realized discounts. Never infer company funding or complete coverage from shopper outcomes. |
 | M15 owner guidance | Consume one producer series with sales, promotions and other features | Keep archived booking terms distinct from observed outcomes in memory. Review the real sample before agreeing on a producer contract or adding business checks. |
 | M15 model comparison | Keep the pooled weekday model for planning | Compare the recent adjustment on matched ordinary days. Results varied across synthetic quarters. |
+| M16 budget scenarios | Show each minimum budget that strictly improves the chosen objective | Filter by country, category, scope and day cap. For equal outcomes show the cheapest example first and preserve every tied winner. A missing budget still leaves selection open. |
 | Deferred by owner | Market-share optimization | Retain country objectives. No share denominator or market model is required for discovery. |
 
 The examples use DEMO, INR, packs, diaper pieces and tissue kilograms for illustration. No real mapping or causal estimate has been verified.
