@@ -1,6 +1,8 @@
 # Which weekend offers should we fund?
 
-[Download the executive walkthrough](Promo-Optimizer.mp4?raw=true) · MP4 · 54 seconds · 1280 × 720 · Silent with on-screen captions
+[Download the executive walkthrough with English narration](Promo-Optimizer-Narrated.mp4?raw=true) · [Download the silent version](Promo-Optimizer.mp4?raw=true)
+
+Both MP4 files run 54 seconds at 1280 × 720 and include the same on-screen captions. The narrated edition uses a synthetic English voice generated locally with Kokoro.
 
 The video illustrates a synthetic decision. No business sales data, company terms or client names are included. Download the MP4 and share the file with viewers who do not have access to this private repository.
 
